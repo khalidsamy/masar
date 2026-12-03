@@ -11,6 +11,7 @@ import Course from './views/Course';
 import Cert from './views/Cert';
 import Privacy from './views/Privacy';
 import Contact from './views/Contact';
+import Subscribed from './views/Subscribed';
 import type { Lang, Progress, Theme } from './types';
 
 const readStored = (key: string, fallback: string): string => {
@@ -111,6 +112,7 @@ export default function App() {
           : hash === '#/cert' ? <Cert lang={lang} t={t} prog={prog} setProg={setProg} />
           : hash === '#/privacy' ? <Privacy lang={lang} t={t} />
           : hash === '#/contact' ? <Contact t={t} />
+          : hash === '#/subscribed' ? <Subscribed t={t} />
           : <Home lang={lang} t={t} prog={prog} />}
       </main>
       <Helper lesson={lesson} lang={lang} />

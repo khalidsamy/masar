@@ -53,5 +53,12 @@ export const T = {
  nav_yt:{ar:'قناة مسار على يوتيوب',en:'Masar on YouTube'},pv_h:{ar:'الخصوصية',en:'Privacy'},pv_l:{ar:['مسار مفيهوش تسجيل ومبنطلبش اسمك أو إيميلك.','تقدمك واسمك على الشهادة بيتحفظوا في متصفحك بس (localStorage) وممكن تمسحهم في أي وقت.','المساعد الذكي بيبعت سؤالك مع اسم الدرس لخدمة Cloudflare Workers AI عشان يرد عليك. المحادثة بتتحفظ في متصفحك (localStorage) عشان تقدر ترجع لها وتنظمها، وممكن تمسحها من زرار المحادثات أو بمسح بيانات المتصفح. بنعد بس كام سؤال اتسأل في اليوم.','لينكات الفيديوهات والمصادر بتفتح مواقع خارجية ليها سياساتها.'],en:['Masar has no sign up and does not ask for your name or email.','Your progress and the name on your certificate are saved in your browser only (localStorage). You can clear them any time.','The AI helper sends your question and the lesson name to Cloudflare Workers AI to get a reply. The chat is saved in your browser (localStorage) so you can come back to it and organize it, and you can delete it from the Chats button or by clearing browser data. It only counts how many questions were asked per day.','Video and source links open external sites with their own policies.']},
  aicpl:{ar:'انسخ لينك الفيديو',en:'Copy video link'},ainew:{ar:'شات جديد',en:'New chat'},aihist:{ar:'المحادثات',en:'Chats'},ainohist:{ar:'مفيش محادثات محفوظة لسه',en:'No saved chats yet'},aidel:{ar:'امسح المحادثة',en:'Delete chat'},aidelc:{ar:'تمسح المحادثة دي؟ مش هترجع تاني.',en:'Delete this chat? This cannot be undone.'},
  lsn_open:{ar:'افتح الدورة',en:'Open course'},
- lock:{ar:"خلّص الدروس المتاحة الأول",en:"Finish the available lessons first"}
+ lock:{ar:"خلّص الدروس المتاحة الأول",en:"Finish the available lessons first"},
+ sub_h:{ar:"درس جديد كل يوم في إيميلك",en:"One lesson a day in your inbox"},
+ sub_d:{ar:"ابعت إيميلك ونبعتلك الدرس الجديد أول ما ينزل، من غير ما تعمل حساب.",en:"Leave your email and we send each new lesson as it lands, with no account."},
+ sub_ph:{ar:"إيميلك",en:"your email"},
+ sub_b:{ar:"اشترك",en:"Subscribe"},
+ sub_f:{ar:"هنبعتلك إيميل تأكيد الأول، وتقدر تلغي في أي وقت من اللينك اللي في آخر أي إيميل.",en:"We send a confirmation email first. You can unsubscribe any time from the link in every email."},
+ sub_ok_h:{ar:"شوف إيميلك",en:"Check your inbox"},
+ sub_ok_d:{ar:"بعتنالك إيميل تأكيد على العنوان اللي كتبته. افتحه ودوس على اللينك، وبعدها الدروس هتوصلك أول بأول.",en:"We sent a confirmation email to the address you entered. Open it and click the link, and lessons will start arriving."}
 };

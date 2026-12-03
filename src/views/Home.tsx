@@ -1,5 +1,6 @@
 import { C, tr, streakDays, todayKey } from '../lib/store';
 import Robot from '../components/Robot';
+import Subscribe from '../components/Subscribe';
 import type { Lang, Progress, TFunc } from '../types';
 
 interface HomeProps {
@@ -124,6 +125,8 @@ export default function Home({ lang, t, prog }: HomeProps) {
           <details key={i}><summary>{t('q' + i)}</summary><p>{t('a' + i)}</p></details>
         ))}
       </div>
+
+      <Subscribe lang={lang} t={t} />
 
       <section className="ctaend">
         <Robot size={34} />
