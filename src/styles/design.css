@@ -484,3 +484,21 @@ main#app{overflow-x:clip}
 .drillmark{font-size:13px;font-weight:600}
 .drillmark.ok{color:#0f8a79}
 .drillmark.no{color:#c1554b}
+
+/* Lesson page as a library: sections with their own place */
+.lhead{margin:0 0 14px}
+.lback{display:inline-block;font-size:13px;color:var(--mute,#6b8681);text-decoration:none;margin-bottom:6px}
+.ltabs{display:flex;gap:6px;overflow-x:auto;padding:6px;position:sticky;top:52px;z-index:5;background:#fff;border:1px solid var(--line,#cfe3df);border-radius:14px;margin:6px 0 12px;scrollbar-width:none}
+.ltabs::-webkit-scrollbar{display:none}
+.ltab{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line,#cfe3df);background:#fff;color:inherit;border-radius:99px;padding:9px 14px;font:inherit;font-size:14px;cursor:pointer}
+.ltab.on{background:var(--brand,#0f6b63);border-color:var(--brand,#0f6b63);color:#fff;font-weight:600}
+.lcount{display:inline-block;min-width:18px;padding:0 5px;border-radius:99px;background:rgba(15,107,99,.12);color:inherit;font-size:12px;line-height:18px;text-align:center}
+.ltab.on .lcount{background:rgba(255,255,255,.25)}
+.lsec{border:1px solid var(--line,#cfe3df);border-radius:16px;background:#fff;padding:16px 14px;margin:6px 0 18px}
+.lsec>h2:first-child{margin-top:0}
+.lnext{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.lscore{margin-top:12px}
+@media(min-width:900px){
+  .lsec{padding:24px 26px}
+  .ltabs{top:60px}
+}

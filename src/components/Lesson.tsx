@@ -11,16 +11,22 @@ interface LessonProps {
   setProg: SetProg;
 }
 
+type SectionId = 'learn' | 'practice' | 'quiz' | 'videos' | 'sources';
+
 export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
   const bi = (ar: string, en: string): string => (lang === 'ar' ? ar : en);
   const blocks = lesson.body?.[lang] ?? [];
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [graded, setGraded] = useState(false);
+  const [section, setSection] = useState<SectionId>('learn');
   const quiz = lesson.quiz ?? [];
+  const videos = visibleVideos(lesson.videos ?? []);
+  const sources = lesson.sources ?? [];
 
   useEffect(() => {
     setAnswers({});
     setGraded(false);
+    setSection('learn');
     const timer = setInterval(() => setProg((prev) => addTime(prev, 15)), 15000);
     return () => clearInterval(timer);
   }, [lesson.id, setProg]);
@@ -39,100 +45,163 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
     });
   }, [allAnswered, graded, right, lesson.id, quiz.length, setProg]);
 
-  const videos = visibleVideos(lesson.videos ?? []);
-  const sources = lesson.sources ?? [];
+  const sections: { id: SectionId; label: string; count?: number }[] = [
+    { id: 'learn', label: bi('الشرح', 'Lesson') },
+    { id: 'practice', label: bi('تدريب', 'Practice') },
+    { id: 'quiz', label: bi('اختبار', 'Quiz'), count: quiz.length },
+    { id: 'videos', label: bi('فيديوهات', 'Videos'), count: videos.length },
+    { id: 'sources', label: bi('مصادر', 'Sources'), count: sources.length },
+  ];
 
   return (
     <article className="lesson">
-      <h1>{tr(lesson.title, lang)}</h1>
-      <p className="lmeta">{lesson.mins} {bi('دقيقة', 'min')}</p>
-      {blocks.map((block, index) => {
-        const [kind, value] = block;
-        if (kind === 'h') return <h2 key={index}>{String(value)}</h2>;
-        if (kind === 'p') return <p key={index}>{String(value)}</p>;
-        if (kind === 'note') return <p key={index} className="note">{String(value)}</p>;
-        if (kind === 'ol' || kind === 'ul') {
-          const items = Array.isArray(value) ? value.map((item) => String(item)) : [];
-          const List = kind === 'ol' ? 'ol' : 'ul';
-          return <List key={index}>{items.map((item) => <li key={item}>{item}</li>)}</List>;
-        }
-        return null;
-      })}
+      <header className="lhead">
+        <a className="lback" href="#/course">← {bi('كل الدروس', 'All lessons')}</a>
+        <h1>{tr(lesson.title, lang)}</h1>
+        <p className="lmeta">{lesson.mins} {bi('دقيقة', 'min')} · {bi('درس', 'Lesson')} {lesson.id.replace('l', '')}</p>
+      </header>
 
-      {videos.length > 0 && (
-        <>
-          <h2>{bi('فيديوهات الدرس', 'Lesson videos')}</h2>
-          <div className="vids">
-            {videos.map((video) => {
-              const id = ytId(video.url);
-              return (
-                <a key={video.url} className="vid" href={video.url} target="_blank" rel="noopener">
-                  <img src={'https://i.ytimg.com/vi/' + (id ?? '') + '/hqdefault.jpg'} alt="" loading="lazy" />
-                  <span><b>{video.title}</b><small>{tr(video.note, lang)}</small></span>
-                  <em>{video.lang === 'ar' ? 'عربي' : 'EN'}</em>
-                </a>
-              );
-            })}
+      <nav className="ltabs" aria-label={bi('أقسام الدرس', 'Lesson sections')}>
+        {sections.map((item) => (
+          <button
+            key={item.id}
+            className={'ltab' + (section === item.id ? ' on' : '')}
+            aria-current={section === item.id ? 'page' : undefined}
+            onClick={() => setSection(item.id)}
+          >
+            {item.label}
+            {typeof item.count === 'number' && item.count > 0 && <span className="lcount">{item.count}</span>}
+          </button>
+        ))}
+      </nav>
+
+      {section === 'learn' && (
+        <section className="lsec" id="sec-learn">
+          {blocks.map((block, index) => {
+            const [kind, value] = block;
+            if (kind === 'h') return <h2 key={index}>{String(value)}</h2>;
+            if (kind === 'p') return <p key={index}>{String(value)}</p>;
+            if (kind === 'note') return <p key={index} className="note">{String(value)}</p>;
+            if (kind === 'ol' || kind === 'ul') {
+              const items = Array.isArray(value) ? value.map((item) => String(item)) : [];
+              const List = kind === 'ol' ? 'ol' : 'ul';
+              return <List key={index}>{items.map((item) => <li key={item}>{item}</li>)}</List>;
+            }
+            return null;
+          })}
+          <div className="lnext">
+            <button type="button" className="btn" onClick={() => setSection('practice')}>
+              {bi('خلصت الشرح، نروح للتدريب', 'Done reading, go to practice')}
+            </button>
           </div>
-        </>
+        </section>
       )}
 
-      {sources.length > 0 && (
-        <>
-          <h2>{bi('المصدر الرسمي', 'Official source')}</h2>
+      {section === 'practice' && (
+        <section className="lsec" id="sec-practice">
+          <h2>{bi('تمرين وتدريب', 'Exercise and practice')}</h2>
+          {lesson.exercise && (
+            <div className="ex">
+              <b>{bi('تمرين الدرس', 'Lesson exercise')}:</b> {tr(lesson.exercise, lang)}
+            </div>
+          )}
+          <Drills lessonId={lesson.id} lang={lang} setProg={setProg} />
+          <div className="lnext">
+            <button type="button" className="btn" onClick={() => setSection('quiz')}>
+              {bi('دلوقتي اختبر نفسك', 'Now take the quiz')}
+            </button>
+          </div>
+        </section>
+      )}
+
+      {section === 'quiz' && (
+        <section className="lsec" id="sec-quiz">
+          <h2>{bi('اختبر نفسك', 'Quick quiz')}</h2>
+          {quiz.map((question, index) => (
+            <div className="q" key={question.q.ar}>
+              <b>{tr(question.q, lang)}</b>
+              {trList(question.o, lang).map((option, choice) => (
+                <label key={option} className={'opt' + (answers[index] === choice ? ' sel' : '')}>
+                  <input
+                    type="radio"
+                    name={'q' + index}
+                    checked={answers[index] === choice}
+                    onChange={() => setAnswers((prev) => ({ ...prev, [index]: choice }))}
+                  />{' '}{option}
+                </label>
+              ))}
+              {answers[index] !== undefined && (
+                <p className="fb">{answers[index] === question.a ? '✓' : '✗'} {tr(question.e, lang)}</p>
+              )}
+            </div>
+          ))}
+          {allAnswered && (
+            <p className="lscore"><b>{bi('النتيجة', 'Score')}: <span className="num-run">{right}/{quiz.length}</span></b></p>
+          )}
+          <div className="lnext">
+            <button type="button" className="btn alt" onClick={() => setSection('videos')}>
+              {bi('فيديوهات الدرس', 'Lesson videos')}
+            </button>
+          </div>
+        </section>
+      )}
+
+      {section === 'videos' && (
+        <section className="lsec" id="sec-videos">
+          <h2>{bi('فيديوهات الدرس', 'Lesson videos')}</h2>
+          <p className="exp">
+            {bi('كل فيديو هنا متأكد إنه شغال ومتاح ومطابق للدرس.', 'Every video here is checked to be live, public and on topic.')}
+          </p>
+          {videos.length ? (
+            <div className="vids">
+              {videos.map((video) => {
+                const id = ytId(video.url);
+                return (
+                  <a key={video.url} className="vid" href={video.url} target="_blank" rel="noopener">
+                    <img src={'https://i.ytimg.com/vi/' + (id ?? '') + '/hqdefault.jpg'} alt="" loading="lazy" />
+                    <span><b>{video.title}</b><small>{tr(video.note, lang)}</small></span>
+                    <em>{video.lang === 'ar' ? 'عربي' : 'EN'}</em>
+                  </a>
+                );
+              })}
+            </div>
+          ) : (
+            <p className="note">{bi('مفيش فيديوهات متاحة للدرس ده دلوقتي.', 'No videos available for this lesson right now.')}</p>
+          )}
+          <div className="lnext">
+            <button type="button" className="btn alt" onClick={() => setSection('sources')}>
+              {bi('المصادر الرسمية', 'Official sources')}
+            </button>
+          </div>
+        </section>
+      )}
+
+      {section === 'sources' && (
+        <section className="lsec" id="sec-sources">
+          <h2>{bi('المصادر الرسمية', 'Official sources')}</h2>
           <ul className="srcs">
             {sources.map((source) => (
               <li key={source.url}><a href={source.url} target="_blank" rel="noopener">{tr(source.t, lang)}</a></li>
             ))}
           </ul>
-        </>
-      )}
-
-      {lesson.exercise && <div className="ex"><b>{bi('تمرين', 'Exercise')}:</b> {tr(lesson.exercise, lang)}</div>}
-
-      <Drills lessonId={lesson.id} lang={lang} setProg={setProg} />
-
-      <h2>{bi('اختبر نفسك', 'Quick quiz')}</h2>
-      <div>
-        {quiz.map((question, index) => (
-          <div className="q" key={question.q.ar}>
-            <b>{tr(question.q, lang)}</b>
-            {trList(question.o, lang).map((option, choice) => (
-              <label key={option} className={'opt' + (answers[index] === choice ? ' sel' : '')}>
-                <input
-                  type="radio"
-                  name={'q' + index}
-                  checked={answers[index] === choice}
-                  onChange={() => setAnswers((prev) => ({ ...prev, [index]: choice }))}
-                />{' '}{option}
-              </label>
-            ))}
-            {answers[index] !== undefined && (
-              <p className="fb">{answers[index] === question.a ? '✓' : '✗'} {tr(question.e, lang)}</p>
-            )}
+          <div className="lnext">
+            <a className="btn alt" href="#/course">{bi('كل الدروس', 'All lessons')}</a>
+            <button
+              className="btn"
+              onClick={() => {
+                setProg((prev) => {
+                  const next: Progress = { ...prev, done: { ...prev.done, [lesson.id]: true } };
+                  saveProg(next);
+                  return next;
+                });
+                window.location.hash = '#/course';
+              }}
+            >
+              {prog.done[lesson.id] ? '✓ ' : ''}{bi('خلصت الدرس', 'Mark as done')}
+            </button>
           </div>
-        ))}
-        {allAnswered && (
-          <p><b>{bi('النتيجة', 'Score')}: <span className="num-run">{right}/{quiz.length}</span></b></p>
-        )}
-      </div>
-
-      <div className="nav noprint">
-        <a className="btn alt" href="#/course">{bi('كل الدروس', 'All lessons')}</a>
-        <button
-          className="btn"
-          onClick={() => {
-            setProg((prev) => {
-              const next: Progress = { ...prev, done: { ...prev.done, [lesson.id]: true } };
-              saveProg(next);
-              return next;
-            });
-            window.location.hash = '#/course';
-          }}
-        >
-          {prog.done[lesson.id] ? '✓ ' : ''}{bi('خلصت الدرس', 'Mark as done')}
-        </button>
-      </div>
+        </section>
+      )}
     </article>
   );
 }
