@@ -21,10 +21,10 @@
 ## البناء والنشر
 ```bash
 npm install
-npm run build                 # -> dist/index.html
-node tools/mkworker.mjs       # -> build/site_worker_react.js (Worker script)
+npm run build      # -> dist/index.html (ملف واحد)
 ```
-نشر: افتح Worker `masar` في Cloudflare → Quick edit → الصق محتوى `build/site_worker_react.js` → Deploy.
+النشر تلقائي: أي push على فرع `main` بيشغّل Cloudflare Workers Builds (build: `npm run build`، deploy: `npx wrangler deploy`)، و`wrangler.toml` بينشر مجلد `dist` كأصول الـ Worker `masar` على نفس اللينك https://masar.masarlearn.workers.dev/
+مفيش توكنات ولا لصق يدوي في الـ dashboard.
 
 ## الملفات
 - `src/App.jsx` — الهيكل والراوتر وصفحات الرئيسية/الدورة/الشهادة/الخصوصية/التواصل.
