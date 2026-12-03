@@ -20,6 +20,31 @@ function loadChats(): ChatStore {
   return { c: [], a: null };
 }
 
+interface TutorStep {
+  title: string;
+  lines: string[];
+}
+
+/** Turn a lesson body into one step per heading, with the text that follows it. */
+function buildSteps(lesson: LessonData | undefined, lang: Lang): TutorStep[] {
+  const blocks = lesson?.body?.[lang] ?? [];
+  const steps: TutorStep[] = [];
+  for (const block of blocks) {
+    const [kind, value] = block;
+    if (kind === 'h') {
+      steps.push({ title: String(value), lines: [] });
+      continue;
+    }
+    const target = steps[steps.length - 1];
+    if (!target) continue;
+    if (kind === 'p' || kind === 'note') target.lines.push(String(value));
+    else if ((kind === 'ol' || kind === 'ul') && Array.isArray(value)) {
+      value.forEach((item, index) => target.lines.push(`${index + 1}. ${String(item)}`));
+    }
+  }
+  return steps;
+}
+
 interface HelperProps {
   lesson: LessonData | undefined;
   lang: Lang;
@@ -33,6 +58,8 @@ export default function Helper({ lesson, lang }: HelperProps) {
   const [busy, setBusy] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
   const [draft, setDraft] = useState('');
+  const [tutor, setTutor] = useState(false);
+  const [step, setStep] = useState(0);
   const boxRef = useRef<HTMLDivElement | null>(null);
   const bi = (ar: string, en: string): string => (lang === 'ar' ? ar : en);
 
@@ -50,6 +77,9 @@ export default function Helper({ lesson, lang }: HelperProps) {
 
   const current = chats.c.find((chat) => chat.id === chats.a) ?? null;
   const msgs = current ? current.m : [];
+  const steps = buildSteps(lesson, lang);
+  const stepIndex = Math.min(step, Math.max(0, steps.length - 1));
+  const active = steps[stepIndex];
 
   function push(entry: ChatMsg): void {
     setChats((store) => {
@@ -124,11 +154,46 @@ export default function Helper({ lesson, lang }: HelperProps) {
             <button className="aihb" onClick={newChat} title={bi('شات جديد', 'New chat')} aria-label={bi('شات جديد', 'New chat')}>
               <svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg>
             </button>
+            <button
+              className={'aihb' + (tutor ? ' on' : '')}
+              onClick={() => { setTutor((value) => !value); setStep(0); }}
+              title={bi('اشرحلي خطوة خطوة', 'Walk me through')}
+              aria-label={bi('اشرحلي خطوة خطوة', 'Walk me through')}
+              disabled={!steps.length}
+            >
+              <svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 7h10M4 12h13M4 17h7" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg>
+            </button>
             <button className="aihb" onClick={() => setShowHistory((value) => !value)} title={bi('المحادثات', 'Chats')} aria-label={bi('المحادثات', 'Chats')}>
               <svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg>
             </button>
             <button onClick={() => setOpen(false)} aria-label={bi('اقفل', 'Close')}>×</button>
           </header>
+          {tutor && active ? (
+            <div className="aitutor" aria-live="polite">
+              <div className="aitbar">
+                <span>{bi('الخطوة', 'Step')} {stepIndex + 1} / {steps.length}</span>
+                <div className="aitprog"><span style={{ width: Math.round(((stepIndex + 1) / steps.length) * 100) + '%' }} /></div>
+              </div>
+              <h4>{active.title}</h4>
+              {active.lines.map((line) => <p key={line}>{line}</p>)}
+              <div className="aitnav">
+                <button type="button" className="btn alt" onClick={() => setStep(Math.max(0, stepIndex - 1))} disabled={stepIndex === 0}>
+                  {bi('اللي قبله', 'Back')}
+                </button>
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => setStep(Math.min(steps.length - 1, stepIndex + 1))}
+                  disabled={stepIndex >= steps.length - 1}
+                >
+                  {bi('عملتها، الخطوة اللي بعدها', 'Done, next step')}
+                </button>
+              </div>
+              {stepIndex >= steps.length - 1 && (
+                <p className="note">{bi('خلصت كل خطوات الدرس. جرّب الاختبار تحت، أو اسألني في الشات.', 'That is every step. Try the quiz below, or ask me in the chat.')}</p>
+              )}
+            </div>
+          ) : (
           <div className="aimsgs" ref={boxRef} aria-live="polite">
             {!msgs.length && (
               <div className="aim bot">
@@ -140,6 +205,7 @@ export default function Helper({ lesson, lang }: HelperProps) {
               : <BotMsg key={index} text={msg[1]} videos={msg[2]} lang={lang} />))}
             {busy && <div className="aim bot typing"><i /><i /><i /></div>}
           </div>
+          )}
           {showHistory && (
             <div className="aihist">
               {!chats.c.filter((chat) => chat.m.length).length && (
