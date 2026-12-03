@@ -6,6 +6,8 @@ const HKEY = 'm_ai_chats_v1';
 const load = () => { try { const h = JSON.parse(localStorage.getItem(HKEY) || 'null'); if (h && Array.isArray(h.c)) return h; } catch (e) {} return { c: [], a: null }; };
 
 export default function Helper({ lesson, lang }) {
+  const lid = lesson ? lesson.id : 'general';
+  const lname = lesson ? lesson.title : { ar: 'المنصة', en: 'the platform' };
   const [open, setOpen] = useState(false);
   const [H, setH] = useState(load);
   const [busy, setBusy] = useState(false);
@@ -24,7 +26,7 @@ export default function Helper({ lesson, lang }) {
     setH((h) => {
       let c = h.c.find((x) => x.id === h.a);
       let list = h.c, id = h.a;
-      if (!c) { id = 'c' + Date.now().toString(36); c = { id, lid: lesson.id, ts: Date.now(), m: [] }; list = [c, ...h.c]; }
+      if (!c) { id = 'c' + Date.now().toString(36); c = { id, lid, ts: Date.now(), m: [] }; list = [c, ...h.c]; }
       const m = [...c.m, entry].slice(-40);
       const upd = { ...c, m, ts: Date.now() };
       return { a: id, c: [upd, ...list.filter((x) => x.id !== id)].slice(0, 20) };
@@ -36,7 +38,7 @@ export default function Helper({ lesson, lang }) {
     const text = q.trim().slice(0, 500);
     if (!text || busy) return;
     setQ(''); push(['me', text]); setBusy(true);
-    fetch(AI, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: text, lang, lesson: lesson.id }) })
+    fetch(AI, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: text, lang, lesson: lid }) })
       .then((r) => r.json().then((j) => ({ s: r.status, j })))
       .then((x) => {
         setBusy(false);
@@ -47,7 +49,7 @@ export default function Helper({ lesson, lang }) {
   }
 
   function newChat() {
-    setH((h) => { const c = h.c.find((x) => x.id === h.a); if (c && !c.m.length) return h; const id = 'c' + Date.now().toString(36); return { a: id, c: [{ id, lid: lesson.id, ts: Date.now(), m: [] }, ...h.c].slice(0, 20) }; });
+    setH((h) => { const c = h.c.find((x) => x.id === h.a); if (c && !c.m.length) return h; const id = 'c' + Date.now().toString(36); return { a: id, c: [{ id, lid, ts: Date.now(), m: [] }, ...h.c].slice(0, 20) }; });
     setShowHist(false);
   }
 
@@ -59,7 +61,7 @@ export default function Helper({ lesson, lang }) {
           <header>
             <span className="aiav"><Robot size={22} /></span>
             <b>{t('المساعد', 'Helper')}</b>
-            <small>{tr(lesson.title, lang)}</small>
+            <small>{tr(lname, lang)}</small>
             <button className="aihb" onClick={newChat} title={t('شات جديد', 'New chat')} aria-label={t('شات جديد', 'New chat')}>
               <svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg>
             </button>
