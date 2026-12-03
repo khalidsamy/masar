@@ -90,7 +90,7 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
             return null;
           })}
           <div className="lnext">
-            <button type="button" className="btn" onClick={() => setSection('practice')}>
+            <button type="button" className="btn next" onClick={() => setSection('practice')}>
               {bi('خلصت الشرح، نروح للتدريب', 'Done reading, go to practice')}
             </button>
           </div>
@@ -107,7 +107,7 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
           )}
           <Drills lessonId={lesson.id} lang={lang} setProg={setProg} />
           <div className="lnext">
-            <button type="button" className="btn" onClick={() => setSection('quiz')}>
+            <button type="button" className="btn next" onClick={() => setSection('quiz')}>
               {bi('دلوقتي اختبر نفسك', 'Now take the quiz')}
             </button>
           </div>
@@ -139,7 +139,7 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
             <p className="lscore"><b>{bi('النتيجة', 'Score')}: <span className="num-run">{right}/{quiz.length}</span></b></p>
           )}
           <div className="lnext">
-            <button type="button" className="btn alt" onClick={() => setSection('videos')}>
+            <button type="button" className="btn next" onClick={() => setSection('videos')}>
               {bi('فيديوهات الدرس', 'Lesson videos')}
             </button>
           </div>
@@ -169,7 +169,7 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
             <p className="note">{bi('مفيش فيديوهات متاحة للدرس ده دلوقتي.', 'No videos available for this lesson right now.')}</p>
           )}
           <div className="lnext">
-            <button type="button" className="btn alt" onClick={() => setSection('sources')}>
+            <button type="button" className="btn next" onClick={() => setSection('sources')}>
               {bi('المصادر الرسمية', 'Official sources')}
             </button>
           </div>

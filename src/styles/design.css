@@ -62,14 +62,14 @@ main#app{flex:1;width:100%;max-width:1080px;margin:0 auto;padding:18px 16px 40px
 /* buttons */
 .btn{
   display:inline-flex;align-items:center;justify-content:center;gap:8px;
-  padding:13px 22px;border-radius:999px;border:0;cursor:pointer;text-decoration:none;
+  min-height:46px;padding:13px 22px;border-radius:999px;border:0;cursor:pointer;text-decoration:none;
   font:inherit;font-weight:600;font-size:15px;color:#fff;
   background:linear-gradient(140deg,#0f8a79,#0a5b51);
   box-shadow:0 10px 24px rgba(11,107,95,.28);transition:transform .16s, box-shadow .16s;
 }
 .btn:hover{transform:translateY(-2px);box-shadow:0 16px 32px rgba(11,107,95,.34)}
-.btn:active{transform:translateY(0) scale(.99)}
-.btn.alt{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:var(--sh1)}
+.btn:active{transform:translateY(0) scale(.97);filter:brightness(.92);box-shadow:0 4px 10px rgba(11,107,95,.28)}
+.btn.alt{background:var(--card);color:var(--ink);border:1.5px solid color-mix(in srgb, var(--teal) 45%, var(--line));box-shadow:var(--sh1)}
 .btn.alt:hover{box-shadow:var(--sh2)}
 
 /* hero */
@@ -509,3 +509,16 @@ main#app{overflow-x:clip}
 [data-theme=dark] .drillmark.no{color:#ef8a7f}
 [data-theme=dark] .drill.ok{border-color:#2aa79a}
 [data-theme=dark] .drill.no{border-color:#c1554b}
+
+/* one button language for section navigation */
+.btn.next{background:linear-gradient(140deg,#128c7b,#0a5b51);color:#fff;font-weight:700}
+.btn.next::after{content:'←';font-size:1.05em;line-height:1;opacity:.95}
+[dir=ltr] .btn.next::after{content:'→'}
+[data-theme=dark] .btn.next{background:linear-gradient(140deg,#17786e,#0d4a43)}
+[data-theme=dark] .btn.alt{border-color:color-mix(in srgb, var(--teal) 60%, var(--line))}
+.lnext{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px;padding-top:14px;border-top:1px solid var(--line)}
+@media(max-width:640px){.lnext{flex-direction:column}.lnext .btn{width:100%}}
+
+/* footer social link */
+#foot a.yt{display:inline-flex;align-items:center;gap:6px;color:var(--teal);text-decoration:none;border-bottom:1px dashed currentColor}
+#foot a.yt:hover{border-bottom-style:solid}

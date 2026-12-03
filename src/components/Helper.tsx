@@ -183,7 +183,7 @@ export default function Helper({ lesson, lang }: HelperProps) {
                 </button>
                 <button
                   type="button"
-                  className="btn"
+                  className="btn next"
                   onClick={() => setStep(Math.min(steps.length - 1, stepIndex + 1))}
                   disabled={stepIndex >= steps.length - 1}
                 >

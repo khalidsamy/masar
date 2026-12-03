@@ -117,7 +117,8 @@ export default function App() {
       <footer id="foot">
         <div>{t('copyr')}</div>
         <div className="fl">
-          <a href="#/contact">{t('nav_contact')}</a> · <a href="#/privacy">{t('nav_priv')}</a>
+          <a href="#/contact">{t('nav_contact')}</a> · <a href="#/privacy">{t('nav_priv')}</a> ·{' '}
+          <a className="yt" href="https://www.youtube.com/@MasarDataAR" target="_blank" rel="noopener">{t('nav_yt')}</a>
         </div>
       </footer>
     </>
