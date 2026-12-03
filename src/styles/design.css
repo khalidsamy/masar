@@ -224,7 +224,7 @@ main#app{flex:1;width:100%;max-width:1080px;margin:0 auto;padding:18px 16px 40px
   background:var(--card);margin-bottom:6px;cursor:pointer;font-size:14.5px;transition:.15s;
 }
 .opt:hover{border-color:var(--teal)}
-.opt.sel{border-color:var(--teal);box-shadow:0 0 0 2px rgba(15,138,121,.18)}
+.opt.sel{border-color:var(--teal);box-shadow:0 0 0 2px color-mix(in srgb, var(--teal) 28%, transparent)}
 .opt input{accent-color:var(--teal)}
 .fb{font-size:13.5px;color:var(--mute);margin:6px 0 0}
 .nav{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
@@ -305,7 +305,7 @@ main#app{flex:1;width:100%;max-width:1080px;margin:0 auto;padding:18px 16px 40px
 .skh b{font-size:14px}
 .skh small{color:var(--mute);font-size:11.5px}
 .skb{height:9px;border-radius:99px;background:var(--bg);border:1px solid var(--line);overflow:hidden}
-.skb span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#0f8a79,var(--gold));transition:width .6s}
+.skb span{background:linear-gradient(90deg,var(--teal),var(--gold));display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#0f8a79,var(--gold));transition:width .6s}
 .hmg{display:grid;grid-template-rows:repeat(7,14px);grid-auto-flow:column;grid-auto-columns:14px;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;overflow-x:auto;box-shadow:var(--sh1)}
 .hm{width:14px;height:14px;border-radius:4px;background:var(--bg);border:1px solid var(--line)}
 .hm.v1{background:#c8ece4;border-color:#c8ece4}.hm.v2{background:#86d0c4;border-color:#86d0c4}.hm.v3{background:#37a596;border-color:#37a596}.hm.v4{background:#0b6b5f;border-color:#0b6b5f}
@@ -378,7 +378,7 @@ main#app{flex:1;width:100%;max-width:1080px;margin:0 auto;padding:18px 16px 40px
 .num-run{direction:ltr;unicode-bidi:isolate;display:inline-block}
 
 /* gradient direction follows reading direction */
-.skb span{background:linear-gradient(to left,#0f8a79,var(--gold))}
+.skb span{background:linear-gradient(90deg,var(--teal),var(--gold));background:linear-gradient(to left,#0f8a79,var(--gold))}
 .mebar span{background:linear-gradient(to left,#ffd76a,var(--gold))}
 .gbar span{background:linear-gradient(to left,#ffd76a,var(--gold))}
 
@@ -464,7 +464,7 @@ main#app{overflow-x:clip}
 @media(prefers-reduced-motion:reduce){.curtain{animation:none}.menuBtn svg{transition:none}}
 
 /* Tutor mode inside the helper */
-.aihb.on{background:var(--teal);color:#fff}
+.aihb.on{background:var(--teal-on);color:#fff}
 .aitutor{flex:1;overflow:auto;padding:14px 14px 6px;display:flex;flex-direction:column;gap:10px}
 .aitbar{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--mute)}
 .aitprog{flex:1;height:6px;border-radius:99px;background:color-mix(in srgb, var(--teal) 20%, transparent);overflow:hidden}
@@ -482,7 +482,7 @@ main#app{overflow-x:clip}
 .drill.no{border-color:#c1554b;background:color-mix(in srgb, #c1554b 12%, var(--card))}
 .drillbar{display:flex;align-items:center;gap:10px}
 .drillmark{font-size:13px;font-weight:600}
-.drillmark.ok{color:#0f8a79}
+.drillmark.ok{color:var(--teal)}
 .drillmark.no{color:#c1554b}
 
 /* Lesson page as a library: sections with their own place */
@@ -502,3 +502,10 @@ main#app{overflow-x:clip}
   .lsec{padding:24px 26px}
   .ltabs{top:60px}
 }
+
+/* dark-mode fixes found in review */
+[data-theme=dark] .row.done .num{background:#123a34;border-color:#1d5148;color:#9ff0e2}
+[data-theme=dark] .drillmark.ok{color:#63c2b3}
+[data-theme=dark] .drillmark.no{color:#ef8a7f}
+[data-theme=dark] .drill.ok{border-color:#2aa79a}
+[data-theme=dark] .drill.no{border-color:#c1554b}
