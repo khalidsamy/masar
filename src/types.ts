@@ -63,6 +63,15 @@ export interface Progress {
   name: string;
   act?: Record<string, number>;
   q?: Record<string, { ok: number; n: number }>;
+  drills?: Record<string, { ok: number; n: number }>;
+}
+
+export interface Drill {
+  q: Loc;
+  kind: 'choice' | 'short';
+  options?: Loc[];
+  a: number | string[];
+  why: Loc;
 }
 
 export type TFunc = (key: string) => string;

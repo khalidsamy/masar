@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { addTime, saveProg, tr, trList, ytId } from '../lib/store';
+import Drills from './Drills';
 import type { Lang, Lesson as LessonData, Progress, SetProg } from '../types';
 
 interface LessonProps {
@@ -87,6 +88,8 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
       )}
 
       {lesson.exercise && <div className="ex"><b>{bi('تمرين', 'Exercise')}:</b> {tr(lesson.exercise, lang)}</div>}
+
+      <Drills lessonId={lesson.id} lang={lang} setProg={setProg} />
 
       <h2>{bi('اختبر نفسك', 'Quick quiz')}</h2>
       <div>

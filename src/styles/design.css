@@ -474,3 +474,13 @@ main#app{overflow-x:clip}
 .aitnav{display:flex;gap:8px;margin-top:auto;padding-top:6px}
 .aitnav .btn{flex:1;font-size:13px;padding:9px 10px}
 .aitnav .btn[disabled]{opacity:.45}
+
+/* Lesson practice drills */
+.drills{margin:26px 0}
+.drill{border:1px solid var(--line,#cfe3df);border-radius:14px;padding:14px;margin:12px 0;display:flex;flex-direction:column;gap:8px}
+.drill.ok{border-color:#0f8a79;background:rgba(15,138,121,.04)}
+.drill.no{border-color:#c1554b;background:rgba(193,85,75,.04)}
+.drillbar{display:flex;align-items:center;gap:10px}
+.drillmark{font-size:13px;font-weight:600}
+.drillmark.ok{color:#0f8a79}
+.drillmark.no{color:#c1554b}
