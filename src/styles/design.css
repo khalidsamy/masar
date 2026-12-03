@@ -462,3 +462,15 @@ main#app{overflow-x:clip}
 }
 @keyframes curtainIn{from{transform:translateY(-10px)}to{transform:none}}
 @media(prefers-reduced-motion:reduce){.curtain{animation:none}.menuBtn svg{transition:none}}
+
+/* Tutor mode inside the helper */
+.aihb.on{background:var(--brand,#0f6b63);color:#fff}
+.aitutor{flex:1;overflow:auto;padding:14px 14px 6px;display:flex;flex-direction:column;gap:10px}
+.aitbar{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--mute,#6b8681)}
+.aitprog{flex:1;height:6px;border-radius:99px;background:rgba(15,107,99,.15);overflow:hidden}
+.aitprog span{display:block;height:100%;background:var(--brand,#0f6b63);border-radius:99px;transition:width .25s ease}
+.aitutor h4{margin:0;font-size:15px;line-height:1.5}
+.aitutor p{margin:0;font-size:14px;line-height:1.8;white-space:pre-line}
+.aitnav{display:flex;gap:8px;margin-top:auto;padding-top:6px}
+.aitnav .btn{flex:1;font-size:13px;padding:9px 10px}
+.aitnav .btn[disabled]{opacity:.45}
