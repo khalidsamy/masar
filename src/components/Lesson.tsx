@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { addTime, saveProg, tr, trList, ytId } from '../lib/store';
 import Drills from './Drills';
+import { visibleVideos } from '../lib/videos';
 import type { Lang, Lesson as LessonData, Progress, SetProg } from '../types';
 
 interface LessonProps {
@@ -38,7 +39,7 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
     });
   }, [allAnswered, graded, right, lesson.id, quiz.length, setProg]);
 
-  const videos = lesson.videos ?? [];
+  const videos = visibleVideos(lesson.videos ?? []);
   const sources = lesson.sources ?? [];
 
   return (

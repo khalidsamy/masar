@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { AI, tr, ytId } from '../lib/store';
 import Robot from './Robot';
+import { isVerifiedVideo, visibleVideos } from '../lib/videos';
 import type { AiVideo, Chat, ChatMsg, ChatStore, Lang, Lesson as LessonData } from '../types';
 
 const HKEY = 'm_ai_chats_v1';
@@ -196,9 +197,14 @@ export default function Helper({ lesson, lang }: HelperProps) {
           ) : (
           <div className="aimsgs" ref={boxRef} aria-live="polite">
             {!msgs.length && (
-              <div className="aim bot">
-                {bi('أهلاً! اسألني عن أي حاجة مش فاهمها في الدرس ده.', 'Hi! Ask me anything you did not get in this lesson.')}
-              </div>
+              <>
+                <div className="aim bot">
+                  {bi('أهلاً! اسألني عن أي حاجة مش فاهمها في الدرس ده.', 'Hi! Ask me anything you did not get in this lesson.')}
+                </div>
+                {visibleVideos(lesson?.videos ?? []).slice(0, 2).map((video) => (
+                  <VideoCard key={video.url} video={{ url: video.url, title: video.title }} lang={lang} />
+                ))}
+              </>
             )}
             {msgs.map((msg, index) => (msg[0] === 'me'
               ? <div key={index} className="aim me">{msg[1]}</div>
@@ -276,7 +282,7 @@ function BotMsg({ text, videos, lang }: BotMsgProps) {
   return (
     <>
       <div className="aim bot">{parts.map((part, index) => (index % 2 ? <b key={index}>{part}</b> : part))}</div>
-      {(videos ?? []).map((video) => <VideoCard key={video.url} video={video} lang={lang} />)}
+      {(videos ?? []).filter((video) => isVerifiedVideo(video.url)).map((video) => <VideoCard key={video.url} video={video} lang={lang} />)}
     </>
   );
 }
