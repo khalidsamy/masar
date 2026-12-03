@@ -26,7 +26,7 @@ export const DRILLS: Record<string, Drill[]> = {
       why: { ar: 'Freeze Top Row بتثبّت الصف الأول بالظبط، وأسهل من Freeze Panes لو ده اللي إنت عايزه.', en: 'Freeze Top Row locks exactly the first row and is simpler than Freeze Panes for this.' },
     },
     {
-      q: { ar: 'عمود التقييم فيه أرقام متحاذية شمال. معنى ده إيه؟', en: 'The rating column has numbers aligned left. What does that mean?' },
+      q: { ar: 'عمود السعر فيه أرقام متحاذية شمال. معنى ده إيه؟', en: 'The price column has numbers aligned left. What does that mean?' },
       kind: 'choice',
       options: [
         { ar: 'الأرقام متخزّنة كنص، فالترتيب والحساب هيطلعوا غلط', en: 'The numbers are stored as text, so sorting and maths will be wrong' },

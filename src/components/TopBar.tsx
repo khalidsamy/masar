@@ -1,4 +1,4 @@
-import type { Lang, TFunc } from '../types';
+import type { Lang, TFunc, Theme } from '../types';
 
 interface TopBarProps {
   lang: Lang;
@@ -9,6 +9,7 @@ interface TopBarProps {
   onToggleMenu: () => void;
   onToggleLang: () => void;
   onToggleTheme: () => void;
+  theme: Theme;
 }
 
 const caret = (
@@ -17,7 +18,7 @@ const caret = (
   </svg>
 );
 
-export default function TopBar({ lang, t, hash, inCourse, menuOpen, onToggleMenu, onToggleLang, onToggleTheme }: TopBarProps) {
+export default function TopBar({ lang, t, hash, inCourse, menuOpen, onToggleMenu, onToggleLang, onToggleTheme, theme }: TopBarProps) {
   const current = hash === '#/me' ? t('nav_me') : inCourse ? t('nav_course') : t('nav_home');
 
   return (
@@ -44,8 +45,18 @@ export default function TopBar({ lang, t, hash, inCourse, menuOpen, onToggleMenu
           <span>{current}</span>
           {caret}
         </button>
-        <button className="chip" onClick={onToggleLang}>{lang === 'ar' ? 'EN' : 'عربي'}</button>
-        <button className="chip" aria-label="Dark mode" onClick={onToggleTheme}>◐</button>
+        <button
+          className="chip"
+          onClick={onToggleLang}
+          aria-label={lang === 'ar' ? 'Switch to English' : 'التبديل إلى العربية'}
+          lang={lang === 'ar' ? 'en' : 'ar'}
+        >{lang === 'ar' ? 'EN' : 'عربي'}</button>
+        <button
+          className="chip"
+          aria-label={lang === 'ar' ? 'تبديل الوضع الليلي' : 'Toggle dark mode'}
+          aria-pressed={theme === 'dark'}
+          onClick={onToggleTheme}
+        >◐</button>
       </nav>
       <div id="mcurtain" className={'curtain' + (menuOpen ? ' open' : '')} hidden={!menuOpen}>
         <a href="#/" className={hash === '#/' ? 'on' : ''}>{t('nav_home')}</a>

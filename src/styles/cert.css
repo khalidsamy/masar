@@ -18,3 +18,10 @@ input.nmin{padding:10px 14px;font:inherit;border:1px solid var(--line);border-ra
 .cid{position:absolute;bottom:3.4cqw;left:0;right:0;font-size:1.2cqw;color:#7a7568;letter-spacing:.05cqw}
 @media print{@page{size:A4 landscape;margin:0}html,body{width:297mm;height:210mm;margin:0!important;background:#fff!important}main{max-width:none!important;padding:0!important;margin:0!important}.certwrap{width:297mm!important;max-width:none!important;margin:0!important;box-shadow:none!important}.certpage{width:297mm;height:210mm;aspect-ratio:auto;-webkit-print-color-adjust:exact;print-color-adjust:exact;break-inside:avoid}}
 
+
+/* print: only the certificate on the page */
+@media print{
+  .top,#foot,.aifab,.certbar,.helper,.aiwin,.aihint{display:none!important}
+  body{background:#fff!important}
+  .certwrap{margin:0!important}
+}

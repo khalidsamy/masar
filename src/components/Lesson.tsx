@@ -131,7 +131,11 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
                 </label>
               ))}
               {answers[index] !== undefined && (
-                <p className="fb">{answers[index] === question.a ? '✓' : '✗'} {tr(question.e, lang)}</p>
+                <p className={'fb ' + (answers[index] === question.a ? 'ok' : 'bad')} role="status" aria-live="polite">
+                  <span className="fbmark" aria-hidden="true">{answers[index] === question.a ? '✓' : '✗'}</span>
+                  <b className="fbword">{answers[index] === question.a ? bi('صح', 'Correct') : bi('مش صح', 'Not quite')}</b>
+                  {' '}{tr(question.e, lang)}
+                </p>
               )}
             </div>
           ))}

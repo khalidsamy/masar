@@ -20,7 +20,7 @@ export default function Course({ lang, t, prog }: CourseProps) {
         <div className="cprog"><span style={{ width: Math.round((100 * done) / lessons.length) + '%' }} /></div>
         <small><span className="num-run">{done}/{lessons.length}</span> {t('lessons')}</small>
       </section>
-      <div className="list">
+      <div className="list" role="list">
         {C.lessons.map((lesson, index) => {
           const isNext = lesson.ready && !prog.done[lesson.id] && next === lesson;
           return (
@@ -28,6 +28,9 @@ export default function Course({ lang, t, prog }: CourseProps) {
               key={lesson.id}
               className={'row' + (prog.done[lesson.id] ? ' done' : '') + (lesson.ready ? '' : ' off') + (isNext ? ' next' : '')}
               href={lesson.ready ? '#/l/' + lesson.id : undefined}
+              role="listitem"
+              aria-current={isNext ? 'step' : undefined}
+              aria-disabled={lesson.ready ? undefined : true}
             >
               <span className="num">{prog.done[lesson.id] ? '✓' : index + 1}</span>
               <span>

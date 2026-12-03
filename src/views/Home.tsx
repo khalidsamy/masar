@@ -51,7 +51,7 @@ export default function Home({ lang, t, prog }: HomeProps) {
               <span className="gtag">{t('prog')}</span>
               <b>{pct}%</b>
             </div>
-            <div className="gbar"><span style={{ width: pct + '%' }} /></div>
+            {pct > 0 && <div className="gbar"><span style={{ width: pct + '%' }} /></div>}
             <div className="gspark" aria-hidden="true">
               {days.map((d) => (
                 <i
@@ -97,27 +97,38 @@ export default function Home({ lang, t, prog }: HomeProps) {
       </a>
       <p className="exp">{t('crs_more')}</p>
 
-      <h2 className="sh">{t('why_h')}</h2>
-      <div className="grid2">
-        {WHY_CARDS.map((i) => (
-          <div className="card" key={i}>
-            <h3>{t('w' + i + 't')}</h3>
-            <p>{t('w' + i + 'd')}</p>
-          </div>
-        ))}
-      </div>
+      <section className="band">
+        <h2 className="sh">{t('why_h')}</h2>
+        <div className="grid2">
+          {WHY_CARDS.map((i) => (
+            <div className="card" key={i}>
+              <h3>{t('w' + i + 't')}</h3>
+              <p>{t('w' + i + 'd')}</p>
+            </div>
+          ))}
+        </div>
+      </section>
 
-      <h2 className="sh">{t('data_h')}</h2>
-      <p className="exp">{t('data_n')}</p>
-      <div className="list">
-        {C.datasets.map((d) => (
-          <a className="row" key={d.name} target="_blank" rel="noopener" href={d.url}>
-            <span className="num">K</span>
-            <span><b>{d.name}</b><small>{tr(d.why, lang)}</small></span>
-            <span className="tag">{d.lic}</span>
-          </a>
-        ))}
-      </div>
+      <h2 className="sh">{t('sk_h')}</h2>
+      <ul className="skills">
+        <li>{t('sk1')}</li>
+        <li>{t('sk2')}</li>
+        <li>{t('sk3')}</li>
+      </ul>
+
+      <section className="band">
+        <h2 className="sh">{t('data_h')}</h2>
+        <p className="exp">{t('data_n')}</p>
+        <div className="list">
+          {C.datasets.map((d) => (
+            <a className="row" key={d.name} target="_blank" rel="noopener" href={d.url}>
+              <span className="num">K</span>
+              <span><b>{d.name}</b><small>{tr(d.why, lang)}</small></span>
+              <span className="tag">{d.lic}</span>
+            </a>
+          ))}
+        </div>
+      </section>
 
       <h2 className="sh">{t('faq_h')}</h2>
       <div className="faq">

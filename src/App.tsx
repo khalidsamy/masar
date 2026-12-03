@@ -99,6 +99,7 @@ export default function App() {
         menuOpen={menuOpen}
         onToggleMenu={() => setMenuOpen((open) => !open)}
         onToggleLang={() => setLang(lang === 'ar' ? 'en' : 'ar')}
+        theme={theme}
         onToggleTheme={() => {
           const next: Theme = theme === 'light' ? 'dark' : 'light';
           setTheme(next);
