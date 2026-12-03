@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { tr, ytId, addTime, saveProg } from '../lib/store.js';
-import Helper from './Helper.jsx';
 
 export default function Lesson({ lesson, lang, prog, setProg }) {
   const t = (ar, en) => (lang === 'ar' ? ar : en);
@@ -91,7 +90,6 @@ export default function Lesson({ lesson, lang, prog, setProg }) {
           {prog.done[lesson.id] ? '✓ ' : ''}{t('خلصت الدرس', 'Mark as done')}
         </button>
       </div>
-      <Helper lesson={lesson} lang={lang} />
     </article>
   );
 }
