@@ -51,6 +51,7 @@ export const DRILLS: Record<string, Drill[]> = {
     },
     {
       q: { ar: 'اكتب الدالة اللي بتشيل المسافات الزيادة من نص في A2.', en: 'Type the function that trims extra spaces from the text in A2.' },
+      ph: '=TRIM(A2)',
       kind: 'short',
       a: ['=trim(a2)', 'trim(a2)', '=TRIM(A2)'],
       why: { ar: 'TRIM بتشيل المسافات الزيادة من الأطراف والمسافات المكرّرة بين الكلمات.', en: 'TRIM removes leading and trailing spaces and collapses repeated spaces between words.' },
@@ -70,6 +71,7 @@ export const DRILLS: Record<string, Drill[]> = {
   l3: [
     {
       q: { ar: 'اكتب معادلة تجمع B2 لحد B10.', en: 'Type a formula that sums B2 through B10.' },
+      ph: '=SUM(B2:B10)',
       kind: 'short',
       a: ['=sum(b2:b10)', 'sum(b2:b10)'],
       why: { ar: 'SUM مع النطاق B2:B10، والبداية بـ = عشان Excel يفهمها معادلة.', en: 'SUM over the range B2:B10, starting with = so Excel treats it as a formula.' },

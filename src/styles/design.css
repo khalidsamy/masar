@@ -2,7 +2,7 @@
 
 /* ===== Masar design v2: premium, fresh, RTL-first ===== */
 :root{
-  --teal:#0b6b5f; --teal2:#0d3b35; --gold:#f2b31a; --ink:#12211f; --mute:#687b77;
+  --teal:#0b6b5f; --teal2:#0d3b35; --gold:#f2b31a; --ink:#12211f; --mute:#5b6e6a;
   --bg:#f4f7f4; --card:#ffffff; --line:#e2e8e3;
   --sh1:0 1px 2px rgba(16,40,36,.05), 0 6px 18px rgba(16,40,36,.06);
   --sh2:0 2px 6px rgba(16,40,36,.06), 0 18px 40px rgba(16,40,36,.10);
@@ -70,6 +70,7 @@ main#app{flex:1;width:100%;max-width:1080px;margin:0 auto;padding:18px 16px 40px
 }
 .btn:hover{transform:translateY(-2px);box-shadow:0 16px 32px rgba(11,107,95,.34)}
 .btn:active{transform:translateY(0) scale(.97);filter:brightness(.92);box-shadow:0 4px 10px rgba(11,107,95,.28)}
+.btn[disabled],.btn[disabled]:hover,.btn[disabled]:active{opacity:.42;cursor:not-allowed;transform:none;filter:none;box-shadow:none}
 .btn.alt{background:var(--card);color:var(--ink);border:1.5px solid color-mix(in srgb, var(--teal) 45%, var(--line));box-shadow:var(--sh1)}
 .btn.alt:hover{box-shadow:var(--sh2)}
 

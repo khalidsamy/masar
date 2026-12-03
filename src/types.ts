@@ -68,6 +68,7 @@ export interface Progress {
 
 export interface Drill {
   q: Loc;
+  ph?: string;
   kind: 'choice' | 'short';
   options?: Loc[];
   a: number | string[];

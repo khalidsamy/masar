@@ -76,7 +76,7 @@ export default function Drills({ lessonId, lang, setProg }: DrillsProps) {
                 dir="ltr"
                 value={answers[index] ?? ''}
                 onChange={(event) => setAnswers((prev) => ({ ...prev, [index]: event.target.value }))}
-                placeholder="=SUM(B2:B10)"
+                placeholder={drill.ph ?? '=SUM(B2:B10)'}
               />
             )}
             <div className="drillbar">
