@@ -13,7 +13,7 @@ export default function Contact({ t }: ContactProps) {
         <a className="btn" href="mailto:masarfordata@gmail.com" dir="ltr">masarfordata@gmail.com</a>
       </p>
       <p>
-        <a className="btn alt" href="https://www.youtube.com/@MasarDataAR" target="_blank" rel="noopener">{t('nav_yt')}</a>
+        <a className="btn alt" href="https://www.youtube.com/@MasarforData" target="_blank" rel="noopener">{t('nav_yt')}</a>
       </p>
     </article>
   );
