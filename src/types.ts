@@ -1,0 +1,89 @@
+export type Lang = 'ar' | 'en';
+export type Theme = 'light' | 'dark';
+
+/** A string that exists in both site languages. */
+export interface Loc {
+  ar: string;
+  en: string;
+}
+
+/** Content block: first item is the block kind, the rest is its payload. */
+export type Block = [kind: string, ...payload: unknown[]];
+
+export interface Video {
+  lang: Lang;
+  title: string;
+  url: string;
+  note: Loc;
+  checked?: boolean;
+}
+
+export interface Source {
+  t: Loc;
+  url: string;
+}
+
+export interface QuizQuestion {
+  q: Loc;
+  o: Record<Lang, string[]>;
+  a: number;
+  e: Loc;
+}
+
+export interface Lesson {
+  id: string;
+  ready: boolean;
+  mins: number;
+  title: Loc;
+  body?: Record<Lang, Block[]>;
+  quiz?: QuizQuestion[];
+  exercise?: Loc;
+  videos?: Video[];
+  sources?: Source[];
+}
+
+export interface Dataset {
+  name: string;
+  url: string;
+  lic: string;
+  why: Loc;
+}
+
+export interface Course {
+  id: string;
+  title: Loc;
+  sub: Loc;
+  datasets: Dataset[];
+  lessons: Lesson[];
+}
+
+export interface Progress {
+  done: Record<string, true>;
+  certDate?: string;
+  name: string;
+  act?: Record<string, number>;
+  q?: Record<string, { ok: number; n: number }>;
+}
+
+export type TFunc = (key: string) => string;
+
+export type SetProg = (next: Progress | ((prev: Progress) => Progress)) => void;
+
+export interface AiVideo {
+  url: string;
+  title: string;
+}
+
+export type ChatMsg = ['me', string] | ['bot', string, AiVideo[] | null] | ['bot', string];
+
+export interface Chat {
+  id: string;
+  lid: string;
+  ts: number;
+  m: ChatMsg[];
+}
+
+export interface ChatStore {
+  a: string | null;
+  c: Chat[];
+}

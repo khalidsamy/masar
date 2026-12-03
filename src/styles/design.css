@@ -1,3 +1,5 @@
+@import "tailwindcss";
+
 /* ===== Masar design v2: premium, fresh, RTL-first ===== */
 :root{
   --teal:#0b6b5f; --teal2:#0d3b35; --gold:#f2b31a; --ink:#12211f; --mute:#687b77;

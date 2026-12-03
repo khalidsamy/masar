@@ -55,4 +55,3 @@ export const T = {
  lsn_open:{ar:'افتح الدورة',en:'Open course'},
  lock:{ar:"خلّص الدروس المتاحة الأول",en:"Finish the available lessons first"}
 };
-export const tt = (k, lang) => (T[k] ? T[k][lang] : k);

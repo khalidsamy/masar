@@ -1,4 +1,8 @@
-export default function Robot({ size = 30 }) {
+interface RobotProps {
+  size?: number;
+}
+
+export default function Robot({ size = 30 }: RobotProps) {
   return (
     <svg viewBox="0 0 32 32" width={size} height={size} aria-hidden="true">
       <line x1="16" y1="3.5" x2="16" y2="8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />

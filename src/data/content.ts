@@ -1,5 +1,7 @@
-window.MASAR_AI = "";
-window.COURSE = {
+import type { Course } from '../types';
+
+export const MASAR_AI = '';
+export const COURSE: Course = {
   datasets: [
     {name:"Netflix Movies and TV Shows", url:"https://www.kaggle.com/datasets/shivamb/netflix-shows", lic:"CC0", why:{ar:"ملف CSV واحد فيه قيم ناقصة وتواريخ نصية. مناسب لدرس تنضيف البيانات.", en:"One CSV with missing values and text dates. Good for the data cleaning lesson."}},
     {name:"Perfume Dataset", url:"https://www.kaggle.com/datasets/ayushghawana/perfume-dataset/data", lic:"CC BY 4.0", why:{ar:"داتا العطور اللي بنشتغل عليها في الدورة. ترخيصها يسمح بإعادة الاستخدام مع ذكر المصدر.", en:"The perfume data used in the course. The license allows reuse with attribution."}},

@@ -1,0 +1,248 @@
+import { useEffect, useRef, useState } from 'react';
+import type { FormEvent } from 'react';
+import { AI, tr, ytId } from '../lib/store';
+import Robot from './Robot';
+import type { AiVideo, Chat, ChatMsg, ChatStore, Lang, Lesson as LessonData } from '../types';
+
+const HKEY = 'm_ai_chats_v1';
+const MAX_CHATS = 20;
+const MAX_MSGS = 40;
+
+function loadChats(): ChatStore {
+  try {
+    const raw: unknown = JSON.parse(localStorage.getItem(HKEY) ?? 'null');
+    if (raw && typeof raw === 'object' && 'c' in raw && Array.isArray((raw as ChatStore).c)) {
+      return raw as ChatStore;
+    }
+  } catch {
+    /* corrupt store: start empty */
+  }
+  return { c: [], a: null };
+}
+
+interface HelperProps {
+  lesson: LessonData | undefined;
+  lang: Lang;
+}
+
+export default function Helper({ lesson, lang }: HelperProps) {
+  const lid = lesson ? lesson.id : 'general';
+  const lname = lesson ? lesson.title : { ar: 'المنصة', en: 'the platform' };
+  const [open, setOpen] = useState(false);
+  const [chats, setChats] = useState<ChatStore>(loadChats);
+  const [busy, setBusy] = useState(false);
+  const [showHistory, setShowHistory] = useState(false);
+  const [draft, setDraft] = useState('');
+  const boxRef = useRef<HTMLDivElement | null>(null);
+  const bi = (ar: string, en: string): string => (lang === 'ar' ? ar : en);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(HKEY, JSON.stringify(chats));
+    } catch {
+      /* storage blocked: chats stay for this visit */
+    }
+  }, [chats]);
+
+  useEffect(() => {
+    if (boxRef.current) boxRef.current.scrollTop = boxRef.current.scrollHeight;
+  }, [chats, open, busy]);
+
+  const current = chats.c.find((chat) => chat.id === chats.a) ?? null;
+  const msgs = current ? current.m : [];
+
+  function push(entry: ChatMsg): void {
+    setChats((store) => {
+      const existing = store.c.find((chat) => chat.id === store.a);
+      let list = store.c;
+      let id = store.a;
+      let chat = existing;
+      if (!chat) {
+        id = 'c' + Date.now().toString(36);
+        chat = { id, lid, ts: Date.now(), m: [] };
+        list = [chat, ...store.c];
+      }
+      const m = [...chat.m, entry].slice(-MAX_MSGS);
+      const updated: Chat = { ...chat, m, ts: Date.now() };
+      return { a: id, c: [updated, ...list.filter((item) => item.id !== id)].slice(0, MAX_CHATS) };
+    });
+  }
+
+  function send(event: FormEvent<HTMLFormElement>): void {
+    event.preventDefault();
+    const text = draft.trim().slice(0, 500);
+    if (!text || busy) return;
+    setDraft('');
+    push(['me', text]);
+    setBusy(true);
+    fetch(AI, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question: text, lang, lesson: lid }),
+    })
+      .then((response) => response.json().then((body: unknown) => ({ status: response.status, body })))
+      .then(({ status, body }) => {
+        setBusy(false);
+        const data = body as { answer?: string; videos?: AiVideo[]; error?: string };
+        if (status === 200 && data.answer) {
+          push(['bot', data.answer, data.videos ?? null]);
+        } else {
+          push(['bot', data.error === 'daily_limit'
+            ? bi('وصلنا للحد اليومي، جرّب بكرة.', 'Daily limit reached, try tomorrow.')
+            : bi('حصلت مشكلة، جرّب تاني.', 'Something went wrong, try again.')]);
+        }
+      })
+      .catch(() => {
+        setBusy(false);
+        push(['bot', bi('حصلت مشكلة، جرّب تاني.', 'Something went wrong, try again.')]);
+      });
+  }
+
+  function newChat(): void {
+    setChats((store) => {
+      const existing = store.c.find((chat) => chat.id === store.a);
+      if (existing && !existing.m.length) return store;
+      const id = 'c' + Date.now().toString(36);
+      return { a: id, c: [{ id, lid, ts: Date.now(), m: [] }, ...store.c].slice(0, MAX_CHATS) };
+    });
+    setShowHistory(false);
+  }
+
+  return (
+    <div id="aiW">
+      {!open && (
+        <button className="aifab" aria-label={bi('افتح المساعد', 'Open helper')} onClick={() => setOpen(true)}>
+          <Robot />
+        </button>
+      )}
+      {open && (
+        <section className="aiwin" role="dialog" aria-label={bi('المساعد', 'Helper')}>
+          <header>
+            <span className="aiav"><Robot size={22} /></span>
+            <b>{bi('المساعد', 'Helper')}</b>
+            <small>{tr(lname, lang)}</small>
+            <button className="aihb" onClick={newChat} title={bi('شات جديد', 'New chat')} aria-label={bi('شات جديد', 'New chat')}>
+              <svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg>
+            </button>
+            <button className="aihb" onClick={() => setShowHistory((value) => !value)} title={bi('المحادثات', 'Chats')} aria-label={bi('المحادثات', 'Chats')}>
+              <svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg>
+            </button>
+            <button onClick={() => setOpen(false)} aria-label={bi('اقفل', 'Close')}>×</button>
+          </header>
+          <div className="aimsgs" ref={boxRef} aria-live="polite">
+            {!msgs.length && (
+              <div className="aim bot">
+                {bi('أهلاً! اسألني عن أي حاجة مش فاهمها في الدرس ده.', 'Hi! Ask me anything you did not get in this lesson.')}
+              </div>
+            )}
+            {msgs.map((msg, index) => (msg[0] === 'me'
+              ? <div key={index} className="aim me">{msg[1]}</div>
+              : <BotMsg key={index} text={msg[1]} videos={msg[2]} lang={lang} />))}
+            {busy && <div className="aim bot typing"><i /><i /><i /></div>}
+          </div>
+          {showHistory && (
+            <div className="aihist">
+              {!chats.c.filter((chat) => chat.m.length).length && (
+                <p className="aihempty">{bi('مفيش محادثات محفوظة لسه', 'No saved chats yet')}</p>
+              )}
+              {chats.c.filter((chat) => chat.m.length).map((chat) => {
+                const firstMine = chat.m.find((msg) => msg[0] === 'me');
+                const label = (firstMine ? firstMine[1] : bi('شات جديد', 'New chat')).slice(0, 48);
+                return (
+                  <div className="aihrow" key={chat.id}>
+                    <button className="aihopen" onClick={() => { setChats((store) => ({ ...store, a: chat.id })); setShowHistory(false); }}>
+                      <b>{label}</b>
+                      <small>{new Date(chat.ts).toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-GB')}</small>
+                    </button>
+                    <button
+                      className="aihdel"
+                      aria-label={bi('امسح', 'Delete')}
+                      onClick={() => {
+                        if (!window.confirm(bi('تمسح المحادثة دي؟', 'Delete this chat?'))) return;
+                        setChats((store) => {
+                          const remaining = store.c.filter((item) => item.id !== chat.id);
+                          const nextActive = store.a === chat.id ? remaining[0]?.id ?? null : store.a;
+                          return { a: nextActive, c: remaining };
+                        });
+                      }}
+                    >
+                      ✕
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+          <p className="aiwarn">
+            {bi('المساعد ممكن يغلط. راجع الدرس أو مصدر Microsoft.', 'The helper can be wrong. Check the lesson or the Microsoft source.')}
+          </p>
+          <form onSubmit={send}>
+            <textarea
+              rows={1}
+              maxLength={500}
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+              placeholder={bi('اكتب اللي مش فاهمه...', 'Ask what you did not get...')}
+            />
+            <button className="aisend" type="submit" aria-label={bi('ابعت', 'Send')}>
+              <svg viewBox="0 0 24 24" width="20" height="20"><path d="M3 11.5 21 3l-5.5 18-3.5-7.5z" fill="currentColor" /></svg>
+            </button>
+          </form>
+        </section>
+      )}
+    </div>
+  );
+}
+
+interface BotMsgProps {
+  text: string;
+  videos: AiVideo[] | null | undefined;
+  lang: Lang;
+}
+
+function BotMsg({ text, videos, lang }: BotMsgProps) {
+  const clean = String(text || '')
+    .replace(/https?:\/\/[^\s)]+/g, '')
+    .replace(/[ \t]+\n/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+  const parts = clean.split('**');
+  return (
+    <>
+      <div className="aim bot">{parts.map((part, index) => (index % 2 ? <b key={index}>{part}</b> : part))}</div>
+      {(videos ?? []).map((video) => <VideoCard key={video.url} video={video} lang={lang} />)}
+    </>
+  );
+}
+
+interface VideoCardProps {
+  video: AiVideo;
+  lang: Lang;
+}
+
+function VideoCard({ video, lang }: VideoCardProps) {
+  const id = ytId(video.url);
+  const [copied, setCopied] = useState(false);
+  if (!id) return null;
+  return (
+    <div className="aivw">
+      <a className="aivid" href={video.url} target="_blank" rel="noopener">
+        <img src={'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg'} alt="" loading="lazy" />
+        <span className="aivp"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M8 5v14l11-7z" fill="currentColor" /></svg></span>
+        <span className="aividt">{video.title}</span>
+      </a>
+      <button
+        type="button"
+        className="aivc"
+        onClick={() => {
+          navigator.clipboard?.writeText(video.url).then(
+            () => { setCopied(true); setTimeout(() => setCopied(false), 1800); },
+            () => window.open(video.url, '_blank'),
+          );
+        }}
+      >
+        {copied ? (lang === 'ar' ? 'اتنسخ' : 'Copied') : (lang === 'ar' ? 'انسخ لينك الفيديو' : 'Copy video link')}
+      </button>
+    </div>
+  );
+}

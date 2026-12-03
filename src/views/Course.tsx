@@ -1,0 +1,51 @@
+import { C, tr } from '../lib/store';
+import type { Lang, Progress, TFunc } from '../types';
+
+interface CourseProps {
+  lang: Lang;
+  t: TFunc;
+  prog: Progress;
+}
+
+export default function Course({ lang, t, prog }: CourseProps) {
+  const lessons = C.lessons.filter((l) => l.ready);
+  const done = lessons.filter((l) => prog.done[l.id]).length;
+  const next = lessons.find((l) => !prog.done[l.id]);
+
+  return (
+    <>
+      <section className="chead">
+        <h1>{tr(C.title, lang)}</h1>
+        <p>{tr(C.sub, lang)}</p>
+        <div className="cprog"><span style={{ width: Math.round((100 * done) / lessons.length) + '%' }} /></div>
+        <small><span className="num-run">{done}/{lessons.length}</span> {t('lessons')}</small>
+      </section>
+      <div className="list">
+        {C.lessons.map((lesson, index) => {
+          const isNext = lesson.ready && !prog.done[lesson.id] && next === lesson;
+          return (
+            <a
+              key={lesson.id}
+              className={'row' + (prog.done[lesson.id] ? ' done' : '') + (lesson.ready ? '' : ' off') + (isNext ? ' next' : '')}
+              href={lesson.ready ? '#/l/' + lesson.id : undefined}
+            >
+              <span className="num">{prog.done[lesson.id] ? '✓' : index + 1}</span>
+              <span>
+                <b>{tr(lesson.title, lang)}</b>
+                {lesson.ready && <small>{lesson.mins} {t('min')}</small>}
+              </span>
+              {lesson.ready ? <span className="go" aria-hidden="true">←</span> : <span className="tag">{t('soon')}</span>}
+            </a>
+          );
+        })}
+      </div>
+      <section className="certcta">
+        <div>
+          <b>{lang === 'ar' ? 'خلصت الدروس كلها؟' : 'Finished every lesson?'}</b>
+          <small>{lang === 'ar' ? 'استلم شهادة إتمام باسمك وجاهزة للطباعة.' : 'Get a printable certificate in your name.'}</small>
+        </div>
+        <a className="btn" href="#/cert">{t('cert')}</a>
+      </section>
+    </>
+  );
+}

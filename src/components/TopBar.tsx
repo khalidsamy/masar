@@ -1,0 +1,54 @@
+import type { Lang, TFunc } from '../types';
+
+interface TopBarProps {
+  lang: Lang;
+  t: TFunc;
+  hash: string;
+  inCourse: boolean;
+  menuOpen: boolean;
+  onToggleMenu: () => void;
+  onToggleLang: () => void;
+  onToggleTheme: () => void;
+}
+
+const caret = (
+  <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+    <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+
+export default function TopBar({ lang, t, hash, inCourse, menuOpen, onToggleMenu, onToggleLang, onToggleTheme }: TopBarProps) {
+  const current = hash === '#/me' ? t('nav_me') : inCourse ? t('nav_course') : t('nav_home');
+
+  return (
+    <header className="top">
+      <a className="brand" href="#/">
+        <span className="mark" aria-hidden="true">م</span>
+        <span>{t('name')}</span>
+      </a>
+      <nav className="hn">
+        <span className="mnav">
+          <a href="#/" className={hash === '#/' ? 'on' : ''}>{t('nav_home')}</a>
+          <a href="#/course" className={hash === '#/course' || inCourse ? 'on' : ''}>{t('nav_course')}</a>
+          <a href="#/me" className={hash === '#/me' ? 'on' : ''}>{t('nav_me')}</a>
+        </span>
+        <button
+          className={'menuBtn' + (menuOpen ? ' on' : '')}
+          aria-expanded={menuOpen}
+          aria-controls="mcurtain"
+          onClick={onToggleMenu}
+        >
+          <span>{current}</span>
+          {caret}
+        </button>
+        <button className="chip" onClick={onToggleLang}>{lang === 'ar' ? 'EN' : 'عربي'}</button>
+        <button className="chip" aria-label="Dark mode" onClick={onToggleTheme}>◐</button>
+      </nav>
+      <div id="mcurtain" className={'curtain' + (menuOpen ? ' open' : '')} hidden={!menuOpen}>
+        <a href="#/" className={hash === '#/' ? 'on' : ''}>{t('nav_home')}</a>
+        <a href="#/course" className={hash === '#/course' || inCourse ? 'on' : ''}>{t('nav_course')}</a>
+        <a href="#/me" className={hash === '#/me' ? 'on' : ''}>{t('nav_me')}</a>
+      </div>
+    </header>
+  );
+}
