@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import type { TFunc } from '../types';
 
 interface SubscribedProps {
@@ -6,6 +7,13 @@ interface SubscribedProps {
 
 /** Landing page Buttondown sends a new subscriber back to after the form post. */
 export default function Subscribed({ t }: SubscribedProps) {
+  // Buttondown appends the address to the redirect; drop it so it does not sit in the URL or history.
+  useEffect(() => {
+    if (window.location.hash.includes('?')) {
+      window.history.replaceState(null, '', '#/subscribed');
+    }
+  }, []);
+
   return (
     <article className="lesson subdone">
       <div className="subdone-i" aria-hidden="true">✉</div>

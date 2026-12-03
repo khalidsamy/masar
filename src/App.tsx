@@ -112,7 +112,7 @@ export default function App() {
           : hash === '#/cert' ? <Cert lang={lang} t={t} prog={prog} setProg={setProg} />
           : hash === '#/privacy' ? <Privacy lang={lang} t={t} />
           : hash === '#/contact' ? <Contact t={t} />
-          : hash === '#/subscribed' ? <Subscribed t={t} />
+          : hash.split('?')[0] === '#/subscribed' ? <Subscribed t={t} />
           : <Home lang={lang} t={t} prog={prog} />}
       </main>
       <Helper lesson={lesson} lang={lang} />
