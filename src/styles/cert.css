@@ -8,6 +8,7 @@ input.nmin{padding:10px 14px;font:inherit;border:1px solid var(--line);border-ra
 .cbg{position:absolute;inset:0;width:100%;height:100%}
 .ctext{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:7.5cqw 12cqw 0;text-align:center}
 .c1{font-size:2.1cqw;letter-spacing:.4cqw;color:#0f6b63;font-weight:700}
+.cbrand{display:block;width:11cqw;height:auto;margin-bottom:.6cqw}
 .c2{font-size:5.6cqw;color:#0a4a45;font-weight:700;margin:.8cqw 0 1.6cqw;line-height:1.15}
 .c3{font-size:1.9cqw;color:#5a5a50}
 .c4{font-size:5cqw;font-weight:700;color:#8f5f17;border-bottom:.25cqw solid #c8923a;padding:.4cqw 5cqw .6cqw;margin:1.1cqw 0 1.4cqw;min-width:40cqw;line-height:1.25}

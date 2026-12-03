@@ -75,7 +75,7 @@ export function buildCertHTML({ lang, name, certDate, courseId, title, t }: Cert
 
   return (
     '<div class="certpage" dir="' + (ar ? 'rtl' : 'ltr') + '" lang="' + lang + '">' + certSVG() +
-    '<div class="ctext"><div class="c1">' + (ar ? 'مسار' : 'MASAR') + ' · ' + (ar ? 'Masar' : 'مسار') + '</div>' +
+    '<div class="ctext"><img class="cbrand" src="/brand/lockup-light.svg" alt="' + (ar ? 'مسار الداتا' : 'Masar for Data') + '" />' +
     '<div class="c2">' + (ar ? 'شهادة إتمام' : 'Certificate of Completion') + '</div>' +
     '<div class="c3">' + t('certTxt') + '</div><div class="c4">' + esc(holder) + '</div>' +
     '<div class="c3">' + t('certDone') + '</div><div class="c5">' + esc(title) + '</div>' +

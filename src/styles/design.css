@@ -42,10 +42,11 @@ main#app{flex:1;width:100%;max-width:1080px;margin:0 auto;padding:18px 16px 40px
 }
 [data-theme=dark] .top{background:rgba(10,19,18,.82)}
 .brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:18px;color:var(--ink);text-decoration:none}
-.mark{
-  width:34px;height:34px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:700;
-  background:linear-gradient(140deg,#0f8a79,#0b5a50);box-shadow:0 6px 16px rgba(11,107,95,.35);
-}
+.mark{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center}
+.mark .mk{width:34px;height:34px;display:block}
+.mark .mk-d{display:none}
+[data-theme=dark] .mark .mk-l{display:none}
+[data-theme=dark] .mark .mk-d{display:block}
 .hn{display:flex;align-items:center;gap:8px;margin-inline-start:auto}
 .mnav{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px;box-shadow:var(--sh1)}
 .mnav a{

@@ -23,7 +23,10 @@ export default function TopBar({ lang, t, hash, inCourse, menuOpen, onToggleMenu
   return (
     <header className="top">
       <a className="brand" href="#/">
-        <span className="mark" aria-hidden="true">م</span>
+        <span className="mark" aria-hidden="true">
+          <img className="mk mk-l" src="/brand/mark-light.svg" alt="" width={34} height={34} />
+          <img className="mk mk-d" src="/brand/mark-dark.svg" alt="" width={34} height={34} />
+        </span>
         <span>{t('name')}</span>
       </a>
       <nav className="hn">
