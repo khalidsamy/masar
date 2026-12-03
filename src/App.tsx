@@ -21,10 +21,24 @@ const readStored = (key: string, fallback: string): string => {
   }
 };
 
+const store = (key: string, value: string): void => {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    /* storage blocked: the choice lasts this visit */
+  }
+};
+
+const systemTheme = (): Theme =>
+  typeof window.matchMedia === 'function' && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+
 export default function App() {
   const hash = useHash();
   const [lang, setLang] = useState<Lang>(() => (readStored('m_lang', 'ar') === 'en' ? 'en' : 'ar'));
-  const [theme, setTheme] = useState<Theme>(() => (readStored('m_theme', 'light') === 'dark' ? 'dark' : 'light'));
+  const [theme, setTheme] = useState<Theme>(() => {
+    const saved = readStored('m_theme', '');
+    return saved === 'dark' || saved === 'light' ? saved : systemTheme();
+  });
   const [prog, setProg] = useState<Progress>(loadProg);
   const [menuOpen, setMenuOpen] = useState(false);
   const t = (key: string): string => tt(key, lang);
@@ -37,13 +51,17 @@ export default function App() {
     }
   }, [lang]);
 
+  // Follow the device only while the visitor has not picked a theme themselves.
   useEffect(() => {
-    try {
-      localStorage.setItem('m_theme', theme);
-    } catch {
-      /* storage blocked: theme still works for this visit */
-    }
-  }, [theme]);
+    if (typeof window.matchMedia !== 'function') return;
+    const query = window.matchMedia('(prefers-color-scheme: dark)');
+    const onChange = (event: MediaQueryListEvent): void => {
+      const saved = readStored('m_theme', '');
+      if (saved !== 'dark' && saved !== 'light') setTheme(event.matches ? 'dark' : 'light');
+    };
+    query.addEventListener('change', onChange);
+    return () => query.removeEventListener('change', onChange);
+  }, []);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -80,7 +98,11 @@ export default function App() {
         menuOpen={menuOpen}
         onToggleMenu={() => setMenuOpen((open) => !open)}
         onToggleLang={() => setLang(lang === 'ar' ? 'en' : 'ar')}
-        onToggleTheme={() => setTheme(theme === 'light' ? 'dark' : 'light')}
+        onToggleTheme={() => {
+          const next: Theme = theme === 'light' ? 'dark' : 'light';
+          setTheme(next);
+          store('m_theme', next);
+        }}
       />
       <main id="app">
         {lesson ? <Lesson lesson={lesson} lang={lang} prog={prog} setProg={setProg} />
