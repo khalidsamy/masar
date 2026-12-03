@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { C, tr, loadProg, saveProg, streakDays, todayKey } from './lib/store.js';
 import { tt } from './lib/i18n.js';
 import { buildCertHTML } from './lib/cert.js';
+import Helper from './components/Helper.jsx';
 import Lesson from './components/Lesson.jsx';
 import Profile from './components/Profile.jsx';
 import Robot from './components/Robot.jsx';
@@ -23,6 +24,7 @@ export default function App() {
   const [lang, setLang] = useState(() => localStorage.getItem('m_lang') || 'ar');
   const [theme, setTheme] = useState(() => localStorage.getItem('m_theme') || 'light');
   const [prog, setProg] = useState(loadProg);
+  const [menu, setMenu] = useState(false);
   const t = (k) => tt(k, lang);
 
   useEffect(() => { localStorage.setItem('m_lang', lang); }, [lang]);
@@ -32,7 +34,13 @@ export default function App() {
     h.lang = lang; h.dir = lang === 'ar' ? 'rtl' : 'ltr'; h.dataset.theme = theme;
     document.title = t('name') + ' | Excel & Data Analysis';
   }, [lang, theme]);
-  useEffect(() => { window.scrollTo(0, 0); }, [hash]);
+  useEffect(() => { window.scrollTo(0, 0); setMenu(false); }, [hash]);
+  useEffect(() => {
+    if (!menu) return;
+    const esc = (e) => { if (e.key === 'Escape') setMenu(false); };
+    window.addEventListener('keydown', esc);
+    return () => window.removeEventListener('keydown', esc);
+  }, [menu]);
 
   const m = hash.match(/^#\/l\/(\w+)/);
   const lesson = m && C.lessons.find((x) => x.id === m[1] && x.ready);
@@ -44,12 +52,26 @@ export default function App() {
         <nav className="hn">
           <span className="mnav">
             <a href="#/" className={hash === '#/' ? 'on' : ''}>{t('nav_home')}</a>
-            <a href="#/course" className={hash === '#/course' ? 'on' : ''}>{t('nav_course')}</a>
+            <a href="#/course" className={hash === '#/course' || lesson ? 'on' : ''}>{t('nav_course')}</a>
             <a href="#/me" className={hash === '#/me' ? 'on' : ''}>{t('nav_me')}</a>
           </span>
+          <button
+            className={'menuBtn' + (menu ? ' on' : '')}
+            aria-expanded={menu}
+            aria-controls="mcurtain"
+            onClick={() => setMenu((m) => !m)}
+          >
+            <span>{hash === '#/me' ? t('nav_me') : (hash === '#/course' || lesson) ? t('nav_course') : t('nav_home')}</span>
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          </button>
           <button className="chip" onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')}>{lang === 'ar' ? 'EN' : 'عربي'}</button>
           <button className="chip" aria-label="Dark mode" onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}>◐</button>
         </nav>
+        <div id="mcurtain" className={'curtain' + (menu ? ' open' : '')} hidden={!menu}>
+          <a href="#/" className={hash === '#/' ? 'on' : ''}>{t('nav_home')}</a>
+          <a href="#/course" className={hash === '#/course' || lesson ? 'on' : ''}>{t('nav_course')}</a>
+          <a href="#/me" className={hash === '#/me' ? 'on' : ''}>{t('nav_me')}</a>
+        </div>
       </header>
       <main id="app">
         {lesson ? <Lesson lesson={lesson} lang={lang} prog={prog} setProg={setProg} t={t} />
@@ -60,6 +82,7 @@ export default function App() {
           : hash === '#/contact' ? <Contact t={t} />
           : <Home lang={lang} t={t} prog={prog} />}
       </main>
+      <Helper lesson={lesson} lang={lang} />
       <footer id="foot">
         <div>{t('copyr')}</div>
         <div className="fl"><a href="#/contact">{t('nav_contact')}</a> · <a href="#/privacy">{t('nav_priv')}</a></div>
