@@ -1,6 +1,7 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { C, saveProg, tr } from '../lib/store';
-import { buildCertHTML } from '../lib/cert';
+import { buildCertHTML, certId } from '../lib/cert';
+import { canvasToBlob, renderCertCanvas } from '../lib/certImage';
 import type { Lang, Progress, SetProg, TFunc } from '../types';
 
 interface CertProps {
@@ -24,6 +25,49 @@ export default function Cert({ lang, t, prog, setProg }: CertProps) {
     () => buildCertHTML({ lang, name: prog.name, certDate, courseId: C.id, title: tr(C.title, lang), t }),
     [lang, prog.name, certDate, t],
   );
+
+  const [busy, setBusy] = useState(false);
+  const [fail, setFail] = useState(false);
+  const [hint, setHint] = useState(false);
+
+  const saveImage = async (): Promise<void> => {
+    setBusy(true);
+    setFail(false);
+    try {
+      const canvas = await renderCertCanvas({
+        lang,
+        name: prog.name || '',
+        certDate,
+        title: tr(C.title, lang),
+        id: certId(prog.name, certDate, C.id),
+      });
+      const blob = await canvasToBlob(canvas);
+      const file = new File([blob], 'masar-certificate.png', { type: 'image/png' });
+      if (typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file] });
+        } catch {
+          /* user closed the share sheet */
+        }
+        return;
+      }
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'masar-certificate.png';
+      link.target = '_blank';
+      link.rel = 'noopener';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setHint(true);
+      window.setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } catch {
+      setFail(true);
+    } finally {
+      setBusy(false);
+    }
+  };
 
   if (!finished) {
     return (
@@ -54,6 +98,11 @@ export default function Cert({ lang, t, prog, setProg }: CertProps) {
           />
         </label>
         <button className="btn" onClick={() => window.print()}>{t('print')}</button>
+        <button className="btn alt" disabled={busy} onClick={() => void saveImage()}>
+          {busy ? (lang === 'ar' ? 'بجهّز الصورة...' : 'Preparing...') : lang === 'ar' ? 'نزّل كصورة PNG' : 'Download as PNG'}
+        </button>
+        {hint && !fail && <p className="exp">{lang === 'ar' ? 'لو الصورة ما نزلتش، اضغط عليها مطوّلًا واحفظها.' : 'If the image did not download, press and hold it to save it.'}</p>}
+        {fail && <p className="exp" role="alert">{lang === 'ar' ? 'معرفتش أجهّز الصورة على المتصفح ده. استخدم اطبع / احفظ PDF.' : 'Could not make the image in this browser. Use Print / Save as PDF.'}</p>}
       </div>
       <div className="certwrap" dangerouslySetInnerHTML={{ __html: html }} />
     </>

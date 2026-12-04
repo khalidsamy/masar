@@ -15,7 +15,7 @@ input.nmin{padding:10px 14px;font:inherit;border:1px solid var(--line);border-ra
 .c5{font-size:3cqw;font-weight:700;color:#0a4a45;margin-top:.8cqw;line-height:1.3}
 .csig{position:absolute;bottom:11cqw;left:14cqw;right:14cqw;display:flex;align-items:flex-end;justify-content:space-between;font-size:1.6cqw;color:#5a5a50}
 .csig>div{width:26cqw;display:flex;flex-direction:column;align-items:center}.csig i{display:block;width:100%;border-top:.18cqw solid #5a5a50;margin-top:3.4cqw}.csig b{font-size:1.9cqw;color:#1d2b2a;margin-bottom:-2.8cqw;order:-1}.cspace{width:30cqw!important}
-.cid{position:absolute;bottom:3.4cqw;left:0;right:0;font-size:1.2cqw;color:#7a7568;letter-spacing:.05cqw}
+.cid{position:absolute;bottom:4.4cqw;left:0;right:0;font-size:1.15cqw;line-height:1.35;color:#7a7568;letter-spacing:.05cqw}
 @media print{@page{size:A4 landscape;margin:0}html,body{width:297mm;height:210mm;margin:0!important;background:#fff!important}main{max-width:none!important;padding:0!important;margin:0!important}.certwrap{width:297mm!important;max-width:none!important;margin:0!important;box-shadow:none!important}.certpage{width:297mm;height:210mm;aspect-ratio:auto;-webkit-print-color-adjust:exact;print-color-adjust:exact;break-inside:avoid}}
 
 

@@ -56,7 +56,7 @@ function certSVG(): string {
     '<rect x="9" y="9" width="279" height="192" fill="none" stroke="#b9822a" stroke-width=".6"/>' +
     '<rect x="11.5" y="11.5" width="274" height="187" fill="none" stroke="#0f6b63" stroke-width=".3"/>' +
     corners + border +
-    '<g transform="translate(148.5 158)"><path d="M-9 14 L-13 33 L-7 29 L-3 35 L1 16Z" fill="#0a4a45"/>' +
+    '<g transform="translate(148.5 150) scale(.88)"><path d="M-9 14 L-13 33 L-7 29 L-3 35 L1 16Z" fill="#0a4a45"/>' +
     '<path d="M9 14 L13 33 L7 29 L3 35 L-1 16Z" fill="#0f6b63"/>' +
     '<polygon points="' + starburst() + '" transform="scale(.42)" fill="url(#gd)"/>' +
     '<circle r="17.5" fill="none" stroke="#fff6d8" stroke-width=".5"/><circle r="15" fill="#0f6b63"/>' +
@@ -66,12 +66,16 @@ function certSVG(): string {
   );
 }
 
+export function certId(name: string, certDate: string, courseId: string): string {
+  return 'MSR-' + certDate.replace(/-/g, '') + '-' + shortHash((name || '') + certDate + courseId);
+}
+
 export function buildCertHTML({ lang, name, certDate, courseId, title, t }: CertOptions): string {
   const ar = lang === 'ar';
   const holder = name || '..........';
-  const id = 'MSR-' + certDate.replace(/-/g, '') + '-' + shortHash((name || '') + certDate + courseId);
+  const id = certId(name, certDate, courseId);
   const date = new Date(certDate + 'T12:00:00');
-  const printed = date.toLocaleDateString(ar ? 'ar-EG' : 'en-GB', { year: 'numeric', month: 'long', day: 'numeric' });
+  const printed = date.toLocaleDateString(ar ? 'ar-EG-u-nu-latn' : 'en-GB', { year: 'numeric', month: 'long', day: 'numeric' });
 
   return (
     '<div class="certpage" dir="' + (ar ? 'rtl' : 'ltr') + '" lang="' + lang + '">' + certSVG() +
@@ -81,6 +85,6 @@ export function buildCertHTML({ lang, name, certDate, courseId, title, t }: Cert
     '<div class="c3">' + t('certDone') + '</div><div class="c5">' + esc(title) + '</div>' +
     '<div class="csig"><div><i></i><span>' + (ar ? 'توقيع المتعلم' : 'Learner signature') + '</span></div><div class="cspace"></div>' +
     '<div><b>' + printed + '</b><i></i><span>' + (ar ? 'التاريخ' : 'Date') + '</span></div></div>' +
-    '<div class="cid">' + (ar ? 'رقم الشهادة' : 'Certificate ID') + ': ' + id + ' · ' + t('disc') + '</div></div></div>'
+    '<div class="cid">' + (ar ? 'رقم مرجعي' : 'Reference') + ': ' + id + ' · ' + t('disc') + '<br>' + (ar ? 'مسار مشروع مستقل وغير تابع لشركة Microsoft' : 'Masar is independent and not affiliated with Microsoft') + '</div></div></div>'
   );
 }
