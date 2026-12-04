@@ -67,6 +67,9 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
         <a className="lback" href="#/course">← {bi('كل الدروس', 'All lessons')}</a>
         <h1>{tr(lesson.title, lang)}</h1>
         <p className="lmeta">{lesson.mins} {bi('دقيقة', 'min')} · {bi('درس', 'Lesson')} {lesson.id.replace('l', '')}</p>
+        {lesson.testedOn && (
+          <p className="ltested">{bi('اتجرّب على Excel للويب، ', 'Tested in Excel for the web, ')}{lesson.testedOn}</p>
+        )}
         <p className="lrep">
           <a href={reportHref}>{bi('في حاجة غلط في الدرس؟', 'Something wrong in this lesson?')}</a>
         </p>
@@ -94,22 +97,22 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
             if (kind === 'p') return <p key={index}>{String(value)}</p>;
             if (kind === 'note') return <p key={index} className="note">{String(value)}</p>;
             if (kind === 'data') {
-              const d = value as { title: string; by: string; pageUrl: string; license: string; licenseUrl: string; files: string[]; downloadUrl: string; downloadName: string; note: { ar: string; en: string } };
+              const d = value as { title: string; by?: string; pageUrl?: string; license?: string; licenseUrl?: string; files?: string[]; downloadUrl: string; downloadName: string; note: { ar: string; en: string } };
               return (
                 <div key={index} className="dcard">
-                  <div className="dcard-h"><b>{d.title}</b><span className="dcard-by">{bi('بواسطة', 'by')} {d.by}</span></div>
+                  <div className="dcard-h"><b>{d.title}</b>{d.by && <span className="dcard-by">{bi('بواسطة', 'by')} {d.by}</span>}</div>
                   <p className="dcard-note">{lang === 'ar' ? d.note.ar : d.note.en}</p>
-                  <div className="dcard-files">{d.files.map((f) => <code key={f}>{f}</code>)}</div>
-                  <a className="dcard-dl" href={d.downloadUrl} download={d.downloadName}>{bi('حمّل الملف من هنا', 'Download the file here')} · {d.downloadName}</a>
-                  <div className="dcard-links">
+                  {d.files && d.files.length > 0 && <div className="dcard-files">{d.files.map((f) => <code key={f}>{f}</code>)}</div>}
+                  <a className="dcard-dl" href={d.downloadUrl} download={d.downloadName}>{bi('حمّل الملف من هنا', 'Download the file here')}{d.files && d.files.length ? ' · ' + d.downloadName : ''}</a>
+                  {d.pageUrl && d.licenseUrl && <div className="dcard-links">
                     <a href={d.pageUrl} target="_blank" rel="noopener">{bi('صفحة الداتا على Kaggle', 'Dataset page on Kaggle')}</a>
                     <a href={d.licenseUrl} target="_blank" rel="noopener">{bi('رخصة ODC-By 1.0', 'ODC-By 1.0 license')}</a>
-                  </div>
-                  <p className="dcard-attr">
+                  </div>}
+                  {d.pageUrl && d.licenseUrl && <p className="dcard-attr">
                     Perfume E-Commerce Dataset 2024 by kanchana1990, Kaggle,{' '}
                     <a href={d.licenseUrl} target="_blank" rel="noopener">ODC-By 1.0</a>.{' '}
                     {bi('الملفات زي ما هي من غير تعديل.', 'Files are unmodified.')}
-                  </p>
+                  </p>}
                 </div>
               );
             }
@@ -187,6 +190,9 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
           <p className="exp">
             {bi('كل فيديو هنا متأكد إنه شغال ومتاح ومطابق للدرس.', 'Every video here is checked to be live, public and on topic.')}
           </p>
+          {!videos.length && (
+            <p className="exp">{bi('الدرس ده مش محتاج فيديو: الخطوات كلها مكتوبة فوق بالتفصيل.', 'This lesson needs no video: every step is written out above.')}</p>
+          )}
           {videos.length ? (
             <div className="vids">
               {videos.map((video) => {
@@ -214,6 +220,9 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
       {section === 'sources' && (
         <section className="lsec" id="sec-sources">
           <h2>{bi('المصادر الرسمية', 'Official sources')}</h2>
+          {!sources.length && (
+            <p className="exp">{bi('مفيش مصادر خارجية في الدرس ده.', 'No external sources for this lesson.')}</p>
+          )}
           <ul className="srcs">
             {sources.map((source) => (
               <li key={source.url}><a href={source.url} target="_blank" rel="noopener">{tr(source.t, lang)}</a></li>

@@ -681,3 +681,7 @@ main#app{overflow-x:clip}
 [data-theme=dark]{color-scheme:dark}
 .fb{color:var(--ink)}
 .fb .fbword{font-weight:700}
+
+/* lesson tested stamp and corrections list */
+.ltested{margin:.3rem 0 0;font-size:.78rem;font-weight:700;color:var(--teal)}
+.corr ul li{margin:.5rem 0}

@@ -2,7 +2,7 @@ export const T = {
  name:{ar:"مسار",en:"Masar"},
  start:{ar:"ابدأ الدرس الأول",en:"Start lesson 1"},cont:{ar:"كمّل من حيث وقفت",en:"Continue"},
  lessons:{ar:"الدروس",en:"Lessons"},min:{ar:"دقيقة",en:"min"},soon:{ar:"قريبًا",en:"Soon"},done:{ar:"تم",en:"Done"},
- free:{ar:"مجاني",en:"Free"},nosign:{ar:"من غير تسجيل",en:"No sign-up"},prog:{ar:"تقدمك",en:"Progress"},
+ free:{ar:"مجاني",en:"Free"},nosign:{ar:"من غير حساب على مسار",en:"No Masar account"},prog:{ar:"تقدمك",en:"Progress"},
  ex:{ar:"تمرين",en:"Exercise"},quiz:{ar:"اختبر نفسك",en:"Quick quiz"},mark:{ar:"خلصت الدرس",en:"Mark as done"},
  next:{ar:"الدرس التالي",en:"Next"},back:{ar:"كل الدروس",en:"All lessons"},cert:{ar:"شهادة إتمام",en:"Completion certificate"},
  foot:{ar:"نسخة تجريبية محلية. التقدم محفوظ على جهازك فقط.",en:"Local preview. Progress is saved on this device only."},

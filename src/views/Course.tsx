@@ -21,7 +21,7 @@ export default function Course({ lang, t, prog }: CourseProps) {
         <small><span className="num-run">{done}/{lessons.length}</span> {t('lessons')}</small>
       </section>
       <div className="list" role="list">
-        {C.lessons.map((lesson, index) => {
+        {C.lessons.map((lesson) => {
           const isNext = lesson.ready && !prog.done[lesson.id] && next === lesson;
           return (
             <a
@@ -32,7 +32,7 @@ export default function Course({ lang, t, prog }: CourseProps) {
               aria-current={isNext ? 'step' : undefined}
               aria-disabled={lesson.ready ? undefined : true}
             >
-              <span className="num">{prog.done[lesson.id] ? '✓' : index + 1}</span>
+              <span className="num">{prog.done[lesson.id] ? '✓' : lesson.id.replace('l', '')}</span>
               <span>
                 <b>{tr(lesson.title, lang)}</b>
                 {lesson.ready && <small>{lesson.mins} {t('min')}</small>}

@@ -40,6 +40,8 @@ export interface Lesson {
   exercise?: Loc;
   videos?: Video[];
   sources?: Source[];
+  /** Date the lesson steps were actually run in Excel for the web, e.g. '2026-12-04'. */
+  testedOn?: string;
 }
 
 export interface Dataset {
