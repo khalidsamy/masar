@@ -44,7 +44,7 @@ export default function Corrections({ lang, t }: CorrectionsProps) {
       <h1>{c.title}</h1>
       <p>{c.intro}</p>
       <ul>{c.items.map((item) => <li key={item}>{item}</li>)}</ul>
-      <p><a href="#/course">{lang === 'ar' ? 'ارجع للدورة' : 'Back to the course'}</a> · {t('nav_contact')}: <a href="mailto:masarfordata@gmail.com" dir="ltr">masarfordata@gmail.com</a></p>
+      <p><a href="/course/">{lang === 'ar' ? 'ارجع للدورة' : 'Back to the course'}</a> · {t('nav_contact')}: <a href="mailto:masarfordata@gmail.com" dir="ltr">masarfordata@gmail.com</a></p>
     </article>
   );
 }

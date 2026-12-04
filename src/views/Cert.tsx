@@ -29,7 +29,7 @@ export default function Cert({ lang, t, prog, setProg }: CertProps) {
     return (
       <>
         <p className="note">{t('lock')}</p>
-        <a className="btn" href="#/course">{t('back')}</a>
+        <a className="btn" href="/course/">{t('back')}</a>
       </>
     );
   }

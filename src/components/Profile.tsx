@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { C, quizAcc, saveProg, streakDays, todayKey, totalMins, tr } from '../lib/store';
 import { tt } from '../lib/i18n';
+import { pathForLesson } from '../lib/routes';
 import type { Lang, Progress, SetProg } from '../types';
 
 interface ProfileProps {
@@ -138,12 +139,12 @@ export default function Profile({ lang, prog, setProg }: ProfileProps) {
 
       <h2 className="sh">{t('me_next')}</h2>
       {next ? (
-        <a className="ccard" href={'#/l/' + next.id}>
+        <a className="ccard" href={pathForLesson(next.id)}>
           <div><b>{tr(next.title, lang)}</b><small>{next.mins} {t('min')}</small></div>
           <span className="btn">{t('me_go')}</span>
         </a>
       ) : (
-        <a className="ccard" href="#/cert">
+        <a className="ccard" href="/cert/">
           <div><b>{t('cert')}</b></div>
           <span className="btn">{lang === 'ar' ? 'شهادة إتمام' : 'Certificate'}</span>
         </a>

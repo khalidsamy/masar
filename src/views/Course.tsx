@@ -1,4 +1,5 @@
 import { C, tr } from '../lib/store';
+import { pathForLesson } from '../lib/routes';
 import type { Lang, Progress, TFunc } from '../types';
 
 interface CourseProps {
@@ -27,7 +28,7 @@ export default function Course({ lang, t, prog }: CourseProps) {
             <a
               key={lesson.id}
               className={'row' + (prog.done[lesson.id] ? ' done' : '') + (lesson.ready ? '' : ' off') + (isNext ? ' next' : '')}
-              href={lesson.ready ? '#/l/' + lesson.id : undefined}
+              href={lesson.ready ? pathForLesson(lesson.id) : undefined}
               role="listitem"
               aria-current={isNext ? 'step' : undefined}
               aria-disabled={lesson.ready ? undefined : true}
@@ -48,7 +49,7 @@ export default function Course({ lang, t, prog }: CourseProps) {
           <small>{lang === 'ar' ? 'استلم شهادة إتمام باسمك وجاهزة للطباعة.' : 'Get a printable certificate in your name.'}</small>
           <em className="cdis">{t('disc')}</em>
         </div>
-        <a className="btn" href="#/cert">{t('cert')}</a>
+        <a className="btn" href="/cert/">{t('cert')}</a>
       </section>
     </>
   );

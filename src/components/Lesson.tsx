@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { addTime, saveProg, tr, trList, ytId } from '../lib/store';
+import { navigate, pathForLesson } from '../lib/routes';
 import Drills from './Drills';
 import { visibleVideos } from '../lib/videos';
 import type { Lang, Lesson as LessonData, Progress, SetProg } from '../types';
@@ -16,7 +17,7 @@ type SectionId = 'learn' | 'practice' | 'quiz' | 'videos' | 'sources';
 export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
   const bi = (ar: string, en: string): string => (lang === 'ar' ? ar : en);
   const blocks = lesson.body?.[lang] ?? [];
-  const lessonUrl = typeof window === 'undefined' ? '' : window.location.origin + '/#/l/' + lesson.id;
+  const lessonUrl = typeof window === 'undefined' ? '' : window.location.origin + pathForLesson(lesson.id);
   const reportHref =
     'mailto:masarfordata@gmail.com?subject=' +
     encodeURIComponent((lang === 'ar' ? 'خطأ في درس: ' : 'Error in lesson: ') + lesson.title.ar) +
@@ -64,7 +65,7 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
   return (
     <article className="lesson">
       <header className="lhead">
-        <a className="lback" href="#/course">← {bi('كل الدروس', 'All lessons')}</a>
+        <a className="lback" href="/course/">← {bi('كل الدروس', 'All lessons')}</a>
         <h1>{tr(lesson.title, lang)}</h1>
         <p className="lmeta">{lesson.mins} {bi('دقيقة', 'min')} · {bi('درس', 'Lesson')} {lesson.id.replace('l', '')}</p>
         {lesson.testedOn && (
@@ -229,7 +230,7 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
             ))}
           </ul>
           <div className="lnext">
-            <a className="btn alt" href="#/course">{bi('كل الدروس', 'All lessons')}</a>
+            <a className="btn alt" href="/course/">{bi('كل الدروس', 'All lessons')}</a>
             <button
               className="btn"
               onClick={() => {
@@ -238,7 +239,7 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
                   saveProg(next);
                   return next;
                 });
-                window.location.hash = '#/course';
+                navigate('/course/');
               }}
             >
               {prog.done[lesson.id] ? '✓ ' : ''}{bi('خلصت الدرس', 'Mark as done')}

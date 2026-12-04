@@ -1,5 +1,6 @@
 import { C, tr, streakDays, todayKey } from '../lib/store';
 import Robot from '../components/Robot';
+import { pathForLesson } from '../lib/routes';
 import Subscribe from '../components/Subscribe';
 import type { Lang, Progress, TFunc } from '../types';
 
@@ -41,8 +42,8 @@ export default function Home({ lang, t, prog }: HomeProps) {
           <h1>{t('h_t')}</h1>
           <p>{t('h_s')}</p>
           <p className="lcta">
-            <a className="btn" href={'#/l/' + first.id}>{pct ? t('cont') : t('start')}</a>
-            <a className="btn alt" href="#/course">{t('h_cta2')}</a>
+            <a className="btn" href={pathForLesson(first.id)}>{pct ? t('cont') : t('start')}</a>
+            <a className="btn alt" href="/course/">{t('h_cta2')}</a>
           </p>
         </div>
         <div className="lh2">
@@ -66,7 +67,7 @@ export default function Home({ lang, t, prog }: HomeProps) {
               <div><b>{done}/{lessons.length}</b><small>{t('lessons')}</small></div>
               <div><b>{streak}</b><small>{t('me_streak')}</small></div>
             </div>
-            <a className="gbtn" href="#/me">{t('nav_me')} ←</a>
+            <a className="gbtn" href="/me/">{t('nav_me')} ←</a>
           </div>
         </div>
       </section>
@@ -88,7 +89,7 @@ export default function Home({ lang, t, prog }: HomeProps) {
       </div>
 
       <h2 className="sh">{t('crs_h')}</h2>
-      <a className="ccard" href="#/course">
+      <a className="ccard" href="/course/">
         <div>
           <b>{tr(C.title, lang)}</b>
           <small>{tr(C.sub, lang)}</small>
@@ -151,7 +152,7 @@ export default function Home({ lang, t, prog }: HomeProps) {
           <b>{lang === 'ar' ? 'جاهز تبدأ؟' : 'Ready to start?'}</b>
           <small>{lang === 'ar' ? 'أول درس 30 دقيقة، وببلاش.' : 'First lesson is 30 minutes, free.'}</small>
         </div>
-        <a className="btn" href={'#/l/' + first.id}>{t('start')}</a>
+        <a className="btn" href={pathForLesson(first.id)}>{t('start')}</a>
       </section>
     </>
   );

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://masar.masarlearn.workers.dev/sitemap.xml

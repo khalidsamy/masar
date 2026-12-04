@@ -3,7 +3,7 @@ import type { Lang, TFunc, Theme } from '../types';
 interface TopBarProps {
   lang: Lang;
   t: TFunc;
-  hash: string;
+  path: string;
   inCourse: boolean;
   menuOpen: boolean;
   onToggleMenu: () => void;
@@ -18,12 +18,12 @@ const caret = (
   </svg>
 );
 
-export default function TopBar({ lang, t, hash, inCourse, menuOpen, onToggleMenu, onToggleLang, onToggleTheme, theme }: TopBarProps) {
-  const current = hash === '#/me' ? t('nav_me') : inCourse ? t('nav_course') : t('nav_home');
+export default function TopBar({ lang, t, path, inCourse, menuOpen, onToggleMenu, onToggleLang, onToggleTheme, theme }: TopBarProps) {
+  const current = path === '/me' ? t('nav_me') : inCourse ? t('nav_course') : t('nav_home');
 
   return (
     <header className="top">
-      <a className="brand" href="#/">
+      <a className="brand" href="/">
         <span className="mark" aria-hidden="true">
           <img className="mk mk-l" src="/brand/mark-light.svg" alt="" width={34} height={34} />
           <img className="mk mk-d" src="/brand/mark-dark.svg" alt="" width={34} height={34} />
@@ -32,9 +32,9 @@ export default function TopBar({ lang, t, hash, inCourse, menuOpen, onToggleMenu
       </a>
       <nav className="hn">
         <span className="mnav">
-          <a href="#/" className={hash === '#/' ? 'on' : ''}>{t('nav_home')}</a>
-          <a href="#/course" className={hash === '#/course' || inCourse ? 'on' : ''}>{t('nav_course')}</a>
-          <a href="#/me" className={hash === '#/me' ? 'on' : ''}>{t('nav_me')}</a>
+          <a href="/" className={path === '/' ? 'on' : ''}>{t('nav_home')}</a>
+          <a href="/course/" className={path === '/course' || inCourse ? 'on' : ''}>{t('nav_course')}</a>
+          <a href="/me/" className={path === '/me' ? 'on' : ''}>{t('nav_me')}</a>
         </span>
         <button
           className={'menuBtn' + (menuOpen ? ' on' : '')}
@@ -59,9 +59,9 @@ export default function TopBar({ lang, t, hash, inCourse, menuOpen, onToggleMenu
         >◐</button>
       </nav>
       <div id="mcurtain" className={'curtain' + (menuOpen ? ' open' : '')} hidden={!menuOpen}>
-        <a href="#/" className={hash === '#/' ? 'on' : ''}>{t('nav_home')}</a>
-        <a href="#/course" className={hash === '#/course' || inCourse ? 'on' : ''}>{t('nav_course')}</a>
-        <a href="#/me" className={hash === '#/me' ? 'on' : ''}>{t('nav_me')}</a>
+        <a href="/" className={path === '/' ? 'on' : ''}>{t('nav_home')}</a>
+        <a href="/course/" className={path === '/course' || inCourse ? 'on' : ''}>{t('nav_course')}</a>
+        <a href="/me/" className={path === '/me' ? 'on' : ''}>{t('nav_me')}</a>
       </div>
     </header>
   );

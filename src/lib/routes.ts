@@ -1,0 +1,213 @@
+import { COURSE } from '../data/content';
+import type { Lang } from '../types';
+
+export type View =
+  | 'home'
+  | 'course'
+  | 'lesson'
+  | 'me'
+  | 'cert'
+  | 'privacy'
+  | 'about'
+  | 'corrections'
+  | 'contact'
+  | 'subscribed';
+
+export interface RouteMeta {
+  path: string;
+  view: View;
+  /** Set on lesson routes: the content id (l1, l2, ...). */
+  lessonId?: string;
+  title: Record<Lang, string>;
+  desc: Record<Lang, string>;
+  /** Indexed pages go in the sitemap; personal/confirmation pages get noindex. */
+  index: boolean;
+}
+
+/** Public path for a lesson content id: l1 -> /lesson/1. */
+export function pathForLesson(id: string): string {
+  return '/lesson/' + id.replace(/^l/, '') + '/';
+}
+
+/** Strip trailing slashes so paths compare equal: '/course/' -> '/course'. */
+export const norm = (path: string): string => path.replace(/\/+$/, '') || '/';
+
+/** Public URL path: Workers serves folder pages at '/x/', so every non-root path ends in a slash. */
+export const canonicalPath = (path: string): string => (norm(path) === '/' ? '/' : norm(path) + '/');
+
+const STATIC_ROUTES: RouteMeta[] = [
+  {
+    path: '/',
+    view: 'home',
+    title: { ar: 'تعلّم Excel وتحليل البيانات بالعربي مجانًا | مسار', en: 'Learn Excel and data analysis in Arabic, free | Masar' },
+    desc: {
+      ar: 'دروس Excel وتحليل البيانات بالعربي، خطوة بخطوة ومجانًا، على داتا حقيقية من eBay، مع تمارين واختبارات وشهادة إتمام ذاتية من مسار، غير معتمدة من أي جهة.',
+      en: 'Excel and data analysis lessons in Arabic, step by step and free, on real eBay data, with exercises, quizzes and a self-issued Masar certificate, not accredited by any body.',
+    },
+    index: true,
+  },
+  {
+    path: '/course',
+    view: 'course',
+    title: { ar: 'منهج أساسيات تحليل البيانات بـ Excel | مسار', en: 'Data analysis basics with Excel, the course | Masar' },
+    desc: {
+      ar: 'منهج أساسيات تحليل البيانات بـ Excel للويب في 3 دروس عملية: تفتح ملف CSV كبير وتفهمه، تنضّف القيم الناقصة، وتستخدم المعادلات الأساسية على داتا حقيقية.',
+      en: 'The data analysis basics course on Excel for the web in 3 practical lessons: open and understand a large CSV, clean missing values, and use the core formulas on real data.',
+    },
+    index: true,
+  },
+  {
+    path: '/about',
+    view: 'about',
+    title: { ar: 'عن المنصة | مسار', en: 'About the platform | Masar' },
+    desc: {
+      ar: 'مسار منصة تعليمية مجانية بالعربي لتعليم Excel وتحليل البيانات خطوة بخطوة على مشروع حقيقي، والشرح بيتراجع على توثيق Microsoft الرسمي، من غير تسجيل ولا دفع.',
+      en: 'Masar is a free Arabic learning platform for Excel and data analysis, step by step on a real project, checked against official Microsoft documentation, with no sign up and no payment.',
+    },
+    index: true,
+  },
+  {
+    path: '/privacy',
+    view: 'privacy',
+    title: { ar: 'سياسة الخصوصية | مسار', en: 'Privacy policy | Masar' },
+    desc: {
+      ar: 'سياسة خصوصية مسار: التسجيل مش مطلوب والإيميل اختياري، تقدمك ومحادثات المساعد بتتحفظ في متصفحك بس، وسؤالك بيتبعت لخدمة Cloudflare Workers AI عشان يترد عليك.',
+      en: 'Masar privacy policy: no sign up required and email is optional, your progress and helper chats stay in your browser only, and your question is sent to Cloudflare Workers AI for a reply.',
+    },
+    index: true,
+  },
+  {
+    path: '/corrections',
+    view: 'corrections',
+    title: { ar: 'سجل التصحيحات | مسار', en: 'Corrections log | Masar' },
+    desc: {
+      ar: 'سجل تصحيحات مسار: كل غلطة اتصلحت في الدروس أو الموقع متسجلة هنا بسببها وتاريخها، ولو لقيت غلطة في أي درس ابعتهالنا على بريد المنصة.',
+      en: 'The Masar corrections log: every fix made in the lessons or the site is listed here with its reason and date; if you find a mistake in any lesson, email the platform.',
+    },
+    index: true,
+  },
+  {
+    path: '/contact',
+    view: 'contact',
+    title: { ar: 'تواصل معنا | مسار', en: 'Contact us | Masar' },
+    desc: {
+      ar: 'تواصل مع مسار: عندك اقتراح لدرس أو لقيت غلطة في شرح أو مثال؟ ابعتلنا على masarfordata@gmail.com وهنرد عليك، والملاحظات بتتسجل في صفحة التصحيحات.',
+      en: 'Contact Masar: have a lesson idea or found a mistake in an explanation or example? Email masarfordata@gmail.com and we will reply; notes are logged on the corrections page.',
+    },
+    index: true,
+  },
+  {
+    path: '/me',
+    view: 'me',
+    title: { ar: 'بروفايلي وتقدمي | مسار', en: 'My profile and progress | Masar' },
+    desc: {
+      ar: 'بروفايلك على مسار: تقدمك في الدروس، ونقاط الخبرة، وأيام المذاكرة المتتابعة، وشهادتك. كل البيانات دي محفوظة على جهازك بس.',
+      en: 'Your Masar profile: lesson progress, XP, study streak and your certificate. All of this data is saved on your device only.',
+    },
+    index: false,
+  },
+  {
+    path: '/cert',
+    view: 'cert',
+    title: { ar: 'شهادة الإتمام | مسار', en: 'Completion certificate | Masar' },
+    desc: {
+      ar: 'شهادة إتمام ذاتية من مسار بعد ما تخلّص دروس الدورة المتاحة، تطبعها أو تحفظها PDF. الشهادة غير معتمدة من أي جهة.',
+      en: 'A self-issued Masar completion certificate once you finish the available lessons, to print or save as a PDF. The certificate is not accredited by any body.',
+    },
+    index: false,
+  },
+  {
+    path: '/subscribed',
+    view: 'subscribed',
+    title: { ar: 'تم الاشتراك | مسار', en: 'Subscribed | Masar' },
+    desc: {
+      ar: 'تم اشتراكك في نشرة مسار: يوصلك بريد لما درس جديد ينزل. من غير حساب، وممكن تلغي الاشتراك في أي وقت من لينك البريد.',
+      en: 'You are subscribed to the Masar newsletter: an email reaches you when a new lesson lands. No account, and you can unsubscribe any time from the email link.',
+    },
+    index: false,
+  },
+];
+
+/** Hand-written Arabic descriptions per published lesson (120-155 chars each). */
+const LESSON_DESC: Record<string, Record<Lang, string>> = {
+  l1: {
+    ar: 'الدرس الأول من مسار: تفتح ملف CSV كبير في Excel للويب، تعرف كام صف وكام عمود، تحوّله لجدول، تثبّت الصف العلوي، وتعمل Filter وSort من غير ما تغيّر الداتا.',
+    en: 'Lesson one on Masar: open a large CSV in Excel for the web, count its rows and columns, turn it into a Table, freeze the top row, and use Filter and Sort without changing the data.',
+  },
+  l2: {
+    ar: 'درس تنضيف البيانات: تلاقي القيم الناقصة والصفوف المكررة وتحوّل الأرقام المتخزّنة كنص لأرقام حقيقية، وتجهّز ملف العطور للتحليل في Excel للويب خطوة بخطوة.',
+    en: 'The data cleaning lesson: find missing values and duplicate rows, turn numbers stored as text into real numbers, and get the perfume file ready for analysis in Excel for the web, step by step.',
+  },
+  l3: {
+    ar: 'درس المعادلات الأساسية في Excel للويب: SUM وAVERAGE وCOUNTIFS وVLOOKUP على داتا عطور حقيقية، عشان تطلّع إجابات من الملف بدل العدّ بإيدك.',
+    en: 'The core formulas lesson on Excel for the web: SUM, AVERAGE, COUNTIFS and VLOOKUP on real perfume data, so you get answers out of the file instead of counting by hand.',
+  },
+};
+
+const LESSON_ROUTES: RouteMeta[] = COURSE.lessons
+  .filter((lesson) => lesson.ready)
+  .map((lesson) => ({
+    path: pathForLesson(lesson.id),
+    view: 'lesson' as const,
+    lessonId: lesson.id,
+    title: { ar: `${lesson.title.ar} | مسار`, en: `${lesson.title.en} | Masar` },
+    desc: LESSON_DESC[lesson.id] ?? {
+      ar: `درس ${lesson.title.ar} من دورة أساسيات تحليل البيانات بـ Excel على مسار، شرح عملي بالعربي خطوة بخطوة مع تمرين واختبار قصير في آخر الدرس.`,
+      en: `The ${lesson.title.en} lesson from the data analysis basics with Excel course on Masar, practical step by step with an exercise and a short quiz at the end.`,
+    },
+    index: true,
+  }));
+
+export const ROUTES: RouteMeta[] = [
+  ...STATIC_ROUTES.slice(0, 2),
+  ...LESSON_ROUTES,
+  ...STATIC_ROUTES.slice(2),
+];
+
+/** Look up the route meta for a path, accepting both /lesson/1 and /lesson/l1. */
+export function metaForPath(path: string): RouteMeta | undefined {
+  const clean = norm(path.split('?')[0] ?? '/');
+  const direct = ROUTES.find((route) => norm(route.path) === clean);
+  if (direct) return direct;
+  const lessonMatch = clean.match(/^\/lesson\/(\w+)$/);
+  if (lessonMatch) {
+    const wanted = lessonMatch[1];
+    return ROUTES.find(
+      (route) => route.view === 'lesson' && (route.lessonId === wanted || route.lessonId === 'l' + wanted),
+    );
+  }
+  return undefined;
+}
+
+/**
+ * Map an old hash URL to its real path, or null when the hash is not an app route.
+ * '#/corrections' -> '/corrections/', '#/l/l1' -> '/lesson/1/', '#/l/l5' (unpublished) -> '/course/'.
+ */
+export function hashToPath(hash: string): string | null {
+  if (!hash) return null;
+  if (hash === '#/') return '/';
+  const ready = (id: string): boolean => COURSE.lessons.some((l) => l.ready && (l.id === id || l.id === 'l' + id));
+  const match = hash.match(/^#\/([\w/-]+)(\?.*)?$/);
+  if (!match) return null;
+  const seg = match[1] ?? '';
+  if (seg.startsWith('l/')) {
+    const id = seg.slice(2);
+    return ready(id) ? pathForLesson('l' + id.replace(/^l/, '')) : '/course/';
+  }
+  const known = ['course', 'me', 'cert', 'privacy', 'about', 'corrections', 'contact', 'subscribed'];
+  const first = seg.split('/')[0] ?? '';
+  return known.includes(first) ? '/' + first + '/' : null;
+}
+
+/** Client-side navigation: push the path and tell the router hook. */
+export const NAV_EVENT = 'masar:navigate';
+
+export function navigate(path: string): void {
+  if (typeof window === 'undefined') return;
+  if (norm(window.location.pathname) === norm(path)) {
+    window.dispatchEvent(new Event(NAV_EVENT));
+    return;
+  }
+  window.history.pushState(null, '', path);
+  window.dispatchEvent(new Event(NAV_EVENT));
+}
