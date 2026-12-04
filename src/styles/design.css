@@ -776,7 +776,9 @@ main#app{overflow-x:clip}
 .platq{display:block;font-size:14.5px;color:var(--mute);margin:0 0 6px}
 .platseg{display:inline-flex;max-width:100%;border:1.5px solid color-mix(in srgb,var(--teal) 55%,var(--line));border-radius:14px;overflow:hidden}
 .platseg button{min-height:44px;padding:0 16px;border:0;background:transparent;color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
-.platseg button[aria-pressed="true"]{background:var(--teal);color:#fff}
+/* the pressed segment uses the on-surface teal, not --teal: in dark mode --teal is a
+   bright #2aa79a and white text on it reads 2.96:1 */
+.platseg button[aria-pressed="true"]{background:var(--teal-on);color:#fff}
 .plathint{margin:8px 0 0;font-size:14.5px;line-height:1.6;color:var(--mute)}
 .altbox{margin:14px 0}
 .altbox:not(:has(>.alt:not([hidden]))){display:none;margin:0}
