@@ -37,7 +37,7 @@ Each live lesson has:
 **AI helper**
 - A chat inside each lesson that answers in Arabic and suggests the lesson's videos. Answers are grounded in lessons 1 to 3.
 - Suggested question chips per lesson and a retry button when an answer fails.
-- Conversations are saved in the browser only.
+- Conversations are saved in the browser. The question text is sent to the Worker to get an answer.
 
 **Everything else**
 - Light and dark mode, Arabic and English switch, mobile-first layout.
@@ -63,7 +63,7 @@ npm run preview    # serve the production build locally
 
 ## Deploy
 
-`wrangler.toml` points the `masar` Worker at `./dist`. After `npm run build`, deploy `./dist` with Wrangler or through the Cloudflare dashboard.
+The `masar` Worker serves `./dist` (see `wrangler.toml`). Normal deploy is a push to `main`, which triggers a Cloudflare build; then check the live bundle hash. The build can fail now and then, and an empty commit retriggers it. Manual deploy of `./dist` with Wrangler also works.
 
 ## Project layout
 
@@ -82,7 +82,7 @@ npm run preview    # serve the production build locally
 - Say only what is verified. Every video and every Microsoft source must exist and match its title.
 - Lessons are tested on Excel for the web only when a real test was done. Until then no "tested on" label is shown.
 - Free tools only. No payments, no new accounts, no personal data.
-- Datasets from Kaggle keep their original license and are linked to Kaggle, not redistributed.
+- The perfume dataset (kanchana1990, Kaggle, ODC-By 1.0) is hosted unmodified in `public/data` with attribution beside each download. Keep that attribution. Other datasets are linked, not hosted.
 
 ## Keeping this file current
 
