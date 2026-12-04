@@ -685,3 +685,10 @@ main#app{overflow-x:clip}
 /* lesson tested stamp and corrections list */
 .ltested{margin:.3rem 0 0;font-size:.78rem;font-weight:700;color:var(--teal)}
 .corr ul li{margin:.5rem 0}
+
+
+.lactions{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px}
+.lactions .lrep{margin:0}
+.lshare{min-height:44px;padding:0 14px;display:inline-flex;align-items:center;gap:6px;background:transparent;color:var(--ink);border:1.5px solid color-mix(in srgb, var(--teal) 45%, var(--line));border-radius:999px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.lshare:hover{background:color-mix(in srgb, var(--teal) 10%, transparent)}
+.lshare:active{transform:scale(.97)}

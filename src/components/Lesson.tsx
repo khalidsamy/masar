@@ -25,6 +25,20 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
     encodeURIComponent(
       (lang === 'ar' ? 'الدرس: ' : 'Lesson: ') + lessonUrl + '\n\n' + (lang === 'ar' ? 'اللي لقيت غلط: ' : 'What is wrong: '),
     );
+  const shareLesson = async (): Promise<void> => {
+    const url = window.location.origin + pathForLesson(lesson.id);
+    const title = tr(lesson.title, lang);
+    const text = bi('درس مجاني بالعربي على مسار: ', 'A free Arabic lesson on Masar: ') + title;
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share({ title, text, url });
+      } catch {
+        /* user closed the share sheet */
+      }
+      return;
+    }
+    window.open('https://wa.me/?text=' + encodeURIComponent(text + '\n' + url), '_blank', 'noopener');
+  };
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [graded, setGraded] = useState(false);
   const [section, setSection] = useState<SectionId>('learn');
@@ -71,9 +85,14 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
         {lesson.testedOn && (
           <p className="ltested">{bi('اتجرّب على Excel للويب، ', 'Tested in Excel for the web, ')}{lesson.testedOn}</p>
         )}
-        <p className="lrep">
-          <a href={reportHref}>{bi('في حاجة غلط في الدرس؟', 'Something wrong in this lesson?')}</a>
-        </p>
+        <div className="lactions">
+          <p className="lrep">
+            <a href={reportHref}>{bi('في حاجة غلط في الدرس؟', 'Something wrong in this lesson?')}</a>
+          </p>
+          <button type="button" className="lshare" onClick={() => void shareLesson()}>
+            {bi('شارك الدرس', 'Share lesson')}
+          </button>
+        </div>
       </header>
 
       <nav className="ltabs" aria-label={bi('أقسام الدرس', 'Lesson sections')}>
