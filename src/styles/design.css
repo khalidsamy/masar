@@ -778,7 +778,8 @@ main#app{overflow-x:clip}
 .platseg button{min-height:44px;padding:0 16px;border:0;background:transparent;color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
 .platseg button[aria-pressed="true"]{background:var(--teal);color:#fff}
 .plathint{margin:8px 0 0;font-size:14.5px;line-height:1.6;color:var(--mute)}
-.altbox{margin:0 0 14px}
+.altbox{margin:14px 0}
+.altbox:not(:has(>.alt:not([hidden]))){display:none;margin:0}
 .alt[hidden]{display:none}
 .altlabel{margin:0 0 8px;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,var(--teal) 10%,var(--card));font-size:14.5px;line-height:1.6}
 .altsrc{font-size:14.5px;color:var(--mute);margin:6px 0 0}

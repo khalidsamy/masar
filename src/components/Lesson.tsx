@@ -34,7 +34,7 @@ function LessonVideo({ id, note, lang }: { id: string; note: string; lang: Lang 
           />
         ) : (
           <button type="button" className="lvplay" onClick={() => setPlay(true)} aria-label={lang === 'ar' ? 'شغّل فيديو الدرس' : 'Play the lesson video'}>
-            <img src={'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg'} alt="" loading="lazy" />
+            <img src={'/video-' + id + '.jpg'} alt="" loading="lazy" />
             <span aria-hidden="true">▶</span>
           </button>
         )}
@@ -135,9 +135,12 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
       const alt = value as AltBlock;
       return (
         <div key={index} className="altbox">
+          {alt.web.length > 0 && (
           <div className="alt alt-web" hidden={platform !== 'web'}>
             {alt.web.map((inner, i) => renderBlock(inner, i))}
           </div>
+          )}
+          {alt.desktop.length > 0 && (
           <div className="alt alt-desk" hidden={platform !== 'desktop'}>
             <p className="altlabel">
               {bi('Excel for Microsoft 365 على Windows. الخطوات دي من Microsoft Support ومسار ما جرّبهاش. النسخ الأقدم ممكن تختلف.', 'Excel for Microsoft 365 on Windows. These steps come from Microsoft Support and were not tested by Masar. Older versions may differ.')}
@@ -147,6 +150,7 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
               {bi('المصدر', 'Source')}: <a href={alt.source.url} target="_blank" rel="noopener">{tr(alt.source.t, lang)}</a>
             </p>
           </div>
+          )}
         </div>
       );
     }
