@@ -692,3 +692,13 @@ main#app{overflow-x:clip}
 .lshare{min-height:44px;padding:0 14px;display:inline-flex;align-items:center;gap:6px;background:transparent;color:var(--ink);border:1.5px solid color-mix(in srgb, var(--teal) 45%, var(--line));border-radius:999px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .lshare:hover{background:color-mix(in srgb, var(--teal) 10%, transparent)}
 .lshare:active{transform:scale(.97)}
+
+.pcode{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);padding:16px 14px;margin:6px 0 18px}
+.pcode .btn{align-self:flex-start}
+.pclabel{font-weight:700;font-size:15px;margin-top:6px}
+.pcbox{width:100%;box-sizing:border-box;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;color:var(--ink);background:var(--bg,transparent);border:1.5px solid var(--line);border-radius:12px;padding:10px;resize:vertical;word-break:break-all}
+.pcconf{border:1.5px solid color-mix(in srgb, var(--teal) 45%, var(--line));border-radius:12px;padding:10px 12px}
+.pcconf p{margin:0 0 8px}
+@media(max-width:640px){.pcode .btn{width:100%}.pcconf .lnext{flex-direction:column}}
+.btn.ghost,.btn.ghost:hover{background:transparent;color:var(--ink);border:1.5px solid color-mix(in srgb, var(--teal) 55%, var(--line));box-shadow:none}
+.btn.ghost:hover{background:color-mix(in srgb, var(--teal) 10%, transparent)}

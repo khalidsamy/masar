@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import type { ReactNode } from 'react';
+import { exportCode, hasProgress, mergeProgress, parseCode } from '../lib/progcode';
 import { C, quizAcc, saveProg, streakDays, todayKey, totalMins, tr } from '../lib/store';
 import { tt } from '../lib/i18n';
 import { pathForLesson } from '../lib/routes';
@@ -36,6 +38,49 @@ export default function Profile({ lang, prog, setProg }: ProfileProps) {
       saveProg(updated);
       return updated;
     });
+  };
+
+  const bi = (ar: string, en: string): string => (lang === 'ar' ? ar : en);
+  const [pasted, setPasted] = useState('');
+  const [pending, setPending] = useState<Progress | null>(null);
+  const [note, setNote] = useState('');
+  const [shown, setShown] = useState('');
+
+  const copyCode = async (): Promise<void> => {
+    const code = exportCode(prog);
+    setShown(code);
+    try {
+      await navigator.clipboard.writeText(code);
+      setNote(bi('الكود اتنسخ. الصقه في أي مكان تحفظه فيه.', 'Code copied. Paste it somewhere safe.'));
+    } catch {
+      setNote(bi('اتعذر النسخ التلقائي. انسخ الكود من الصندوق تحت.', 'Could not copy automatically. Copy the code from the box below.'));
+    }
+  };
+
+  const readCode = (): void => {
+    const parsed = parseCode(pasted);
+    if (!parsed) {
+      setPending(null);
+      setNote(bi('الكود ده مش صحيح. تأكد إنك نسخته كله.', 'This code is not valid. Make sure you copied all of it.'));
+      return;
+    }
+    if (!hasProgress(prog)) {
+      applyImport(parsed);
+      return;
+    }
+    setPending(parsed);
+    setNote('');
+  };
+
+  const applyImport = (incoming: Progress): void => {
+    setProg((prev) => {
+      const merged = mergeProgress(prev, incoming);
+      saveProg(merged);
+      return merged;
+    });
+    setPending(null);
+    setPasted('');
+    setNote(bi('تمام، التقدم اتدمج.', 'Done, your progress was merged.'));
   };
 
   const cells: ReactNode[] = [];
@@ -136,6 +181,36 @@ export default function Profile({ lang, prog, setProg }: ProfileProps) {
       <div className="bdgs">
         {badges.map(([label, on]) => <span key={label} className={'bdg' + (on ? ' on' : '')}>{label}</span>)}
       </div>
+
+      <h2 className="sh">{bi('انقل تقدمك لجهاز تاني', 'Move your progress to another device')}</h2>
+      <section className="pcode">
+        <p className="exp">
+          {bi(
+            'تقدمك محفوظ على الجهاز ده بس. انسخ الكود ده والصقه على جهازك التاني. الكود مفيهوش اسمك ومش بيتبعت لأي سيرفر، بينتقل بالنسخ واللصق بس.',
+            'Your progress lives on this device only. Copy this code and paste it on your other device. The code does not include your name and is never sent to a server. It only moves by copy and paste.',
+          )}
+        </p>
+        <button type="button" className="btn alt" onClick={() => void copyCode()}>{bi('انسخ كود التقدم', 'Copy progress code')}</button>
+        {shown && <textarea className="pcbox" readOnly dir="ltr" rows={3} value={shown} onFocus={(e) => e.target.select()} />}
+        <label className="pclabel" htmlFor="pcin">{bi('عندك كود؟ الصقه هنا', 'Have a code? Paste it here')}</label>
+        <textarea id="pcin" className="pcbox" dir="ltr" rows={3} value={pasted} onChange={(e) => { setPasted(e.target.value); setPending(null); }} />
+        <button type="button" className="btn" disabled={!pasted.trim()} onClick={readCode}>{bi('استورد التقدم', 'Import progress')}</button>
+        {pending && (
+          <div className="pcconf" role="alert">
+            <p>
+              {bi(
+                `الكود فيه ${Object.keys(pending.done).length} درس خلصان. هندمجه مع تقدمك الحالي وناخد الأكتر تقدماً في كل درس، ومفيش حاجة هتتمسح. كمل؟`,
+                `This code has ${Object.keys(pending.done).length} finished lessons. It will be merged with your current progress, keeping the furthest per lesson, and nothing is deleted. Continue?`,
+              )}
+            </p>
+            <div className="lnext">
+              <button type="button" className="btn" onClick={() => applyImport(pending)}>{bi('أيوه، ادمج', 'Yes, merge')}</button>
+              <button type="button" className="btn ghost" onClick={() => setPending(null)}>{bi('إلغاء', 'Cancel')}</button>
+            </div>
+          </div>
+        )}
+        {note && <p className="exp" aria-live="polite">{note}</p>}
+      </section>
 
       <h2 className="sh">{t('me_next')}</h2>
       {next ? (
