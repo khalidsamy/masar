@@ -31,6 +31,8 @@ Each live lesson has:
 - XP, level, day streak, a 12-week activity map and badges.
 - "Where to review": the lessons with the lowest saved scores, plus a gentle nudge after 3 idle days.
 - Progress code: copy it, paste it to restore, or download it as a `.txt` file. The code never contains the student's name.
+- Weekly goal (optional): pick 60, 120, 180 or 240 minutes. It counts study time over the last 7 days. The goal is kept on this device only and is not part of the progress code.
+- "Ready for the certificate?": a checklist per lesson (finished, quiz at 75% or more). Finishing every live lesson unlocks the certificate. Passing quizzes is not required.
 - A reminder banner (after two finished lessons) that progress is saved on this device only.
 - A completion certificate, downloadable as a PNG or printable as a PDF, with a disclaimer that it is not an official or independent credential.
 
@@ -68,8 +70,8 @@ The `masar` Worker serves `./dist` (see `wrangler.toml`). Normal deploy is a pus
 ## Project layout
 
 - `src/App.tsx`, `src/views/`: routes and pages (home, course, certificate, about, privacy, contact, corrections).
-- `src/components/`: `Lesson`, `Drills`, `Profile`, `ProgressNotice`, `ResumeCard`, `Helper` (AI chat), `Robot`, `Subscribe`, `TopBar`.
-- `src/lib/`: `store` (progress in localStorage), `progcode` (progress code), `review` (review box, skills, progress file), `cert` and `certImage`, `videos`, `i18n` and `strings`, `routes`.
+- `src/components/`: `Lesson`, `Drills`, `Profile`, `ProgressNotice`, `GoalCert` (weekly goal and certificate checklist), `ResumeCard`, `Helper` (AI chat), `Robot`, `Subscribe`, `TopBar`.
+- `src/lib/`: `store` (progress in localStorage), `progcode` (progress code), `review` (review box, skills, progress file), `goal` (weekly goal), `cert` and `certImage`, `videos`, `i18n` and `strings`, `routes`.
 - `src/data/content.ts`: lessons, quizzes, videos and sources. `src/data/drills.ts`: drills. `src/data/video-status.json`: build-time video check results.
 - `src/styles/`: design and certificate styles.
 - `public/`: fonts, icons, brand files and the practice datasets in `public/data`.

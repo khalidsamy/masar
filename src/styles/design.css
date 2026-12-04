@@ -755,3 +755,18 @@ main#app{overflow-x:clip}
 .can.on{border-color:color-mix(in srgb,var(--teal) 55%,var(--line))}
 .can:not(.on) h3{color:var(--mute)}
 @media(max-width:640px){.pnote .btn,.pcode .lnext .btn{width:100%}.pnote .lnext,.pcode .lnext{flex-direction:column}}
+
+/* Weekly goal and certificate readiness */
+.goalbox,.certready{margin:0 0 18px}
+.goalopts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.goalbox .skb{margin:0 0 8px}
+.crlist{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:8px}
+.crlist li{display:grid;grid-template-columns:1fr auto auto;gap:6px 12px;align-items:center;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:15.5px;line-height:1.5}
+@media(max-width:640px){.crlist li{grid-template-columns:1fr}.goalopts .btn{flex:1 1 40%}}
+
+/* helper button: smaller and tucked into the bottom corner on phones so it covers less text */
+@media(max-width:640px){
+  .aifab{width:46px;height:46px;inset-inline-end:8px;bottom:8px;box-shadow:0 8px 18px rgba(11,107,95,.35)}
+  .aifab svg{width:26px;height:26px}
+  main#app{padding-bottom:84px}
+}

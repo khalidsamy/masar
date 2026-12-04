@@ -6,6 +6,7 @@ import { tt } from '../lib/i18n';
 import { pathForLesson } from '../lib/routes';
 import { downloadProgress, hasScores, idleDays, IDLE_DAYS, skillsUnlocked, weakestLessons, PASS_RATIO } from '../lib/review';
 import ProgressNotice from './ProgressNotice';
+import { CertReadiness, WeeklyGoal } from './GoalCert';
 import type { Lang, Progress, SetProg } from '../types';
 
 interface ProfileProps {
@@ -164,6 +165,10 @@ export default function Profile({ lang, prog, setProg }: ProfileProps) {
         <div className="mstat"><b>{accuracy === null ? '—' : accuracy + '%'}</b><small>{t('me_acc')}</small></div>
         <div className="mstat"><b>{streak}</b><small>{t('me_streak')}</small></div>
       </section>
+
+      <WeeklyGoal lang={lang} prog={prog} />
+
+      <CertReadiness lang={lang} prog={prog} />
 
       <h2 className="sh">{t('me_skills')}</h2>
       <div className="skls">
