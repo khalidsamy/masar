@@ -848,3 +848,5 @@ main#app{overflow-x:clip}
   .pf .certcard{order:6}
   .pf .avpick{order:9}
 }
+.pill2.fire{background:#7a5200;border-color:#d99a00;color:#fff}
+.avsw{display:grid;grid-template-columns:repeat(3,44px);justify-content:start;gap:8px}
