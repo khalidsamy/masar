@@ -792,3 +792,59 @@ main#app{overflow-x:clip}
 .lvplay img{width:100%;height:100%;object-fit:cover;display:block;opacity:.85}
 .lvplay span{position:absolute;inset:0;margin:auto;width:64px;height:64px;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;font-size:26px;display:flex;align-items:center;justify-content:center}
 .lvid figcaption{font-size:.9rem;margin-top:6px}
+
+/* profile redesign: capped width, sticky identity column, one card style */
+.pf{max-width:980px;margin:0 auto;display:grid;gap:16px}
+.pf-side,.pf-main{display:grid;gap:16px;align-content:start;min-width:0}
+@media(min-width:900px){
+  .pf{grid-template-columns:300px minmax(0,1fr);gap:22px;align-items:start}
+  .pf-side{position:sticky;top:84px}
+}
+.pf .mehero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:22px 18px}
+.pf .mehero .meav{width:76px;height:76px;font-size:30px}
+.pf .mehero .mei{align-items:center;min-width:0;width:100%}
+.pf .mehero .menin{text-align:center;max-width:100%}
+.pf .mehero .memeta{justify-content:center}
+.pf .mehero .mebarwrap{width:100%;align-items:center}
+.pf .mehero .mebar{width:100%;max-width:none}
+.pcard,.pf .goalbox,.pf .certready,.pf .rvbox,.pf .pnote{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--sh1);margin:0;
+}
+.pcard>.sh,.pf .goalbox>.sh,.pf .certready>.sh,.pf .rvbox>.sh{margin:0 0 12px;font-size:19px}
+.ph{margin:0 0 10px;font-size:15.5px;font-weight:700}
+.pcard .exp,.pf .goalbox .exp,.pf .certready .exp{margin:0 0 10px}
+.pcard .cans{margin:0}
+.pcard .skls{margin:0}
+.pf .pcode{border:0;background:transparent;padding:10px 0 0;margin:0}
+.pf .skl,.pf .can{box-shadow:none;background:var(--bg)}
+.pf .mestats{margin:0;gap:10px}
+.pf .mstat{padding:14px 10px;display:flex;flex-direction:column;align-items:center;gap:2px;border-radius:var(--r2)}
+.pf .mstat .sico{color:var(--teal);margin-bottom:2px}
+.pf .mstat b{font-size:24px;line-height:1.25;color:var(--ink)}
+.pf .mstat small{font-size:13px;color:var(--mute)}
+@media(max-width:380px){.pf .mstat b{font-size:21px}}
+.nextcard .ccard{box-shadow:none;background:var(--bg);margin:0}
+.avsw{display:flex;gap:2px;flex-wrap:wrap;margin:0 0 6px}
+.avdot{width:44px;height:44px;border:0;background:transparent;display:grid;place-items:center;cursor:pointer;border-radius:50%}
+.avdot i{width:28px;height:28px;border-radius:50%;display:block}
+.avdot[aria-pressed="true"] i{outline:3px solid var(--ink);outline-offset:2px}
+.avdot:focus-visible{outline:3px solid var(--teal);outline-offset:0}
+.cmini{border:2px solid var(--gold);border-radius:12px;padding:14px 10px;margin:0 0 10px;text-align:center;display:grid;gap:4px;background:var(--bg)}
+.cmini b{font-size:15px}
+.cmini span{font-size:17px;font-weight:700;color:var(--teal)}
+.cmini small{color:var(--mute);font-size:12.5px}
+.certcard .btn{width:100%;text-align:center}
+.empty{display:grid;gap:10px;justify-items:start}
+.empty .exp{margin:0}
+.setcard summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;list-style-position:inside}
+.setcard[open] summary{margin-bottom:4px}
+.pcard .hmg{margin:0}
+.mering svg,.mering svg *{outline:0}
+@media(max-width:899px){
+  .pf-side,.pf-main{display:contents}
+  .pf .mehero{order:1}
+  .pf .nextcard{order:2}
+  .pf-main>:not(.nextcard){order:5}
+  .pf .certcard{order:6}
+  .pf .avpick{order:9}
+}

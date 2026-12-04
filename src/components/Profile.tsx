@@ -16,6 +16,26 @@ interface ProfileProps {
   setProg: SetProg;
 }
 
+const AV_KEY = 'm_av';
+const AV_COLORS = ['#0f8a79', '#2563a8', '#7a4fb3', '#b0455f', '#b7791f', '#4a5a57'];
+
+function loadAvatar(): number {
+  try {
+    const n = Number(localStorage.getItem(AV_KEY));
+    return Number.isInteger(n) && n >= 0 && n < AV_COLORS.length ? n : 0;
+  } catch {
+    return 0;
+  }
+}
+
+function Icon({ d }: { d: string }) {
+  return (
+    <svg className="sico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={d} />
+    </svg>
+  );
+}
+
 export default function Profile({ lang, prog, setProg }: ProfileProps) {
   const t = (key: string): string => tt(key, lang);
   const lessons = C.lessons.filter((l) => l.ready);
@@ -50,6 +70,15 @@ export default function Profile({ lang, prog, setProg }: ProfileProps) {
   const [pending, setPending] = useState<Progress | null>(null);
   const [note, setNote] = useState('');
   const [shown, setShown] = useState('');
+  const [avatar, setAvatar] = useState<number>(loadAvatar);
+  const pickAvatar = (index: number): void => {
+    setAvatar(index);
+    try {
+      localStorage.setItem(AV_KEY, String(index));
+    } catch {
+      /* storage blocked: the colour stays for this visit */
+    }
+  };
 
   const copyCode = async (): Promise<void> => {
     const code = exportCode(prog);
@@ -114,185 +143,247 @@ export default function Profile({ lang, prog, setProg }: ProfileProps) {
     [t('me_cert'), lessons.length > 0 && done === lessons.length],
   ];
 
+  const firstId = lessons[0]?.id;
   return (
-    <>
-      <section className="mehero">
-        <div className="meav">{initial}</div>
-        <div className="mei">
-          <input
-            className="menin"
-            placeholder={t('me_name')}
-            maxLength={24}
-            value={prog.name || ''}
-            onChange={(event) => patch({ name: event.target.value })}
-          />
-          <div className="memeta">
-            <span className="pill2">{t('me_lvl')} {level}</span>
-            <span className="pill2">{xp} {t('me_xp')}</span>
-            {streak > 0 && <span className="pill2 fire">{streak} {t('me_streak')}</span>}
-          </div>
-        </div>
-        <div className="mering">
-          <svg className="ring" viewBox="0 0 80 80" width="80" height="80" aria-hidden="true">
-            <circle cx="40" cy="40" r="34" fill="none" stroke="rgba(255,255,255,.25)" strokeWidth="8" />
-            <circle
-              cx="40"
-              cy="40"
-              r="34"
-              fill="none"
-              stroke="#ffc400"
-              strokeWidth="8"
-              strokeLinecap="round"
-              strokeDasharray={circumference.toFixed(1)}
-              strokeDashoffset={(circumference * (100 - pct) / 100).toFixed(1)}
-              transform="rotate(-90 40 40)"
+    <div className="pf">
+      <aside className="pf-side">
+        <section className="mehero">
+          <div className="meav" style={{ background: AV_COLORS[avatar] }}>{initial}</div>
+          <div className="mei">
+            <input
+              className="menin"
+              placeholder={t('me_name')}
+              aria-label={t('me_name')}
+              maxLength={24}
+              value={prog.name || ''}
+              onChange={(event) => patch({ name: event.target.value })}
             />
-            <text x="40" y="46" textAnchor="middle" fontSize="17" fontWeight="700" fill="#fff">{pct}%</text>
-          </svg>
-          <small>{t('me_cert')}</small>
-        </div>
-        <div className="mebarwrap">
-          <div className="mebar"><span style={{ width: Math.round((100 * inLevel) / 300) + '%' }} /></div>
-          <small className="memut"><span className="num-run">{inLevel}/300</span> {t('me_xp')}</small>
-        </div>
-      </section>
-
-      <ProgressNotice lang={lang} prog={prog} />
-
-      <section className="mestats">
-        <div className="mstat"><b><span className="num-run">{done}/{lessons.length}</span></b><small>{t('me_lessons')}</small></div>
-        <div className="mstat"><b>{mins}</b><small>{t('me_mins')}</small></div>
-        <div className="mstat"><b>{accuracy === null ? '—' : accuracy + '%'}</b><small>{t('me_acc')}</small></div>
-        <div className="mstat"><b>{streak}</b><small>{t('me_streak')}</small></div>
-      </section>
-
-      <WeeklyGoal lang={lang} prog={prog} />
-
-      <CertReadiness lang={lang} prog={prog} />
-
-      <h2 className="sh">{t('me_skills')}</h2>
-      <div className="skls">
-        {lessons.map((lesson) => {
-          const score = quiz[lesson.id];
-          const percent = score ? Math.round((100 * score.ok) / score.n) : prog.done[lesson.id] ? 100 : 0;
-          const label = score ? score.ok + '/' + score.n : prog.done[lesson.id] ? t('me_doneonly') : t('me_none');
-          return (
-            <div className="skl" key={lesson.id}>
-              <div className="skh"><b>{tr(lesson.title, lang)}</b><small>{label}</small></div>
-              <div className="skb"><span style={{ width: percent + '%' }} /></div>
+            <div className="memeta">
+              <span className="pill2">{t('me_lvl')} {level}</span>
+              <span className="pill2">{xp} {t('me_xp')}</span>
+              {streak > 0 && <span className="pill2 fire">{streak} {t('me_streak')}</span>}
             </div>
-          );
-        })}
-      </div>
+          </div>
+          <div className="mering">
+            <svg className="pring" viewBox="0 0 80 80" width="80" height="80" aria-hidden="true">
+              <circle cx="40" cy="40" r="34" fill="none" stroke="rgba(255,255,255,.25)" strokeWidth="8" />
+              <circle
+                cx="40"
+                cy="40"
+                r="34"
+                fill="none"
+                stroke="#ffc400"
+                strokeWidth="8"
+                strokeLinecap="round"
+                strokeDasharray={circumference.toFixed(1)}
+                strokeDashoffset={(circumference * (100 - pct) / 100).toFixed(1)}
+                transform="rotate(-90 40 40)"
+              />
+              <text x="40" y="46" textAnchor="middle" fontSize="17" fontWeight="700" fill="#fff">{pct}%</text>
+            </svg>
+            <small>{t('me_cert')}</small>
+          </div>
+          <div className="mebarwrap">
+            <div className="mebar"><span style={{ width: Math.round((100 * inLevel) / 300) + '%' }} /></div>
+            <small className="memut"><span className="num-run">{inLevel}/300</span> {t('me_xp')}</small>
+          </div>
+        </section>
 
-      {hasScores(prog) && (
-        <section className="rvbox" aria-labelledby="rvh">
-          <h2 className="sh" id="rvh">{bi('راجع الأول', 'Where to review')}</h2>
-          {idle !== null && idle >= IDLE_DAYS && (
-            <p className="rvnudge">
-              {bi(
-                `بقالك ${idle} أيام من غير مذاكرة. ابدأ بمراجعة خفيفة وانت راجع.`,
-                `It has been ${idle} days since you last studied. Start with a short review.`,
-              )}
-            </p>
-          )}
-          {weak.length > 0 ? (
-            <div className="rvlist">
-              {weak.map(({ lesson, pct }) => (
-                <a className="ccard" key={lesson.id} href={pathForLesson(lesson.id)}>
-                  <div><b>{tr(lesson.title, lang)}</b><small>{bi('نتيجتك', 'Your score')}: <span className="num-run">{pct}%</span></small></div>
-                  <span className="btn">{bi('راجع الدرس', 'Review lesson')}</span>
-                </a>
-              ))}
-            </div>
+        <section className="pcard avpick" aria-label={bi('لون الأفاتار', 'Avatar colour')}>
+          <h2 className="ph">{bi('لون الأفاتار', 'Avatar colour')}</h2>
+          <div className="avsw" role="group">
+            {AV_COLORS.map((color, index) => (
+              <button
+                key={color}
+                type="button"
+                className="avdot"
+                aria-pressed={avatar === index}
+                aria-label={bi('لون ', 'Colour ') + (index + 1)}
+                onClick={() => pickAvatar(index)}
+              >
+                <i style={{ background: color }} />
+              </button>
+            ))}
+          </div>
+          <p className="exp">{bi('بيتحفظ على الجهاز ده بس.', 'Saved on this device only.')}</p>
+        </section>
+
+        <section className="pcard certcard" aria-label={t('cert')}>
+          <h2 className="ph">{t('cert')}</h2>
+          <div className="cmini" aria-hidden="true">
+            <b>{bi('شهادة إتمام', 'Certificate of completion')}</b>
+            <span>{name || bi('اسمك هنا', 'Your name here')}</span>
+            <small>{bi('مسار', 'Masar')}</small>
+          </div>
+          <p className="exp">
+            <span className="num-run">{done}/{lessons.length}</span> {bi('دروس خلصانة', 'lessons finished')}
+          </p>
+          <a className="btn alt" href="/cert/">{lang === 'ar' ? 'افتح الشهادة' : 'Open certificate'}</a>
+        </section>
+      </aside>
+
+      <div className="pf-main">
+        <section className="pcard nextcard" aria-labelledby="nxh">
+          <h2 className="ph" id="nxh">{t('me_next')}</h2>
+          {next ? (
+            <a className="ccard" href={pathForLesson(next.id)}>
+              <div><b>{tr(next.title, lang)}</b><small>{next.mins} {t('min')}</small></div>
+              <span className="btn">{t('me_go')}</span>
+            </a>
           ) : (
-            <p className="exp">{bi('كل نتايجك المحفوظة كاملة. كمّل الدرس اللي بعده.', 'All your saved scores are full marks. Carry on to the next lesson.')}</p>
+            <a className="ccard" href="/cert/">
+              <div><b>{t('cert')}</b></div>
+              <span className="btn">{lang === 'ar' ? 'شهادة إتمام' : 'Certificate'}</span>
+            </a>
           )}
         </section>
-      )}
 
-      <h2 className="sh">{bi('أنا أعرف أعمل إيه', 'What I can do')}</h2>
-      <p className="exp">
-        {bi(
-          `الخطوات اللي الدرس بيشرحها. بتظهر لما تخلّص الدرس وتعدّي الاختبار (${Math.round(PASS_RATIO * 100)}% أو أكتر). دي مش شهادة ومش اختبار مستقل.`,
-          `The steps each lesson teaches. They unlock when you finish the lesson and pass its quiz (${Math.round(PASS_RATIO * 100)}% or more). This is not a certificate or an independent test.`,
-        )}
-      </p>
-      <div className="cans">
-        {lessons.map((lesson) => {
-          const open = skillsUnlocked(prog, lesson.id);
-          const items = lesson.skills ?? [];
-          if (!items.length) return null;
-          return (
-            <section className={'can' + (open ? ' on' : '')} key={lesson.id}>
-              <h3>{open ? '✓ ' : ''}{tr(lesson.title, lang)}</h3>
-              {open ? (
-                <ul>{items.map((item) => <li key={item.en}>{tr(item, lang)}</li>)}</ul>
-              ) : (
-                <p className="exp">
-                  {prog.done[lesson.id]
-                    ? bi('عدّي اختبار الدرس عشان تظهر.', 'Pass the lesson quiz to unlock.')
-                    : bi('خلّص الدرس وعدّي اختباره عشان تظهر.', 'Finish the lesson and pass its quiz to unlock.')}
+        <ProgressNotice lang={lang} prog={prog} />
+
+        <section className="mestats">
+          <div className="mstat"><Icon d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2zM4 19V5" /><b><span className="num-run">{done}/{lessons.length}</span></b><small>{t('me_lessons')}</small></div>
+          <div className="mstat"><Icon d="M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z" /><b>{mins}</b><small>{t('me_mins')}</small></div>
+          <div className="mstat"><Icon d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z" /><b>{accuracy === null ? '—' : accuracy + '%'}</b><small>{t('me_acc')}</small></div>
+          <div className="mstat"><Icon d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 2 1 2 0-3 0-5 2-8z" /><b>{streak}</b><small>{t('me_streak')}</small></div>
+        </section>
+
+        <WeeklyGoal lang={lang} prog={prog} />
+
+        <CertReadiness lang={lang} prog={prog} />
+
+        <section className="pcard" aria-labelledby="skh">
+          <h2 className="sh" id="skh">{t('me_skills')}</h2>
+          <div className="skls">
+            {lessons.map((lesson) => {
+              const score = quiz[lesson.id];
+              const percent = score ? Math.round((100 * score.ok) / score.n) : prog.done[lesson.id] ? 100 : 0;
+              const label = score ? score.ok + '/' + score.n : prog.done[lesson.id] ? t('me_doneonly') : t('me_none');
+              return (
+                <div className="skl" key={lesson.id}>
+                  <div className="skh"><b>{tr(lesson.title, lang)}</b><small>{label}</small></div>
+                  <div className="skb"><span style={{ width: percent + '%' }} /></div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        <section className="rvbox pcard" aria-labelledby="rvh">
+          <h2 className="sh" id="rvh">{bi('راجع الأول', 'Where to review')}</h2>
+          {!hasScores(prog) ? (
+            <div className="empty">
+              <p className="exp">{bi('لسه مفيش نتايج محفوظة. خد اختبار الدرس الأول وهتظهر هنا الدروس اللي محتاجة مراجعة.', 'No saved scores yet. Take the Lesson 1 quiz and the lessons that need review will show here.')}</p>
+              {firstId && <a className="btn alt" href={pathForLesson(firstId)}>{bi('افتح الدرس الأول', 'Open Lesson 1')}</a>}
+            </div>
+          ) : (
+            <>
+              {idle !== null && idle >= IDLE_DAYS && (
+                <p className="rvnudge">
+                  {bi(
+                    `بقالك ${idle} أيام من غير مذاكرة. ابدأ بمراجعة خفيفة وانت راجع.`,
+                    `It has been ${idle} days since you last studied. Start with a short review.`,
+                  )}
                 </p>
               )}
-            </section>
-          );
-        })}
-      </div>
+              {weak.length > 0 ? (
+                <div className="rvlist">
+                  {weak.map(({ lesson, pct }) => (
+                    <a className="ccard" key={lesson.id} href={pathForLesson(lesson.id)}>
+                      <div><b>{tr(lesson.title, lang)}</b><small>{bi('نتيجتك', 'Your score')}: <span className="num-run">{pct}%</span></small></div>
+                      <span className="btn">{bi('راجع الدرس', 'Review lesson')}</span>
+                    </a>
+                  ))}
+                </div>
+              ) : (
+                <p className="exp">{bi('كل نتايجك المحفوظة كاملة. كمّل الدرس اللي بعده.', 'All your saved scores are full marks. Carry on to the next lesson.')}</p>
+              )}
+            </>
+          )}
+        </section>
 
-      <h2 className="sh">{t('me_act')}</h2>
-      {mins ? <div className="hmg">{cells}</div> : <p className="exp">{t('me_nodata')}</p>}
-
-      <h2 className="sh">{t('me_badges')}</h2>
-      <div className="bdgs">
-        {badges.map(([label, on]) => <span key={label} className={'bdg' + (on ? ' on' : '')}>{label}</span>)}
-      </div>
-
-      <h2 className="sh">{bi('انقل تقدمك لجهاز تاني', 'Move your progress to another device')}</h2>
-      <section className="pcode">
+        <section className="pcard" aria-labelledby="cah">
+          <h2 className="sh" id="cah">{bi('أنا أعرف أعمل إيه', 'What I can do')}</h2>
         <p className="exp">
           {bi(
-            'تقدمك محفوظ على الجهاز ده بس. انسخ الكود ده والصقه على جهازك التاني. الكود مفيهوش اسمك ومش بيتبعت لأي سيرفر، بينتقل بالنسخ واللصق بس.',
-            'Your progress lives on this device only. Copy this code and paste it on your other device. The code does not include your name and is never sent to a server. It only moves by copy and paste.',
+            `الخطوات اللي الدرس بيشرحها. بتظهر لما تخلّص الدرس وتعدّي الاختبار (${Math.round(PASS_RATIO * 100)}% أو أكتر). دي مش شهادة ومش اختبار مستقل.`,
+            `The steps each lesson teaches. They unlock when you finish the lesson and pass its quiz (${Math.round(PASS_RATIO * 100)}% or more). This is not a certificate or an independent test.`,
           )}
         </p>
-        <div className="lnext">
-          <button type="button" className="btn alt" onClick={() => void copyCode()}>{bi('انسخ كود التقدم', 'Copy progress code')}</button>
-          <button type="button" className="btn alt" onClick={() => downloadProgress(prog, lang)}>{bi('نزّل تقدمي (.txt)', 'Download my progress (.txt)')}</button>
+        <div className="cans">
+          {lessons.map((lesson) => {
+            const open = skillsUnlocked(prog, lesson.id);
+            const items = lesson.skills ?? [];
+            if (!items.length) return null;
+            return (
+              <section className={'can' + (open ? ' on' : '')} key={lesson.id}>
+                <h3>{open ? '✓ ' : ''}{tr(lesson.title, lang)}</h3>
+                {open ? (
+                  <ul>{items.map((item) => <li key={item.en}>{tr(item, lang)}</li>)}</ul>
+                ) : (
+                  <p className="exp">
+                    {prog.done[lesson.id]
+                      ? bi('عدّي اختبار الدرس عشان تظهر.', 'Pass the lesson quiz to unlock.')
+                      : bi('خلّص الدرس وعدّي اختباره عشان تظهر.', 'Finish the lesson and pass its quiz to unlock.')}
+                  </p>
+                )}
+              </section>
+            );
+          })}
         </div>
-        {shown && <textarea className="pcbox" readOnly dir="ltr" rows={3} value={shown} onFocus={(e) => e.target.select()} />}
-        <label className="pclabel" htmlFor="pcin">{bi('عندك كود؟ الصقه هنا', 'Have a code? Paste it here')}</label>
-        <textarea id="pcin" className="pcbox" dir="ltr" rows={3} value={pasted} onChange={(e) => { setPasted(e.target.value); setPending(null); }} />
-        <button type="button" className="btn" disabled={!pasted.trim()} onClick={readCode}>{bi('استورد التقدم', 'Import progress')}</button>
-        {pending && (
-          <div className="pcconf" role="alert">
-            <p>
-              {bi(
-                `الكود فيه ${Object.keys(pending.done).length} درس خلصان. هندمجه مع تقدمك الحالي وناخد الأكتر تقدماً في كل درس، ومفيش حاجة هتتمسح. كمل؟`,
-                `This code has ${Object.keys(pending.done).length} finished lessons. It will be merged with your current progress, keeping the furthest per lesson, and nothing is deleted. Continue?`,
-              )}
-            </p>
-            <div className="lnext">
-              <button type="button" className="btn" onClick={() => applyImport(pending)}>{bi('أيوه، ادمج', 'Yes, merge')}</button>
-              <button type="button" className="btn ghost" onClick={() => setPending(null)}>{bi('إلغاء', 'Cancel')}</button>
-            </div>
-          </div>
-        )}
-        {note && <p className="exp" aria-live="polite">{note}</p>}
-      </section>
+        </section>
 
-      <h2 className="sh">{t('me_next')}</h2>
-      {next ? (
-        <a className="ccard" href={pathForLesson(next.id)}>
-          <div><b>{tr(next.title, lang)}</b><small>{next.mins} {t('min')}</small></div>
-          <span className="btn">{t('me_go')}</span>
-        </a>
-      ) : (
-        <a className="ccard" href="/cert/">
-          <div><b>{t('cert')}</b></div>
-          <span className="btn">{lang === 'ar' ? 'شهادة إتمام' : 'Certificate'}</span>
-        </a>
-      )}
-    </>
+        <section className="pcard" aria-labelledby="ach">
+          <h2 className="sh" id="ach">{t('me_act')}</h2>
+          {mins ? <div className="hmg">{cells}</div> : (
+            <div className="empty">
+              <p className="exp">{t('me_nodata')}</p>
+              {next && <a className="btn alt" href={pathForLesson(next.id)}>{t('me_go')}</a>}
+            </div>
+          )}
+        </section>
+
+        <section className="pcard" aria-labelledby="bgh">
+          <h2 className="sh" id="bgh">{t('me_badges')}</h2>
+          <div className="bdgs">
+            {badges.map(([label, on]) => <span key={label} className={'bdg' + (on ? ' on' : '')}>{label}</span>)}
+          </div>
+        </section>
+
+  <details className="pcard setcard">
+            <summary>{bi('إعدادات وحفظ التقدم', 'Settings and progress backup')}</summary>
+            <div className="pcode">
+          <p className="exp">
+            {bi(
+              'تقدمك محفوظ على الجهاز ده بس. انسخ الكود ده والصقه على جهازك التاني. الكود مفيهوش اسمك ومش بيتبعت لأي سيرفر، بينتقل بالنسخ واللصق بس.',
+              'Your progress lives on this device only. Copy this code and paste it on your other device. The code does not include your name and is never sent to a server. It only moves by copy and paste.',
+            )}
+          </p>
+          <div className="lnext">
+            <button type="button" className="btn alt" onClick={() => void copyCode()}>{bi('انسخ كود التقدم', 'Copy progress code')}</button>
+            <button type="button" className="btn alt" onClick={() => downloadProgress(prog, lang)}>{bi('نزّل تقدمي (.txt)', 'Download my progress (.txt)')}</button>
+          </div>
+          {shown && <textarea className="pcbox" readOnly dir="ltr" rows={3} value={shown} onFocus={(e) => e.target.select()} />}
+          <label className="pclabel" htmlFor="pcin">{bi('عندك كود؟ الصقه هنا', 'Have a code? Paste it here')}</label>
+          <textarea id="pcin" className="pcbox" dir="ltr" rows={3} value={pasted} onChange={(e) => { setPasted(e.target.value); setPending(null); }} />
+          <button type="button" className="btn" disabled={!pasted.trim()} onClick={readCode}>{bi('استورد التقدم', 'Import progress')}</button>
+          {pending && (
+            <div className="pcconf" role="alert">
+              <p>
+                {bi(
+                  `الكود فيه ${Object.keys(pending.done).length} درس خلصان. هندمجه مع تقدمك الحالي وناخد الأكتر تقدماً في كل درس، ومفيش حاجة هتتمسح. كمل؟`,
+                  `This code has ${Object.keys(pending.done).length} finished lessons. It will be merged with your current progress, keeping the furthest per lesson, and nothing is deleted. Continue?`,
+                )}
+              </p>
+              <div className="lnext">
+                <button type="button" className="btn" onClick={() => applyImport(pending)}>{bi('أيوه، ادمج', 'Yes, merge')}</button>
+                <button type="button" className="btn ghost" onClick={() => setPending(null)}>{bi('إلغاء', 'Cancel')}</button>
+              </div>
+            </div>
+          )}
+          {note && <p className="exp" aria-live="polite">{note}</p>}
+        </div>
+          </details>
+      </div>
+    </div>
   );
 }

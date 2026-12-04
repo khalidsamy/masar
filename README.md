@@ -31,6 +31,7 @@ Each live lesson has:
 - XP, level, day streak, a 12-week activity map and badges.
 - "Where to review": the lessons with the lowest saved scores, plus a gentle nudge after 3 idle days.
 - Progress code: copy it, paste it to restore, or download it as a `.txt` file. The code never contains the student's name.
+- Profile layout: width capped at 980px, a sticky identity column on desktop (avatar with 6 local colours, level, certificate ring, certificate card), a "Next step" card first, then stats, goal, readiness, skills, review, abilities, activity, badges and a collapsed settings and backup card. One column on phones. No data change.
 - Weekly goal (optional): pick 60, 120, 180 or 240 minutes. It counts study time over the last 7 days. The goal is kept on this device only and is not part of the progress code.
 - "Ready for the certificate?": a checklist per lesson (finished, quiz at 75% or more). Finishing every live lesson unlocks the certificate. Passing quizzes is not required.
 - A reminder banner (after two finished lessons) that progress is saved on this device only.
