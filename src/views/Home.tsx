@@ -2,6 +2,7 @@ import { C, tr, streakDays, todayKey } from '../lib/store';
 import Robot from '../components/Robot';
 import { pathForLesson } from '../lib/routes';
 import Subscribe from '../components/Subscribe';
+import { hasActivity } from '../components/ResumeCard';
 import type { Lang, Progress, TFunc } from '../types';
 
 interface HomeProps {
@@ -32,6 +33,7 @@ export default function Home({ lang, t, prog }: HomeProps) {
     const key = todayKey(day);
     days.push({ key, mins: Math.round((act[key] ?? 0) / 60) });
   }
+  const active = hasActivity(prog);
   const peak = Math.max(1, ...days.map((d) => d.mins));
 
   return (
@@ -50,10 +52,10 @@ export default function Home({ lang, t, prog }: HomeProps) {
           <div className="glass">
             <div className="grow">
               <span className="gtag">{t('prog')}</span>
-              <b>{pct}%</b>
+              {active && <b>{pct}%</b>}
             </div>
             {pct > 0 && <div className="gbar"><span style={{ width: pct + '%' }} /></div>}
-            <div className="gspark" aria-hidden="true">
+            {active && <div className="gspark" aria-hidden="true">
               {days.map((d) => (
                 <i
                   key={d.key}
@@ -62,11 +64,13 @@ export default function Home({ lang, t, prog }: HomeProps) {
                   title={d.mins + ' ' + t('min')}
                 />
               ))}
-            </div>
-            <div className="gstats">
-              <div><b>{done}/{lessons.length}</b><small>{t('lessons')}</small></div>
-              <div><b>{streak}</b><small>{t('me_streak')}</small></div>
-            </div>
+            </div>}
+            {active && (
+              <div className="gstats">
+                <div><b>{done}/{lessons.length}</b><small>{t('lessons')}</small></div>
+                {streak > 0 && <div><b>{streak}</b><small>{t('me_streak')}</small></div>}
+              </div>
+            )}
             <a className="gbtn" href="/me/">{t('nav_me')} ←</a>
           </div>
         </div>

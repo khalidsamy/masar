@@ -1,5 +1,6 @@
 import { C, tr } from '../lib/store';
 import { pathForLesson } from '../lib/routes';
+import ResumeCard, { hasActivity } from '../components/ResumeCard';
 import type { Lang, Progress, TFunc } from '../types';
 
 interface CourseProps {
@@ -15,11 +16,12 @@ export default function Course({ lang, t, prog }: CourseProps) {
 
   return (
     <>
+      <ResumeCard lang={lang} prog={prog} />
       <section className="chead">
         <h1>{tr(C.title, lang)}</h1>
         <p>{tr(C.sub, lang)}</p>
-        <div className="cprog"><span style={{ width: Math.round((100 * done) / lessons.length) + '%' }} /></div>
-        <small><span className="num-run">{done}/{lessons.length}</span> {t('lessons')}</small>
+        {hasActivity(prog) && <div className="cprog"><span style={{ width: Math.round((100 * done) / lessons.length) + '%' }} /></div>}
+        <small>{hasActivity(prog) ? <><span className="num-run">{done}/{lessons.length}</span> {t('lessons')}</> : <>{lessons.length} {t('lessons')}</>}</small>
       </section>
       <div className="list" role="list">
         {C.lessons.map((lesson) => {

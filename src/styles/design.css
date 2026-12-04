@@ -702,3 +702,25 @@ main#app{overflow-x:clip}
 @media(max-width:640px){.pcode .btn{width:100%}.pcconf .lnext{flex-direction:column}}
 .btn.ghost,.btn.ghost:hover{background:transparent;color:var(--ink);border:1.5px solid color-mix(in srgb, var(--teal) 55%, var(--line));box-shadow:none}
 .btn.ghost:hover{background:color-mix(in srgb, var(--teal) 10%, transparent)}
+
+/* S5 mobile polish: reading size, line length, 44px targets */
+.lesson p,.lesson li{font-size:18px;line-height:1.95;max-width:65ch}
+.lesson li{font-size:17.5px}
+.lesson .note,.lesson .ex{font-size:16px;line-height:1.9}
+.note,.ex{max-width:68ch}
+.exp,.card p,.lh1 p,.chead p{font-size:16px}
+.ccard small,.card h3{font-size:15.5px}
+.brand{min-height:44px;min-width:44px}
+.menuBtn,.chip{min-height:44px}
+.chip{min-width:44px;display:inline-flex;align-items:center;justify-content:center}
+.gbtn{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+.lback{display:inline-flex;align-items:center;min-height:44px}
+.lrep a{min-height:44px;display:inline-flex;align-items:center;padding:0}
+.faq summary{min-height:44px;display:flex;align-items:center}
+.menin{min-height:44px}
+#foot .fl a{display:inline-flex;align-items:center;min-height:44px;padding:0 6px}
+#foot a.yt{min-height:44px}
+.resume{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;margin:0 0 14px;padding:10px 16px;border-radius:16px;text-decoration:none;color:#fff;background:linear-gradient(140deg,var(--fill),var(--fill2));box-shadow:var(--sh1)}
+.resume small{display:block;font-size:13px;opacity:.9}
+.resume b{display:block;font-size:16.5px;line-height:1.4}
+.resume .go{font-size:20px}

@@ -224,7 +224,7 @@ export default function Helper({ lesson, lang }: HelperProps) {
                   <div className="aihrow" key={chat.id}>
                     <button className="aihopen" onClick={() => { setChats((store) => ({ ...store, a: chat.id })); setShowHistory(false); }}>
                       <b>{label}</b>
-                      <small>{new Date(chat.ts).toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-GB')}</small>
+                      <small>{new Date(chat.ts).toLocaleDateString(lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB')}</small>
                     </button>
                     <button
                       className="aihdel"
