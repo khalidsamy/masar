@@ -740,3 +740,18 @@ main#app{overflow-x:clip}
 [data-theme=dark] .aichip:hover{background:rgba(42,167,154,.14)}
 .airetry{align-self:flex-start;min-height:44px;padding:8px 16px;border-radius:12px;border:1.5px solid var(--teal);background:var(--teal);color:#fff;font:inherit;font-size:14.5px;font-weight:600;cursor:pointer}
 [data-theme=dark] .airetry{color:#04211d}
+
+/* S8: student profile features */
+.pnote{margin:0 0 14px;padding:12px 14px;border:1.5px solid color-mix(in srgb,var(--teal) 45%,var(--line));border-radius:16px;background:var(--card);color:var(--ink)}
+.pnote p{margin:0 0 10px;font-size:15.5px;line-height:1.6}
+.pnote .lnext,.pcode .lnext{display:flex;flex-wrap:wrap;gap:8px}
+.rvbox{margin:0 0 6px}
+.rvnudge{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--teal) 12%,var(--card));color:var(--ink);font-size:15.5px;line-height:1.6}
+.rvlist{display:grid;gap:10px}
+.cans{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin:0 0 18px}
+.can{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:12px 14px;box-shadow:var(--sh1)}
+.can h3{margin:0 0 8px;font-size:16.5px}
+.can ul{margin:0;padding-inline-start:20px;display:grid;gap:6px;font-size:15.5px;line-height:1.6}
+.can.on{border-color:color-mix(in srgb,var(--teal) 55%,var(--line))}
+.can:not(.on) h3{color:var(--mute)}
+@media(max-width:640px){.pnote .btn,.pcode .lnext .btn{width:100%}.pnote .lnext,.pcode .lnext{flex-direction:column}}

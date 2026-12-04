@@ -1,5 +1,6 @@
 import { C, tr } from '../lib/store';
 import { pathForLesson } from '../lib/routes';
+import ProgressNotice from '../components/ProgressNotice';
 import ResumeCard, { hasActivity } from '../components/ResumeCard';
 import type { Lang, Progress, TFunc } from '../types';
 
@@ -17,6 +18,7 @@ export default function Course({ lang, t, prog }: CourseProps) {
   return (
     <>
       <ResumeCard lang={lang} prog={prog} />
+      <ProgressNotice lang={lang} prog={prog} />
       <section className="chead">
         <h1>{tr(C.title, lang)}</h1>
         <p>{tr(C.sub, lang)}</p>

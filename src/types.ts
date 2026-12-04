@@ -38,6 +38,8 @@ export interface Lesson {
   body?: Record<Lang, Block[]>;
   quiz?: QuizQuestion[];
   exercise?: Loc;
+  /** "I can..." lines, each one something the lesson steps actually teach. */
+  skills?: Loc[];
   videos?: Video[];
   sources?: Source[];
   /** Date the lesson steps were actually run in Excel for the web, e.g. '2026-12-04'. */

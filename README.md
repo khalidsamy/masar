@@ -1,39 +1,89 @@
-# مسار | Masar
+# Masar (مسار)
 
-منصة عربية مجانية لتعلم Excel وتحليل البيانات، خطوة بخطوة، بدون تسجيل.
+A free Arabic course that teaches Excel and data analysis step by step. No sign-up, no payment, no account.
 
-**الموقع:** https://masar.masarlearn.workers.dev/
-**المساعد الذكي:** https://masar-ai.masarlearn.workers.dev/ (Cloudflare Workers AI)
+- **Site:** https://masar.masarlearn.workers.dev/
+- **AI helper (Worker):** https://masar-ai.masarlearn.workers.dev/
 
-## المميزات
-- 3 دروس منشورة الآن (فتح الداتا، تنضيف الداتا، المعادلات الأساسية) وخطة لـ 6 دروس.
-- كل درس: شرح بالعربي والإنجليزي، فيديوهات متحقَّق منها، مصادر Microsoft الرسمية، تمرين، واختبار سريع.
-- بروفايل: نقاط خبرة، مستوى، سلسلة أيام، خريطة نشاط 12 أسبوع، شارات، وشهادة إتمام قابلة للطباعة PDF.
-- مساعد ذكي داخل كل درس يجاوب بالعربي ويرشّح فيديوهات، مع حفظ المحادثات في المتصفح.
-- وضع ليلي، تبديل عربي/إنجليزي، وتصميم موبايل أولًا.
-- مفيش تسجيل ومفيش إيميل: التقدم بيتحفظ في متصفح المستخدم بس (localStorage).
+The lessons are written in Egyptian Arabic with English technical terms, and every lesson is mirrored in English.
 
-## التقنية
-- React 19 + Vite 8 + `vite-plugin-singlefile` (البناء ملف HTML واحد).
-- النشر: Cloudflare Worker باسم `masar` بيرجّع الملف الواحد (الخطة المجانية).
-- المساعد: Cloudflare Worker باسم `masar-ai` على Workers AI.
+## What is live
 
-## البناء والنشر
+**Lessons (3 live, 3 planned)**
+
+| # | Lesson | Status |
+|---|--------|--------|
+| 1 | Open the data and understand it | Live |
+| 2 | Clean the data | Live |
+| 3 | Core formulas | Live |
+| 4 | Pivot Tables | Planned |
+| 5 | Charts | Planned |
+| 6 | Final project report | Planned |
+
+Each live lesson has:
+- Step-by-step explanation in Arabic and English, based on Microsoft Support documentation (links inside each lesson).
+- Checked video recommendations. The build verifies every YouTube link and hides any video that fails.
+- A practice exercise, a short quiz and applied drills with a checkable answer.
+- Dataset download buttons for the practice files.
+- An "I can..." skills list that unlocks when the lesson is finished and the quiz is passed (75% or more). It is not a certificate or an independent test.
+
+**Student profile (`/me`)**
+- XP, level, day streak, a 12-week activity map and badges.
+- "Where to review": the lessons with the lowest saved scores, plus a gentle nudge after 3 idle days.
+- Progress code: copy it, paste it to restore, or download it as a `.txt` file. The code never contains the student's name.
+- A reminder banner (after two finished lessons) that progress is saved on this device only.
+- A completion certificate, downloadable as a PNG or printable as a PDF, with a disclaimer that it is not an official or independent credential.
+
+**AI helper**
+- A chat inside each lesson that answers in Arabic and suggests the lesson's videos. Answers are grounded in lessons 1 to 3.
+- Suggested question chips per lesson and a retry button when an answer fails.
+- Conversations are saved in the browser only.
+
+**Everything else**
+- Light and dark mode, Arabic and English switch, mobile-first layout.
+- No account: all progress is stored in the browser (`localStorage`).
+- Pages are pre-rendered per route, with titles, descriptions and a sitemap.
+- Optional newsletter sign-up (Buttondown).
+
+## Tech
+
+- React 19, TypeScript, Vite 8, Tailwind CSS 4.
+- `vite-plugin-singlefile` plus a prerender step that writes one static HTML file per route.
+- Hosting: a Cloudflare Worker named `masar` that serves `./dist` as static assets (`wrangler.toml`), on the free plan.
+- AI helper: a separate Cloudflare Worker named `masar-ai` on Workers AI. Its source is not in this repository.
+
+## Build and run
+
 ```bash
 npm install
-npm run build                 # -> dist/index.html
-node tools/mkworker.mjs       # -> build/site_worker_react.js (Worker script)
+npm run dev        # local dev server
+npm run build      # checks videos, type-checks, builds, prerenders into ./dist
+npm run preview    # serve the production build locally
 ```
-نشر: افتح Worker `masar` في Cloudflare → Quick edit → الصق محتوى `build/site_worker_react.js` → Deploy.
 
-## الملفات
-- `src/App.jsx` — الهيكل والراوتر وصفحات الرئيسية/الدورة/الشهادة/الخصوصية/التواصل.
-- `src/components/` — `Lesson`, `Profile`, `Helper` (المساعد), `Robot`.
-- `src/lib/` — `store.js` (التقدم في localStorage), `i18n.js` (النصوص), `cert.js` (الشهادة).
-- `src/data/content.js` — محتوى الدروس والفيديوهات والمصادر.
-- `src/design.css` + `src/cert.css` — التصميم وشاشة الشهادة.
-- `tools/` — سكربتات البناء والصور التجريبية.
-- `legacy-vanilla/` — النسخة القديمة (JavaScript عادي) للرجوع لو احتجنا.
+## Deploy
 
-## الرخصة والمصادر
-شرح الدروس مبني على توثيق Microsoft الرسمي (اللينكات جوه كل درس). بيانات Kaggle المستخدمة في التمارين بترخيصها الأصلي وبتتفتح من Kaggle مباشرة.
+`wrangler.toml` points the `masar` Worker at `./dist`. After `npm run build`, deploy `./dist` with Wrangler or through the Cloudflare dashboard.
+
+## Project layout
+
+- `src/App.tsx`, `src/views/`: routes and pages (home, course, certificate, about, privacy, contact, corrections).
+- `src/components/`: `Lesson`, `Drills`, `Profile`, `ProgressNotice`, `ResumeCard`, `Helper` (AI chat), `Robot`, `Subscribe`, `TopBar`.
+- `src/lib/`: `store` (progress in localStorage), `progcode` (progress code), `review` (review box, skills, progress file), `cert` and `certImage`, `videos`, `i18n` and `strings`, `routes`.
+- `src/data/content.ts`: lessons, quizzes, videos and sources. `src/data/drills.ts`: drills. `src/data/video-status.json`: build-time video check results.
+- `src/styles/`: design and certificate styles.
+- `public/`: fonts, icons, brand files and the practice datasets in `public/data`.
+- `tools/`: `check-videos.mjs`, `prerender.mjs`, `shots.sh`.
+- `legacy-vanilla/`: the old plain JavaScript version, kept for reference.
+- `AGENTS.md`: content rules for contributors.
+
+## Content rules
+
+- Say only what is verified. Every video and every Microsoft source must exist and match its title.
+- Lessons are tested on Excel for the web only when a real test was done. Until then no "tested on" label is shown.
+- Free tools only. No payments, no new accounts, no personal data.
+- Datasets from Kaggle keep their original license and are linked to Kaggle, not redistributed.
+
+## Keeping this file current
+
+Every change that ships updates this README in the same commit or right after: lesson count, features, tech and layout.

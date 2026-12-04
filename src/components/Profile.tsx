@@ -4,6 +4,8 @@ import { exportCode, hasProgress, mergeProgress, parseCode } from '../lib/progco
 import { C, quizAcc, saveProg, streakDays, todayKey, totalMins, tr } from '../lib/store';
 import { tt } from '../lib/i18n';
 import { pathForLesson } from '../lib/routes';
+import { downloadProgress, hasScores, idleDays, IDLE_DAYS, skillsUnlocked, weakestLessons, PASS_RATIO } from '../lib/review';
+import ProgressNotice from './ProgressNotice';
 import type { Lang, Progress, SetProg } from '../types';
 
 interface ProfileProps {
@@ -29,6 +31,8 @@ export default function Profile({ lang, prog, setProg }: ProfileProps) {
   const inLevel = xp % 300;
   const next = lessons.find((l) => !prog.done[l.id]);
   const name = (prog.name || '').trim();
+  const weak = weakestLessons(prog, 2);
+  const idle = idleDays(prog);
   const initial = name ? name.slice(0, 1).toUpperCase() : 'م';
   const circumference = 2 * Math.PI * 34;
 
@@ -152,6 +156,8 @@ export default function Profile({ lang, prog, setProg }: ProfileProps) {
         </div>
       </section>
 
+      <ProgressNotice lang={lang} prog={prog} />
+
       <section className="mestats">
         <div className="mstat"><b><span className="num-run">{done}/{lessons.length}</span></b><small>{t('me_lessons')}</small></div>
         <div className="mstat"><b>{mins}</b><small>{t('me_mins')}</small></div>
@@ -174,6 +180,61 @@ export default function Profile({ lang, prog, setProg }: ProfileProps) {
         })}
       </div>
 
+      {hasScores(prog) && (
+        <section className="rvbox" aria-labelledby="rvh">
+          <h2 className="sh" id="rvh">{bi('راجع الأول', 'Where to review')}</h2>
+          {idle !== null && idle >= IDLE_DAYS && (
+            <p className="rvnudge">
+              {bi(
+                `بقالك ${idle} أيام من غير مذاكرة. ابدأ بمراجعة خفيفة وانت راجع.`,
+                `It has been ${idle} days since you last studied. Start with a short review.`,
+              )}
+            </p>
+          )}
+          {weak.length > 0 ? (
+            <div className="rvlist">
+              {weak.map(({ lesson, pct }) => (
+                <a className="ccard" key={lesson.id} href={pathForLesson(lesson.id)}>
+                  <div><b>{tr(lesson.title, lang)}</b><small>{bi('نتيجتك', 'Your score')}: <span className="num-run">{pct}%</span></small></div>
+                  <span className="btn">{bi('راجع الدرس', 'Review lesson')}</span>
+                </a>
+              ))}
+            </div>
+          ) : (
+            <p className="exp">{bi('كل نتايجك المحفوظة كاملة. كمّل الدرس اللي بعده.', 'All your saved scores are full marks. Carry on to the next lesson.')}</p>
+          )}
+        </section>
+      )}
+
+      <h2 className="sh">{bi('أنا أعرف أعمل إيه', 'What I can do')}</h2>
+      <p className="exp">
+        {bi(
+          `الخطوات اللي الدرس بيشرحها. بتظهر لما تخلّص الدرس وتعدّي الاختبار (${Math.round(PASS_RATIO * 100)}% أو أكتر). دي مش شهادة ومش اختبار مستقل.`,
+          `The steps each lesson teaches. They unlock when you finish the lesson and pass its quiz (${Math.round(PASS_RATIO * 100)}% or more). This is not a certificate or an independent test.`,
+        )}
+      </p>
+      <div className="cans">
+        {lessons.map((lesson) => {
+          const open = skillsUnlocked(prog, lesson.id);
+          const items = lesson.skills ?? [];
+          if (!items.length) return null;
+          return (
+            <section className={'can' + (open ? ' on' : '')} key={lesson.id}>
+              <h3>{open ? '✓ ' : ''}{tr(lesson.title, lang)}</h3>
+              {open ? (
+                <ul>{items.map((item) => <li key={item.en}>{tr(item, lang)}</li>)}</ul>
+              ) : (
+                <p className="exp">
+                  {prog.done[lesson.id]
+                    ? bi('عدّي اختبار الدرس عشان تظهر.', 'Pass the lesson quiz to unlock.')
+                    : bi('خلّص الدرس وعدّي اختباره عشان تظهر.', 'Finish the lesson and pass its quiz to unlock.')}
+                </p>
+              )}
+            </section>
+          );
+        })}
+      </div>
+
       <h2 className="sh">{t('me_act')}</h2>
       {mins ? <div className="hmg">{cells}</div> : <p className="exp">{t('me_nodata')}</p>}
 
@@ -190,7 +251,10 @@ export default function Profile({ lang, prog, setProg }: ProfileProps) {
             'Your progress lives on this device only. Copy this code and paste it on your other device. The code does not include your name and is never sent to a server. It only moves by copy and paste.',
           )}
         </p>
-        <button type="button" className="btn alt" onClick={() => void copyCode()}>{bi('انسخ كود التقدم', 'Copy progress code')}</button>
+        <div className="lnext">
+          <button type="button" className="btn alt" onClick={() => void copyCode()}>{bi('انسخ كود التقدم', 'Copy progress code')}</button>
+          <button type="button" className="btn alt" onClick={() => downloadProgress(prog, lang)}>{bi('نزّل تقدمي (.txt)', 'Download my progress (.txt)')}</button>
+        </div>
         {shown && <textarea className="pcbox" readOnly dir="ltr" rows={3} value={shown} onFocus={(e) => e.target.select()} />}
         <label className="pclabel" htmlFor="pcin">{bi('عندك كود؟ الصقه هنا', 'Have a code? Paste it here')}</label>
         <textarea id="pcin" className="pcbox" dir="ltr" rows={3} value={pasted} onChange={(e) => { setPasted(e.target.value); setPending(null); }} />
