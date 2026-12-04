@@ -46,6 +46,25 @@ function buildSteps(lesson: LessonData | undefined, lang: Lang): TutorStep[] {
   return steps;
 }
 
+const SUGGEST: Record<string, { ar: string[]; en: string[] }> = {
+  l1: {
+    ar: ['ازاي أثبّت الصف الأول؟', 'الأرقام متحاذية شمال، معناها إيه؟', 'الحروف العربي ظاهرة غريبة، أعمل إيه؟'],
+    en: ['How do I freeze the top row?', 'Numbers are aligned left. What does that mean?', 'Arabic letters look broken. What do I do?'],
+  },
+  l2: {
+    ar: ['ليه المسافة الزيادة بتبوّظ الفلتر؟', 'أشوف التكرار إزاي من غير ما أمسحه؟', 'أتعامل إزاي مع الخلايا الفاضية؟'],
+    en: ['Why do extra spaces break the filter?', 'How do I see duplicates without deleting them?', 'How do I handle empty cells?'],
+  },
+  l3: {
+    ar: ['إيه الفرق بين SUM و SUMIF؟', 'ليه المعادلة رجّعت خطأ؟', 'أستخدم IF إزاي؟'],
+    en: ['What is the difference between SUM and SUMIF?', 'Why did my formula return an error?', 'How do I use IF?'],
+  },
+  general: {
+    ar: ['أبدأ منين؟', 'الدورة دي هتعلّمني إيه؟'],
+    en: ['Where do I start?', 'What will this course teach me?'],
+  },
+};
+
 interface HelperProps {
   lesson: LessonData | undefined;
   lang: Lang;
@@ -61,6 +80,7 @@ export default function Helper({ lesson, lang }: HelperProps) {
   const [draft, setDraft] = useState('');
   const [tutor, setTutor] = useState(false);
   const [step, setStep] = useState(0);
+  const [failed, setFailed] = useState<string | null>(null);
   const boxRef = useRef<HTMLDivElement | null>(null);
   const bi = (ar: string, en: string): string => (lang === 'ar' ? ar : en);
 
@@ -72,8 +92,9 @@ export default function Helper({ lesson, lang }: HelperProps) {
     }
   }, [chats]);
 
+  const msgsLen = (chats.c.find((chat) => chat.id === chats.a)?.m ?? []).length;
   useEffect(() => {
-    if (boxRef.current) boxRef.current.scrollTop = boxRef.current.scrollHeight;
+    if (boxRef.current) boxRef.current.scrollTop = msgsLen ? boxRef.current.scrollHeight : 0;
   }, [chats, open, busy]);
 
   const current = chats.c.find((chat) => chat.id === chats.a) ?? null;
@@ -101,10 +122,15 @@ export default function Helper({ lesson, lang }: HelperProps) {
 
   function send(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
-    const text = draft.trim().slice(0, 500);
+    ask(draft);
+  }
+
+  function ask(raw: string, isRetry = false): void {
+    const text = raw.trim().slice(0, 500);
     if (!text || busy) return;
     setDraft('');
-    push(['me', text]);
+    setFailed(null);
+    if (!isRetry) push(['me', text]);
     setBusy(true);
     fetch(AI, {
       method: 'POST',
@@ -118,6 +144,7 @@ export default function Helper({ lesson, lang }: HelperProps) {
         if (status === 200 && data.answer) {
           push(['bot', data.answer, data.videos ?? null]);
         } else {
+          if (data.error !== 'daily_limit') setFailed(text);
           push(['bot', data.error === 'daily_limit'
             ? bi('وصلنا للحد اليومي، جرّب بكرة.', 'Daily limit reached, try tomorrow.')
             : bi('حصلت مشكلة، جرّب تاني.', 'Something went wrong, try again.')]);
@@ -125,6 +152,7 @@ export default function Helper({ lesson, lang }: HelperProps) {
       })
       .catch(() => {
         setBusy(false);
+        setFailed(text);
         push(['bot', bi('حصلت مشكلة، جرّب تاني.', 'Something went wrong, try again.')]);
       });
   }
@@ -199,7 +227,14 @@ export default function Helper({ lesson, lang }: HelperProps) {
             {!msgs.length && (
               <>
                 <div className="aim bot">
-                  {bi('أهلاً! اسألني عن أي حاجة مش فاهمها في الدرس ده.', 'Hi! Ask me anything you did not get in this lesson.')}
+                  {lesson
+                    ? bi('أهلاً! اسألني عن أي حاجة مش فاهمها في الدرس ده.', 'Hi! Ask me anything you did not get in this lesson.')
+                    : bi('أهلاً! اسألني عن الدورة أو عن Excel.', 'Hi! Ask me about the course or Excel.')}
+                </div>
+                <div className="aisug" role="group" aria-label={bi('أسئلة مقترحة', 'Suggested questions')}>
+                  {(SUGGEST[lid] ?? SUGGEST.general)![lang].map((question) => (
+                    <button key={question} type="button" className="aichip" onClick={() => ask(question)}>{question}</button>
+                  ))}
                 </div>
                 {visibleVideos(lesson?.videos ?? []).slice(0, 2).map((video) => (
                   <VideoCard key={video.url} video={{ url: video.url, title: video.title }} lang={lang} />
@@ -210,6 +245,9 @@ export default function Helper({ lesson, lang }: HelperProps) {
               ? <div key={index} className="aim me">{msg[1]}</div>
               : <BotMsg key={index} text={msg[1]} videos={msg[2]} lang={lang} />))}
             {busy && <div className="aim bot typing"><i /><i /><i /></div>}
+            {failed && !busy && (
+              <button type="button" className="airetry" onClick={() => ask(failed, true)}>{bi('جرّب السؤال تاني', 'Try the question again')}</button>
+            )}
           </div>
           )}
           {showHistory && (

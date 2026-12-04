@@ -732,3 +732,11 @@ main#app{overflow-x:clip}
 .dcard-dl.alt{background:transparent;color:var(--teal);border:1.5px solid var(--teal)}
 [data-theme=dark] .dcard-dl.alt{background:transparent;color:var(--teal)}
 .dcard-hint{font-size:13.5px;color:var(--mute);line-height:1.75;margin:0 0 10px}
+
+/* S7: helper suggestions and retry */
+.aisug{display:flex;flex-direction:column;align-items:stretch;gap:8px;margin-top:4px}
+.aichip{min-height:44px;padding:8px 14px;border-radius:14px;border:1.5px solid var(--teal);background:transparent;color:var(--teal);font:inherit;font-size:14.5px;line-height:1.6;text-align:start;cursor:pointer}
+.aichip:hover{background:rgba(11,107,95,.08)}
+[data-theme=dark] .aichip:hover{background:rgba(42,167,154,.14)}
+.airetry{align-self:flex-start;min-height:44px;padding:8px 16px;border-radius:12px;border:1.5px solid var(--teal);background:var(--teal);color:#fff;font:inherit;font-size:14.5px;font-weight:600;cursor:pointer}
+[data-theme=dark] .airetry{color:#04211d}
