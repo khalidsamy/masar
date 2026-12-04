@@ -44,6 +44,8 @@ export interface Lesson {
   sources?: Source[];
   /** Date the lesson steps were actually run in Excel for the web, e.g. '2026-12-04'. */
   testedOn?: string;
+  /** YouTube id of this lesson's own public video, played only on click. */
+  embed?: { id: string; note: Loc };
 }
 
 export interface Dataset {

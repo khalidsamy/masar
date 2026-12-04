@@ -1,9 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
 import { addTime, saveProg, tr, trList, ytId } from '../lib/store';
 import { navigate, pathForLesson } from '../lib/routes';
 import Drills from './Drills';
 import { visibleVideos } from '../lib/videos';
-import type { Lang, Lesson as LessonData, Progress, SetProg } from '../types';
+import { hasAlt, loadPlatform, platformHintSeen, savePlatform } from '../lib/platform';
+import type { AltBlock, Platform } from '../lib/platform';
+import type { Block, Lang, Lesson as LessonData, Progress, SetProg } from '../types';
 
 interface LessonProps {
   lesson: LessonData;
@@ -13,6 +16,35 @@ interface LessonProps {
 }
 
 type SectionId = 'learn' | 'practice' | 'quiz' | 'videos' | 'sources';
+
+function LessonVideo({ id, note, lang }: { id: string; note: string; lang: Lang }) {
+  const [play, setPlay] = useState(false);
+  const watch = 'https://www.youtube.com/watch?v=' + id;
+  return (
+    <figure className="lvid">
+      <div className="lvbox">
+        {play ? (
+          <iframe
+            src={'https://www.youtube-nocookie.com/embed/' + id + '?rel=0'}
+            title={lang === 'ar' ? 'فيديو الدرس' : 'Lesson video'}
+            loading="lazy"
+            allow="encrypted-media; picture-in-picture; fullscreen"
+            referrerPolicy="strict-origin-when-cross-origin"
+            allowFullScreen
+          />
+        ) : (
+          <button type="button" className="lvplay" onClick={() => setPlay(true)} aria-label={lang === 'ar' ? 'شغّل فيديو الدرس' : 'Play the lesson video'}>
+            <img src={'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg'} alt="" loading="lazy" />
+            <span aria-hidden="true">▶</span>
+          </button>
+        )}
+      </div>
+      <figcaption>
+        {note} · <a href={watch} target="_blank" rel="noopener">{lang === 'ar' ? 'افتحه على YouTube' : 'Open on YouTube'}</a>
+      </figcaption>
+    </figure>
+  );
+}
 
 export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
   const bi = (ar: string, en: string): string => (lang === 'ar' ? ar : en);
@@ -42,6 +74,27 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [graded, setGraded] = useState(false);
   const [section, setSection] = useState<SectionId>('learn');
+  const [platform, setPlatform] = useState<Platform>('web');
+  const [hintSeen, setHintSeen] = useState(true);
+  const switchRef = useRef<HTMLDivElement>(null);
+  const anchorTop = useRef<number | null>(null);
+  useEffect(() => {
+    setPlatform(loadPlatform());
+    setHintSeen(platformHintSeen());
+  }, []);
+  useLayoutEffect(() => {
+    if (anchorTop.current === null || !switchRef.current) return;
+    const diff = switchRef.current.getBoundingClientRect().top - anchorTop.current;
+    anchorTop.current = null;
+    if (diff) window.scrollBy(0, diff);
+  }, [platform]);
+  const choosePlatform = (next: Platform): void => {
+    anchorTop.current = switchRef.current ? switchRef.current.getBoundingClientRect().top : null;
+    setPlatform(next);
+    setHintSeen(true);
+    savePlatform(next);
+  };
+  const hasPlatforms = hasAlt(blocks);
   const quiz = lesson.quiz ?? [];
   const videos = visibleVideos(lesson.videos ?? []);
   const sources = lesson.sources ?? [];
@@ -76,6 +129,69 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
     { id: 'sources', label: bi('مصادر', 'Sources'), count: sources.length },
   ];
 
+  const renderBlock = (block: Block, index: number): ReactNode => {
+    const [kind, value] = block;
+    if (kind === 'alt') {
+      const alt = value as AltBlock;
+      return (
+        <div key={index} className="altbox">
+          <div className="alt alt-web" hidden={platform !== 'web'}>
+            {alt.web.map((inner, i) => renderBlock(inner, i))}
+          </div>
+          <div className="alt alt-desk" hidden={platform !== 'desktop'}>
+            <p className="altlabel">
+              {bi('Excel for Microsoft 365 على Windows. الخطوات دي من Microsoft Support ومسار ما جرّبهاش. النسخ الأقدم ممكن تختلف.', 'Excel for Microsoft 365 on Windows. These steps come from Microsoft Support and were not tested by Masar. Older versions may differ.')}
+            </p>
+            {alt.desktop.map((inner, i) => renderBlock(inner, i))}
+            <p className="altsrc">
+              {bi('المصدر', 'Source')}: <a href={alt.source.url} target="_blank" rel="noopener">{tr(alt.source.t, lang)}</a>
+            </p>
+          </div>
+        </div>
+      );
+    }
+
+    if (kind === 'h') return <h2 key={index}>{String(value)}</h2>;
+    if (kind === 'p') return <p key={index}>{String(value)}</p>;
+    if (kind === 'note') return <p key={index} className="note">{String(value)}</p>;
+    if (kind === 'data') {
+      const d = value as { title: string; by?: string; pageUrl?: string; license?: string; licenseUrl?: string; files?: string[]; downloadUrl: string; downloadName: string; note: { ar: string; en: string } };
+      return (
+        <div key={index} className="dcard">
+          <div className="dcard-h"><b>{d.title}</b>{d.by && <span className="dcard-by">{bi('بواسطة', 'by')} {d.by}</span>}</div>
+          <p className="dcard-note">{lang === 'ar' ? d.note.ar : d.note.en}</p>
+          {d.files && d.files.length > 1 ? (
+            <div className="dcard-dls">
+              {d.files.map((f) => (
+                <a key={f} className={f === d.downloadName ? 'dcard-dl' : 'dcard-dl alt'} href={'/data/' + f} download={f}>
+                  <span>{bi('حمّل', 'Download')}</span> <code>{f}</code>
+                </a>
+              ))}
+            </div>
+          ) : (
+            <a className="dcard-dl" href={d.downloadUrl} download={d.downloadName}>{bi('حمّل الملف من هنا', 'Download the file here')}{d.files && d.files.length ? ' · ' + d.downloadName : ''}</a>
+          )}
+          <p className="dcard-hint">{bi('لو الملف اتفتح كنص بدل ما يتحمّل، افتح الصفحة في متصفح عادي (Chrome أو Safari) وحمّله من هناك.', 'If the file opens as text instead of downloading, open this page in a regular browser (Chrome or Safari) and download it there.')}</p>
+          {d.pageUrl && d.licenseUrl && <div className="dcard-links">
+            <a href={d.pageUrl} target="_blank" rel="noopener">{bi('صفحة الداتا على Kaggle', 'Dataset page on Kaggle')}</a>
+            <a href={d.licenseUrl} target="_blank" rel="noopener">{bi('رخصة ODC-By 1.0', 'ODC-By 1.0 license')}</a>
+          </div>}
+          {d.pageUrl && d.licenseUrl && <p className="dcard-attr">
+            Perfume E-Commerce Dataset 2024 by kanchana1990, Kaggle,{' '}
+            <a href={d.licenseUrl} target="_blank" rel="noopener">ODC-By 1.0</a>.{' '}
+            {bi('الملفات زي ما هي من غير تعديل.', 'Files are unmodified.')}
+          </p>}
+        </div>
+      );
+    }
+    if (kind === 'ol' || kind === 'ul') {
+      const items = Array.isArray(value) ? value.map((item) => String(item)) : [];
+      const List = kind === 'ol' ? 'ol' : 'ul';
+      return <List key={index}>{items.map((item) => <li key={item}>{item}</li>)}</List>;
+    }
+    return null;
+  };
+
   return (
     <article className="lesson">
       <header className="lhead">
@@ -85,6 +201,23 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
         {lesson.testedOn && (
           <p className="ltested">{bi('اتجرّب على Excel للويب، ', 'Tested in Excel for the web, ')}{lesson.testedOn}</p>
         )}
+        {hasPlatforms && (
+          <div className="plat" ref={switchRef}>
+            <span className="platq" id="platq">{bi('بتستخدم Excel على الكمبيوتر؟', 'Using desktop Excel?')}</span>
+            <div className="platseg" role="group" aria-labelledby="platq">
+              <button type="button" aria-pressed={platform === 'web'} onClick={() => choosePlatform('web')}>
+                {bi('Excel للويب', 'Excel for the web')}
+              </button>
+              <button type="button" aria-pressed={platform === 'desktop'} onClick={() => choosePlatform('desktop')}>
+                {bi('Excel على Windows', 'Excel on Windows')}
+              </button>
+            </div>
+            {!hintSeen && (
+              <p className="plathint">{bi('الدرس مكتوب على Excel للويب. اختار Excel على Windows عشان تشوف الخطوات المختلفة.', 'The lesson is written for Excel for the web. Pick Excel on Windows to see the steps that differ.')}</p>
+            )}
+          </div>
+        )}
+        {lesson.embed && <LessonVideo id={lesson.embed.id} note={tr(lesson.embed.note, lang)} lang={lang} />}
         <div className="lactions">
           <p className="lrep">
             <a href={reportHref}>{bi('في حاجة غلط في الدرس؟', 'Something wrong in this lesson?')}</a>
@@ -111,48 +244,7 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
 
       {section === 'learn' && (
         <section className="lsec" id="sec-learn">
-          {blocks.map((block, index) => {
-            const [kind, value] = block;
-            if (kind === 'h') return <h2 key={index}>{String(value)}</h2>;
-            if (kind === 'p') return <p key={index}>{String(value)}</p>;
-            if (kind === 'note') return <p key={index} className="note">{String(value)}</p>;
-            if (kind === 'data') {
-              const d = value as { title: string; by?: string; pageUrl?: string; license?: string; licenseUrl?: string; files?: string[]; downloadUrl: string; downloadName: string; note: { ar: string; en: string } };
-              return (
-                <div key={index} className="dcard">
-                  <div className="dcard-h"><b>{d.title}</b>{d.by && <span className="dcard-by">{bi('بواسطة', 'by')} {d.by}</span>}</div>
-                  <p className="dcard-note">{lang === 'ar' ? d.note.ar : d.note.en}</p>
-                  {d.files && d.files.length > 1 ? (
-                    <div className="dcard-dls">
-                      {d.files.map((f) => (
-                        <a key={f} className={f === d.downloadName ? 'dcard-dl' : 'dcard-dl alt'} href={'/data/' + f} download={f}>
-                          <span>{bi('حمّل', 'Download')}</span> <code>{f}</code>
-                        </a>
-                      ))}
-                    </div>
-                  ) : (
-                    <a className="dcard-dl" href={d.downloadUrl} download={d.downloadName}>{bi('حمّل الملف من هنا', 'Download the file here')}{d.files && d.files.length ? ' · ' + d.downloadName : ''}</a>
-                  )}
-                  <p className="dcard-hint">{bi('لو الملف اتفتح كنص بدل ما يتحمّل، افتح الصفحة في متصفح عادي (Chrome أو Safari) وحمّله من هناك.', 'If the file opens as text instead of downloading, open this page in a regular browser (Chrome or Safari) and download it there.')}</p>
-                  {d.pageUrl && d.licenseUrl && <div className="dcard-links">
-                    <a href={d.pageUrl} target="_blank" rel="noopener">{bi('صفحة الداتا على Kaggle', 'Dataset page on Kaggle')}</a>
-                    <a href={d.licenseUrl} target="_blank" rel="noopener">{bi('رخصة ODC-By 1.0', 'ODC-By 1.0 license')}</a>
-                  </div>}
-                  {d.pageUrl && d.licenseUrl && <p className="dcard-attr">
-                    Perfume E-Commerce Dataset 2024 by kanchana1990, Kaggle,{' '}
-                    <a href={d.licenseUrl} target="_blank" rel="noopener">ODC-By 1.0</a>.{' '}
-                    {bi('الملفات زي ما هي من غير تعديل.', 'Files are unmodified.')}
-                  </p>}
-                </div>
-              );
-            }
-            if (kind === 'ol' || kind === 'ul') {
-              const items = Array.isArray(value) ? value.map((item) => String(item)) : [];
-              const List = kind === 'ol' ? 'ol' : 'ul';
-              return <List key={index}>{items.map((item) => <li key={item}>{item}</li>)}</List>;
-            }
-            return null;
-          })}
+          {blocks.map((block, index) => renderBlock(block, index))}
           <div className="lnext">
             <button type="button" className="btn next" onClick={() => setSection('practice')}>
               {bi('خلصت الشرح، نروح للتدريب', 'Done reading, go to practice')}

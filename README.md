@@ -42,6 +42,8 @@ Each live lesson has:
 - Conversations are saved in the browser. The question text is sent to the Worker to get an answer.
 
 **Everything else**
+- Excel for the web or Excel on Windows: a switch under the lesson title (default: web, remembered on this device in its own key). Steps that differ show in both versions in the page HTML. Windows steps are labelled "Excel for Microsoft 365 on Windows, not tested by Masar" and link the Microsoft page they come from. Mac is not covered.
+- Each lesson's own public video can be embedded (lesson 1 now). It loads from youtube-nocookie.com only after the student presses play, with a link to open it on YouTube.
 - Light and dark mode, Arabic and English switch, mobile-first layout.
 - No account: all progress is stored in the browser (`localStorage`).
 - Pages are pre-rendered per route, with titles, descriptions and a sitemap.

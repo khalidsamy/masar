@@ -12,7 +12,7 @@ const AR = [
   'الخطوط والأيقونات وكل ملفات الموقع بتتحمّل من الموقع نفسه. مفيش تحليلات (analytics) ولا إعلانات ولا تتبّع.',
   'الموقع شغال على Cloudflare، وبيشوف بيانات الطلب العادية زي عنوان الـ IP.',
   'لو استخدمت المساعد، سؤالك واسم الدرس بيتبعتوا لخدمة Cloudflare Workers AI عشان يرد، وبيتحفظ عدد الأسئلة في اليوم بس.',
-  'مفيش فيديو مضمّن (embed) في الصفحات. صور الفيديوهات المصغّرة بس هي اللي بتتحمّل من i.ytimg.com، وأي لينك فيديو أو مصدر بتفتحه بيفتح على موقع خارجي ليه سياسة خاصة بيه.',
+  'فيديو الدرس (لو الدرس فيه فيديو) بيتحمّل من YouTube (بنطاق youtube-nocookie.com) بس لما تضغط تشغيل، وساعتها YouTube بيشوف طلبك زي أي موقع تاني وليه سياسته. قبل الضغط، صورة الفيديو المصغّرة بس هي اللي بتتحمّل من i.ytimg.com، وأي لينك فيديو أو مصدر بتفتحه بيفتح على موقع خارجي ليه سياسته.',
 ];
 
 const EN = [
@@ -22,7 +22,7 @@ const EN = [
   'The fonts, icons and every file of the site load from the site itself. No analytics, no ads, no tracking.',
   'The site runs on Cloudflare, which sees ordinary request data such as the IP address.',
   'If you use the helper, your question and the lesson name go to Cloudflare Workers AI to get a reply; only the daily question count is kept.',
-  'No video is embedded in the pages. Only the thumbnails load from i.ytimg.com, and any video or source link opens an external site with its own policy.',
+  'A lesson video (when the lesson has one) loads from YouTube (youtube-nocookie.com) only after you press play, and then YouTube sees your request like any website and has its own policy. Before that only the thumbnail loads from i.ytimg.com, and any video or source link opens an external site with its own policy.',
 ];
 
 export default function Privacy({ lang, t }: PrivacyProps) {

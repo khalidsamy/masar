@@ -51,8 +51,8 @@ const STATIC_ROUTES: RouteMeta[] = [
     view: 'course',
     title: { ar: 'منهج أساسيات تحليل البيانات بـ Excel | مسار', en: 'Data analysis basics with Excel, the course | Masar' },
     desc: {
-      ar: 'منهج أساسيات تحليل البيانات بـ Excel للويب في 3 دروس عملية: تفتح ملف CSV كبير وتفهمه، تنضّف القيم الناقصة، وتستخدم المعادلات الأساسية على داتا حقيقية.',
-      en: 'The data analysis basics course on Excel for the web in 3 practical lessons: open and understand a large CSV, clean missing values, and use the core formulas on real data.',
+      ar: 'منهج أساسيات تحليل البيانات بـ Excel (للويب وعلى Windows) في 3 دروس عملية: تفتح ملف CSV كبير وتفهمه، تنضّف القيم الناقصة، وتستخدم المعادلات الأساسية على داتا حقيقية.',
+      en: 'The data analysis basics course on Excel (web and Windows) in 3 practical lessons: open and understand a large CSV, clean missing values, and use the core formulas on real data.',
     },
     index: true,
   },
@@ -131,16 +131,16 @@ const STATIC_ROUTES: RouteMeta[] = [
 /** Hand-written Arabic descriptions per published lesson (120-155 chars each). */
 const LESSON_DESC: Record<string, Record<Lang, string>> = {
   l1: {
-    ar: 'الدرس الأول من مسار: تفتح ملف CSV كبير في Excel للويب، تعرف كام صف وكام عمود، تحوّله لجدول، تثبّت الصف العلوي، وتعمل Filter وSort من غير ما تغيّر الداتا.',
-    en: 'Lesson one on Masar: open a large CSV in Excel for the web, count its rows and columns, turn it into a Table, freeze the top row, and use Filter and Sort without changing the data.',
+    ar: 'الدرس الأول من مسار: تفتح ملف CSV كبير في Excel، تعرف كام صف وكام عمود، تحوّله لجدول، تثبّت الصف العلوي، وتعمل Filter وSort من غير ما تغيّر الداتا.',
+    en: 'Lesson one on Masar: open a large CSV in Excel, count its rows and columns, turn it into a Table, freeze the top row, and use Filter and Sort without changing the data.',
   },
   l2: {
-    ar: 'درس تنضيف البيانات: تلاقي القيم الناقصة والصفوف المكررة وتحوّل الأرقام المتخزّنة كنص لأرقام حقيقية، وتجهّز ملف العطور للتحليل في Excel للويب خطوة بخطوة.',
-    en: 'The data cleaning lesson: find missing values and duplicate rows, turn numbers stored as text into real numbers, and get the perfume file ready for analysis in Excel for the web, step by step.',
+    ar: 'درس تنضيف البيانات: تلاقي القيم الناقصة والصفوف المكررة وتحوّل الأرقام المتخزّنة كنص لأرقام حقيقية، وتجهّز ملف العطور للتحليل في Excel خطوة بخطوة.',
+    en: 'The data cleaning lesson: find missing values and duplicate rows, turn numbers stored as text into real numbers, and get the perfume file ready for analysis in Excel, step by step.',
   },
   l3: {
-    ar: 'درس المعادلات الأساسية في Excel للويب: SUM وAVERAGE وCOUNTIFS وVLOOKUP على داتا عطور حقيقية، عشان تطلّع إجابات من الملف بدل العدّ بإيدك.',
-    en: 'The core formulas lesson on Excel for the web: SUM, AVERAGE, COUNTIFS and VLOOKUP on real perfume data, so you get answers out of the file instead of counting by hand.',
+    ar: 'درس المعادلات الأساسية في Excel: SUM وAVERAGE وCOUNTIFS وVLOOKUP على داتا عطور حقيقية، عشان تطلّع إجابات من الملف بدل العدّ بإيدك.',
+    en: 'The core formulas lesson on Excel: SUM, AVERAGE, COUNTIFS and VLOOKUP on real perfume data, so you get answers out of the file instead of counting by hand.',
   },
 };
 

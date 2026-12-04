@@ -770,3 +770,24 @@ main#app{overflow-x:clip}
   .aifab svg{width:26px;height:26px}
   main#app{padding-bottom:84px}
 }
+
+/* Excel for the web / Excel on Windows switch */
+.plat{margin:10px 0 4px}
+.platq{display:block;font-size:14.5px;color:var(--mute);margin:0 0 6px}
+.platseg{display:inline-flex;max-width:100%;border:1.5px solid color-mix(in srgb,var(--teal) 55%,var(--line));border-radius:14px;overflow:hidden}
+.platseg button{min-height:44px;padding:0 16px;border:0;background:transparent;color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.platseg button[aria-pressed="true"]{background:var(--teal);color:#fff}
+.plathint{margin:8px 0 0;font-size:14.5px;line-height:1.6;color:var(--mute)}
+.altbox{margin:0 0 14px}
+.alt[hidden]{display:none}
+.altlabel{margin:0 0 8px;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,var(--teal) 10%,var(--card));font-size:14.5px;line-height:1.6}
+.altsrc{font-size:14.5px;color:var(--mute);margin:6px 0 0}
+@media(max-width:640px){.platseg{display:flex;width:100%}.platseg button{flex:1;padding:0 8px}}
+
+.lvid{margin:14px 0;max-width:720px}
+.lvbox{position:relative;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden}
+.lvbox iframe,.lvplay{position:absolute;inset:0;width:100%;height:100%;border:0}
+.lvplay{padding:0;cursor:pointer;background:#000;display:block}
+.lvplay img{width:100%;height:100%;object-fit:cover;display:block;opacity:.85}
+.lvplay span{position:absolute;inset:0;margin:auto;width:64px;height:64px;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;font-size:26px;display:flex;align-items:center;justify-content:center}
+.lvid figcaption{font-size:.9rem;margin-top:6px}
