@@ -74,6 +74,7 @@ export default function Home({ lang, t, prog }: HomeProps) {
       <section className="stats">
         {STAT_KEYS.map((key) => <div key={key}>{t(key)}</div>)}
       </section>
+      <p className="cdis">{t('disc')}</p>
 
       <h2 className="sh">{t('how_h')}</h2>
       <div className="grid3">
@@ -128,6 +129,11 @@ export default function Home({ lang, t, prog }: HomeProps) {
             </a>
           ))}
         </div>
+        <p className="dlic">
+          {lang === 'ar' ? 'الداتا المستخدمة في الدورة: ' : 'Dataset used in the course: '}
+          Perfume E-Commerce Dataset 2024 by kanchana1990, Kaggle,{' '}
+          <a href="https://opendatacommons.org/licenses/by/1-0/" target="_blank" rel="noopener">ODC-By 1.0</a>
+        </p>
       </section>
 
       <h2 className="sh">{t('faq_h')}</h2>

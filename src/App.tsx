@@ -10,6 +10,7 @@ import Home from './views/Home';
 import Course from './views/Course';
 import Cert from './views/Cert';
 import Privacy from './views/Privacy';
+import About from './views/About';
 import Contact from './views/Contact';
 import Subscribed from './views/Subscribed';
 import type { Lang, Progress, Theme } from './types';
@@ -112,6 +113,7 @@ export default function App() {
           : hash === '#/me' ? <Profile lang={lang} t={t} prog={prog} setProg={setProg} />
           : hash === '#/cert' ? <Cert lang={lang} t={t} prog={prog} setProg={setProg} />
           : hash === '#/privacy' ? <Privacy lang={lang} t={t} />
+          : hash === '#/about' ? <About lang={lang} t={t} />
           : hash === '#/contact' ? <Contact t={t} />
           : hash.split('?')[0] === '#/subscribed' ? <Subscribed t={t} />
           : <Home lang={lang} t={t} prog={prog} />}
@@ -120,7 +122,8 @@ export default function App() {
       <footer id="foot">
         <div>{t('copyr')}</div>
         <div className="fl">
-          <a href="#/contact">{t('nav_contact')}</a> · <a href="#/privacy">{t('nav_priv')}</a> ·{' '}
+          <a href="#/about">{lang === 'ar' ? 'عن مسار' : 'About'}</a> · <a href="#/contact">{t('nav_contact')}</a> ·{' '}
+          <a href="#/privacy">{t('nav_priv')}</a> ·{' '}
           <a className="yt" href="https://www.youtube.com/@MasarforData" target="_blank" rel="noopener">{t('nav_yt')}</a>
         </div>
       </footer>

@@ -171,7 +171,7 @@ main#app{flex:1;width:100%;max-width:1080px;margin:0 auto;padding:18px 16px 40px
    pushed its title and the "soon" tag below readable contrast (2.1:1 light, 2.9:1 dark) */
 .row.off .num{color:var(--mute)}
 .row.off b{color:var(--mute)}
-.row.off .tag{color:var(--mute)}
+.row.off .tag{color:var(--mute);white-space:nowrap}
 .row b{font-size:15px;display:block}
 .row small{display:block;color:var(--mute);font-size:12.5px}
 .row .tag{margin-inline-start:auto;font-size:12px;color:var(--mute);white-space:nowrap}
@@ -218,6 +218,28 @@ main#app{flex:1;width:100%;max-width:1080px;margin:0 auto;padding:18px 16px 40px
 [data-theme=dark] .note{background:#241f10;border-color:#3d351a}
 .ex{background:#eef7f4;border:1px solid #d3ece5;border-radius:16px;padding:14px 16px;margin:18px 0;font-size:15px}
 [data-theme=dark] .ex{background:#102522;border-color:#1d3a35}
+.dcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r2);padding:14px 16px;margin:18px 0;box-shadow:var(--sh1)}
+.dcard-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;font-size:15.5px}
+.dcard-by{color:var(--mute);font-size:13px}
+.dcard-note{font-size:14.5px;line-height:1.8;margin:8px 0 10px}
+.dcard-files{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.dcard-files code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;background:rgba(11,107,95,.08);border:1px solid var(--line);border-radius:8px;padding:3px 8px;direction:ltr;unicode-bidi:embed}
+.dcard-links{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media (max-width:420px){.dcard-links{grid-template-columns:1fr}}
+.dcard-links a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:rgba(11,107,95,.06);color:var(--teal);font-size:14px;font-weight:500;text-decoration:none;overflow-wrap:normal;word-break:normal}
+.dcard-links a:hover{border-color:var(--teal)}
+[data-theme=dark] .dcard-files code{background:rgba(42,167,154,.12)}
+[data-theme=dark] .dcard-links a{background:rgba(42,167,154,.12)}
+.dlic{color:var(--mute);font-size:13px;margin:10px 2px 0}
+.dlic a{color:var(--teal);text-decoration:none;border-bottom:1px dashed currentColor;display:inline-block;min-height:24px;padding:2px 0}
+.cdis{color:var(--mute);font-size:12.5px;line-height:1.7;margin:8px 2px 0;display:block;font-style:normal}
+.dcard-dl{display:flex;align-items:center;justify-content:center;min-height:48px;padding:0 16px;border-radius:12px;background:var(--teal);color:#fff;font-weight:600;font-size:14.5px;text-decoration:none;margin:0 0 10px;text-align:center;overflow-wrap:anywhere}
+[data-theme=dark] .dcard-dl{background:var(--teal);color:#04211d}
+.dcard-attr{font-size:12.5px;color:var(--mute);line-height:1.75;margin:10px 0 0}
+.dcard-attr a{color:var(--teal);text-decoration:none;border-bottom:1px dashed currentColor}
+.lrep{font-size:13px;margin:8px 0 0}
+.lrep a{color:var(--mute);text-decoration:none;border-bottom:1px dashed currentColor;display:inline-block;min-height:32px;padding:4px 0}
+.about a{color:var(--teal)}
 .srcs li{font-size:14px}
 .srcs a{color:var(--teal);text-decoration:none;border-bottom:1px dashed currentColor}
 
@@ -388,7 +410,7 @@ main#app{flex:1;width:100%;max-width:1080px;margin:0 auto;padding:18px 16px 40px
 
 /* course rows */
 .row .go{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;margin-inline-start:auto;background:var(--bg);border:1px solid var(--line);color:var(--teal);font-size:15px;line-height:1}
-.row .tag{margin-inline-start:auto;font-size:11.5px;color:var(--mute);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:2px 10px;white-space:nowrap}
+.row .tag{margin-inline-start:auto;font-size:11.5px;color:var(--mute);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:2px 10px;white-space:nowrap;flex:0 0 auto;min-width:max-content}
 .row.next{border-color:#f0d9a0;background:linear-gradient(140deg,#fffdf5,#ffffff)}
 [data-theme=dark] .row.next{background:linear-gradient(140deg,#1b1a10,#111e1c);border-color:#4a3f1c}
 .row.next .go{background:linear-gradient(140deg,#0f8a79,#0a5b51);color:#fff;border-color:transparent;box-shadow:0 6px 14px rgba(11,107,95,.3)}

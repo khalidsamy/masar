@@ -46,6 +46,7 @@ export default function Course({ lang, t, prog }: CourseProps) {
         <div>
           <b>{lang === 'ar' ? 'خلصت الدروس كلها؟' : 'Finished every lesson?'}</b>
           <small>{lang === 'ar' ? 'استلم شهادة إتمام باسمك وجاهزة للطباعة.' : 'Get a printable certificate in your name.'}</small>
+          <em className="cdis">{t('disc')}</em>
         </div>
         <a className="btn" href="#/cert">{t('cert')}</a>
       </section>

@@ -16,6 +16,14 @@ type SectionId = 'learn' | 'practice' | 'quiz' | 'videos' | 'sources';
 export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
   const bi = (ar: string, en: string): string => (lang === 'ar' ? ar : en);
   const blocks = lesson.body?.[lang] ?? [];
+  const lessonUrl = typeof window === 'undefined' ? '' : window.location.origin + '/#/l/' + lesson.id;
+  const reportHref =
+    'mailto:masarfordata@gmail.com?subject=' +
+    encodeURIComponent((lang === 'ar' ? 'خطأ في درس: ' : 'Error in lesson: ') + lesson.title.ar) +
+    '&body=' +
+    encodeURIComponent(
+      (lang === 'ar' ? 'الدرس: ' : 'Lesson: ') + lessonUrl + '\n\n' + (lang === 'ar' ? 'اللي لقيت غلط: ' : 'What is wrong: '),
+    );
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [graded, setGraded] = useState(false);
   const [section, setSection] = useState<SectionId>('learn');
@@ -59,6 +67,9 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
         <a className="lback" href="#/course">← {bi('كل الدروس', 'All lessons')}</a>
         <h1>{tr(lesson.title, lang)}</h1>
         <p className="lmeta">{lesson.mins} {bi('دقيقة', 'min')} · {bi('درس', 'Lesson')} {lesson.id.replace('l', '')}</p>
+        <p className="lrep">
+          <a href={reportHref}>{bi('في حاجة غلط في الدرس؟', 'Something wrong in this lesson?')}</a>
+        </p>
       </header>
 
       <nav className="ltabs" aria-label={bi('أقسام الدرس', 'Lesson sections')}>
@@ -82,6 +93,26 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
             if (kind === 'h') return <h2 key={index}>{String(value)}</h2>;
             if (kind === 'p') return <p key={index}>{String(value)}</p>;
             if (kind === 'note') return <p key={index} className="note">{String(value)}</p>;
+            if (kind === 'data') {
+              const d = value as { title: string; by: string; pageUrl: string; license: string; licenseUrl: string; files: string[]; downloadUrl: string; downloadName: string; note: { ar: string; en: string } };
+              return (
+                <div key={index} className="dcard">
+                  <div className="dcard-h"><b>{d.title}</b><span className="dcard-by">{bi('بواسطة', 'by')} {d.by}</span></div>
+                  <p className="dcard-note">{lang === 'ar' ? d.note.ar : d.note.en}</p>
+                  <div className="dcard-files">{d.files.map((f) => <code key={f}>{f}</code>)}</div>
+                  <a className="dcard-dl" href={d.downloadUrl} download={d.downloadName}>{bi('حمّل الملف من هنا', 'Download the file here')} · {d.downloadName}</a>
+                  <div className="dcard-links">
+                    <a href={d.pageUrl} target="_blank" rel="noopener">{bi('صفحة الداتا على Kaggle', 'Dataset page on Kaggle')}</a>
+                    <a href={d.licenseUrl} target="_blank" rel="noopener">{bi('رخصة ODC-By 1.0', 'ODC-By 1.0 license')}</a>
+                  </div>
+                  <p className="dcard-attr">
+                    Perfume E-Commerce Dataset 2024 by kanchana1990, Kaggle,{' '}
+                    <a href={d.licenseUrl} target="_blank" rel="noopener">ODC-By 1.0</a>.{' '}
+                    {bi('الملفات زي ما هي من غير تعديل.', 'Files are unmodified.')}
+                  </p>
+                </div>
+              );
+            }
             if (kind === 'ol' || kind === 'ul') {
               const items = Array.isArray(value) ? value.map((item) => String(item)) : [];
               const List = kind === 'ol' ? 'ol' : 'ul';
