@@ -46,7 +46,7 @@ export const T = {
  w2t:{ar:'مساعد ذكي جوه الدرس',en:'AI helper inside the lesson'},w2d:{ar:'اسأل عن اللي مش فاهمه وتاخد إجابة بسيطة خلال ثواني. ممكن يغلط، فراجع الدرس.',en:'Ask what you do not understand and get a simple answer in seconds. It can be wrong, so check the lesson.'},
  w3t:{ar:'خصوصيتك محفوظة',en:'Your privacy'},w3d:{ar:'مفيش تسجيل. تقدمك بيتحفظ على جهازك بس.',en:'No sign up. Your progress stays on your device.'},
  w4t:{ar:'بيتحدث كل يوم',en:'Updated daily'},w4d:{ar:'درس جديد كل يوم صغير يناسب وقتك.',en:'A new, small lesson every day that fits your schedule.'},
- data_h:{ar:'داتا للتمرين من Kaggle',en:'Practice datasets from Kaggle'},data_n:{ar:'داتا الدورة منشورة هنا على الموقع تحت رخصة ODC-By، وتحمّلها بضغطة من غير حساب. المصدر الأصلي على Kaggle.',en:'The course data is hosted here under the ODC-By license, one click and no account. The original source is on Kaggle.'},
+ data_h:{ar:'داتا للتمرين (المصدر الأصلي: Kaggle)',en:'Practice datasets (original source: Kaggle)'},data_n:{ar:'داتا الدورة منشورة هنا على الموقع تحت رخصة ODC-By، وتحمّلها بضغطة من غير حساب. المصدر الأصلي على Kaggle.',en:'The course data is hosted here under the ODC-By license, one click and no account. The original source is on Kaggle.'},
  faq_h:{ar:'أسئلة شائعة',en:'FAQ'},
  q1:{ar:'هل المنصة مجانية فعلًا؟',en:'Is it really free?'},a1:{ar:'أيوه. من غير حساب ومن غير دفع.',en:'Yes. No account and no payment.'},
  q2:{ar:'هل الشهادة معتمدة؟',en:'Is the certificate accredited?'},a2:{ar:'لا. هي شهادة إتمام ذاتية من مسار، مش معتمدة رسميًا.',en:'No. It is a self-issued completion certificate from Masar, not officially accredited.'},
