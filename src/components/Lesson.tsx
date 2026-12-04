@@ -122,8 +122,18 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
                 <div key={index} className="dcard">
                   <div className="dcard-h"><b>{d.title}</b>{d.by && <span className="dcard-by">{bi('بواسطة', 'by')} {d.by}</span>}</div>
                   <p className="dcard-note">{lang === 'ar' ? d.note.ar : d.note.en}</p>
-                  {d.files && d.files.length > 0 && <div className="dcard-files">{d.files.map((f) => <code key={f}>{f}</code>)}</div>}
-                  <a className="dcard-dl" href={d.downloadUrl} download={d.downloadName}>{bi('حمّل الملف من هنا', 'Download the file here')}{d.files && d.files.length ? ' · ' + d.downloadName : ''}</a>
+                  {d.files && d.files.length > 1 ? (
+                    <div className="dcard-dls">
+                      {d.files.map((f) => (
+                        <a key={f} className={f === d.downloadName ? 'dcard-dl' : 'dcard-dl alt'} href={'/data/' + f} download={f}>
+                          <span>{bi('حمّل', 'Download')}</span> <code>{f}</code>
+                        </a>
+                      ))}
+                    </div>
+                  ) : (
+                    <a className="dcard-dl" href={d.downloadUrl} download={d.downloadName}>{bi('حمّل الملف من هنا', 'Download the file here')}{d.files && d.files.length ? ' · ' + d.downloadName : ''}</a>
+                  )}
+                  <p className="dcard-hint">{bi('لو الملف اتفتح كنص بدل ما يتحمّل، افتح الصفحة في متصفح عادي (Chrome أو Safari) وحمّله من هناك.', 'If the file opens as text instead of downloading, open this page in a regular browser (Chrome or Safari) and download it there.')}</p>
                   {d.pageUrl && d.licenseUrl && <div className="dcard-links">
                     <a href={d.pageUrl} target="_blank" rel="noopener">{bi('صفحة الداتا على Kaggle', 'Dataset page on Kaggle')}</a>
                     <a href={d.licenseUrl} target="_blank" rel="noopener">{bi('رخصة ODC-By 1.0', 'ODC-By 1.0 license')}</a>

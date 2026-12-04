@@ -724,3 +724,11 @@ main#app{overflow-x:clip}
 .resume small{display:block;font-size:13px;opacity:.9}
 .resume b{display:block;font-size:16.5px;line-height:1.4}
 .resume .go{font-size:20px}
+
+/* S6: every dataset file is its own download button */
+.dcard-dls{display:grid;gap:8px;margin:0 0 10px}
+.dcard-dls .dcard-dl{margin:0;gap:2px;flex-direction:column;padding:8px 16px;min-height:56px}
+.dcard-dls .dcard-dl code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;direction:ltr;unicode-bidi:embed;overflow-wrap:anywhere}
+.dcard-dl.alt{background:transparent;color:var(--teal);border:1.5px solid var(--teal)}
+[data-theme=dark] .dcard-dl.alt{background:transparent;color:var(--teal)}
+.dcard-hint{font-size:13.5px;color:var(--mute);line-height:1.75;margin:0 0 10px}
