@@ -9,14 +9,14 @@ The lessons are written in Egyptian Arabic with English technical terms, and eve
 
 ## What is live
 
-**Lessons (3 live, 3 planned)**
+**Lessons (4 live, 2 planned)**
 
 | # | Lesson | Status |
 |---|--------|--------|
 | 1 | Open the data and understand it | Live |
 | 2 | Clean the data | Live |
 | 3 | Core formulas | Live |
-| 4 | Pivot Tables | Planned |
+| 4 | Pivot Tables | Live |
 | 5 | Charts | Planned |
 | 6 | Final project report | Planned |
 
@@ -38,7 +38,7 @@ Each live lesson has:
 - A completion certificate, downloadable as a PNG or printable as a PDF, with a disclaimer that it is not an official or independent credential.
 
 **AI helper**
-- A chat inside each lesson that answers in Arabic and suggests the lesson's videos. Answers are grounded in lessons 1 to 3.
+- A chat inside each lesson that answers in Arabic and suggests the lesson's videos. Answers are grounded in lessons 1 to 4.
 - Suggested question chips per lesson and a retry button when an answer fails.
 - Conversations are saved in the browser. The question text is sent to the Worker to get an answer.
 

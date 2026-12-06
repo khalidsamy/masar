@@ -99,4 +99,39 @@ export const DRILLS: Record<string, Drill[]> = {
       why: { ar: '#N/A معناها "مش لاقي". جرّب TRIM على القيمة أو دوّر بـ XLOOKUP مع if_not_found.', en: '#N/A means not found. TRIM the value, or use XLOOKUP with if_not_found.' },
     },
   ],
+  l4: [
+    {
+      q: { ar: 'عايز كل نوع عطر يبقى عمود في الجدول. type تروح فين؟', en: 'You want each perfume type as a column. Where does type go?' },
+      kind: 'choice',
+      options: [
+        { ar: 'Columns', en: 'Columns' },
+        { ar: 'Rows', en: 'Rows' },
+        { ar: 'Values', en: 'Values' },
+      ],
+      a: 0,
+      why: { ar: 'Columns بتقسّم الجدول لأعمدة، فكل نوع بيطلع عمود لوحده.', en: 'Columns splits the table into columns, so each type becomes its own column.' },
+    },
+    {
+      q: { ar: 'عايز متوسط سعر كل ماركة مش مجموعها. تعمل إيه في حقل price؟', en: 'You want each brand average price, not its total. What do you do with the price field?' },
+      kind: 'choice',
+      options: [
+        { ar: 'Summarize Values By ثم Average', en: 'Summarize Values By, then Average' },
+        { ar: 'أسيبه Sum عادي', en: 'Leave it on Sum' },
+        { ar: 'أحطه في Rows', en: 'Put it in Rows' },
+      ],
+      a: 0,
+      why: { ar: 'طريقة الحساب بتتغيّر من Summarize Values By، والمتوسط هو اللي بيقارن الماركات بعدل.', en: 'The calculation changes under Summarize Values By, and an average is the fair comparison between brands.' },
+    },
+    {
+      q: { ar: 'الجدول طلع Eau de Parfum و Eau de Perfume كعمودين منفصلين. السبب إيه؟', en: 'The table shows Eau de Parfum and Eau de Perfume as two separate columns. Why?' },
+      kind: 'choice',
+      options: [
+        { ar: 'الكتابة مختلفة، فالجدول بيعتبرهم قيمتين', en: 'The spelling differs, so the PivotTable treats them as two values' },
+        { ar: 'الـ PivotTable فيها عطل', en: 'The PivotTable is broken' },
+        { ar: 'العمود فيه أرقام', en: 'The column holds numbers' },
+      ],
+      a: 0,
+      why: { ar: 'الجدول بيفرّق بين الإملاءات المختلفة، فأي فرق في الإملاء (مش في الحروف الكبيرة والصغيرة) بيعمل قيمة تانية، والتنضيف لازم يتعمل في الداتا نفسها قبل التحليل.', en: 'A PivotTable keeps different spellings apart (capital versus small letters do not count), so a different spelling makes a separate value, and the cleaning has to happen in the data before the analysis.' },
+    },
+  ],
 };
