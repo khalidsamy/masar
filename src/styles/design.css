@@ -363,7 +363,6 @@ main#app{flex:1; width:100%; max-width:var(--container); margin-inline:auto;
 .lesson p{font-size:var(--text-body); line-height:var(--lh-body); color:var(--text-primary); max-inline-size:66ch; margin-block:var(--space-3)}
 .lesson li{font-size:var(--text-body); line-height:var(--lh-body); max-inline-size:64ch}
 .lesson ol,.lesson ul{padding-inline-start:var(--space-6); margin-block:var(--space-3)}
-.lesson a{color:var(--primary)}
 .lesson p,.lesson li,.lesson h1,.lesson h2,.lesson .note,.lesson .ex,.srcs a{overflow-wrap:break-word; word-break:break-word}
 
 /* platform switch: segmented, hairline, one active */
