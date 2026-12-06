@@ -72,6 +72,11 @@ export default function Cert({ lang, t, prog, setProg }: CertProps) {
   if (!finished) {
     return (
       <>
+      <div className="lhead">
+        <a className="lback" href="/course/">→ {t('back')}</a>
+        <h1>{t('cert')}</h1>
+        <p className="lmeta">{t('disc')}</p>
+      </div>
         <p className="note">{t('lock')}</p>
         <a className="btn" href="/course/">{t('back')}</a>
       </>
@@ -80,6 +85,11 @@ export default function Cert({ lang, t, prog, setProg }: CertProps) {
 
   return (
     <>
+      <div className="lhead">
+        <a className="lback" href="/course/">→ {t('back')}</a>
+        <h1>{t('cert')}</h1>
+        <p className="lmeta">{t('disc')}</p>
+      </div>
       <div className="noprint certbar">
         <label>
           <span>{lang === 'ar' ? 'اسمك على الشهادة' : 'Name on the certificate'}</span>

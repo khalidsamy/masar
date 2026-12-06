@@ -1,4 +1,4 @@
-import { C, tr, streakDays, todayKey } from '../lib/store';
+import { C, tr, streakDays } from '../lib/store';
 import Robot from '../components/Robot';
 import { pathForLesson } from '../lib/routes';
 import Subscribe from '../components/Subscribe';
@@ -23,18 +23,7 @@ export default function Home({ lang, t, prog }: HomeProps) {
   const done = lessons.filter((l) => prog.done[l.id]).length;
   const pct = lessons.length ? Math.round((100 * done) / lessons.length) : 0;
   const streak = streakDays(prog);
-  const act = prog.act ?? {};
-  const days: { key: string; mins: number }[] = [];
-  const base = new Date();
-
-  for (let i = 6; i >= 0; i -= 1) {
-    const day = new Date(base);
-    day.setDate(day.getDate() - i);
-    const key = todayKey(day);
-    days.push({ key, mins: Math.round((act[key] ?? 0) / 60) });
-  }
   const active = hasActivity(prog);
-  const peak = Math.max(1, ...days.map((d) => d.mins));
 
   return (
     <>
@@ -47,52 +36,55 @@ export default function Home({ lang, t, prog }: HomeProps) {
             <a className="btn" href={pathForLesson(first.id)}>{pct ? t('cont') : t('start')}</a>
             <a className="btn alt" href="/course/">{t('h_cta2')}</a>
           </p>
+          <div className="stats">
+            {STAT_KEYS.map((key) => <div key={key}>{t(key)}</div>)}
+          </div>
         </div>
         <div className="lh2">
-          <div className="glass">
-            <div className="grow">
-              <span className="gtag">{t('prog')}</span>
-              {active && <b>{pct}%</b>}
+          <aside className="hcard" aria-labelledby="inside-h">
+            <div className="hcard-h">
+              <h2 id="inside-h">{t('in_h')}</h2>
+              <span>{lessons.length} {t('lessons')}</span>
             </div>
-            {pct > 0 && <div className="gbar"><span style={{ width: pct + '%' }} /></div>}
-            {active && <div className="gspark" aria-hidden="true">
-              {days.map((d) => (
-                <i
-                  key={d.key}
-                  className={d.mins ? 'on' : ''}
-                  style={{ height: Math.max(6, Math.round((d.mins / peak) * 100)) + '%' }}
-                  title={d.mins + ' ' + t('min')}
-                />
+            <ol className="hlist">
+              {C.lessons.map((lesson) => (
+                <li key={lesson.id} className={lesson.ready ? '' : 'off'}>
+                  <span className="no">{lesson.id.replace('l', '')}</span>
+                  <span className="t">{tr(lesson.title, lang)}</span>
+                  <span className="d">{lesson.mins} {t('min')}</span>
+                </li>
               ))}
-            </div>}
+            </ol>
+            <p className="hcard-more">{t('crs_more')}</p>
             {active && (
-              <div className="gstats">
-                <div><b>{done}/{lessons.length}</b><small>{t('lessons')}</small></div>
-                {streak > 0 && <div><b>{streak}</b><small>{t('me_streak')}</small></div>}
+              <div className="hprog">
+                <div className="hprog-h">
+                  <span>{t('prog')}</span>
+                  <b>{done}/{lessons.length} · {pct}%{streak > 0 ? ' · ' + streak + ' ' + t('me_streak') : ''}</b>
+                </div>
+                <div className="hprog-bar"><span style={{ width: pct + '%' }} /></div>
+                <a href="/me/">{t('nav_me')} ←</a>
               </div>
             )}
-            <a className="gbtn" href="/me/">{t('nav_me')} ←</a>
-          </div>
+          </aside>
         </div>
       </section>
 
-      <section className="stats">
-        {STAT_KEYS.map((key) => <div key={key}>{t(key)}</div>)}
-      </section>
       <p className="cdis">{t('disc')}</p>
 
       <h2 className="sh">{t('how_h')}</h2>
-      <div className="grid3">
+      <ol className="steps">
         {HOW_STEPS.map((i) => (
-          <div className="card" key={i}>
-            <span className="num">{i}</span>
-            <h3>{t('how' + i + 't')}</h3>
-            <p>{t('how' + i + 'd')}</p>
-          </div>
+          <li className="step" key={i}>
+            <span className="no">{i}</span>
+            <div>
+              <h3>{t('how' + i + 't')}</h3>
+              <p>{t('how' + i + 'd')}</p>
+            </div>
+          </li>
         ))}
-      </div>
+      </ol>
 
-      <h2 className="sh">{t('crs_h')}</h2>
       <a className="ccard" href="/course/">
         <div>
           <b>{tr(C.title, lang)}</b>
@@ -101,7 +93,6 @@ export default function Home({ lang, t, prog }: HomeProps) {
         </div>
         <span className="btn">{t('lsn_open')}</span>
       </a>
-      <p className="exp">{t('crs_more')}</p>
 
       <section className="band">
         <h2 className="sh">{t('why_h')}</h2>

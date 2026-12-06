@@ -70,11 +70,20 @@ npm run preview    # serve the production build locally
 
 The `masar` Worker serves `./dist` (see `wrangler.toml`). Normal deploy is a push to `main`, which triggers a Cloudflare build; then check the live bundle hash. The build can fail now and then, and an empty commit retriggers it. Manual deploy of `./dist` with Wrangler also works.
 
+## Design system
+
+The interface is built on one token block in `src/styles/design.css`: paper ground, hairline rules, one ink colour and one action colour. Gold appears only on the active step and in the mark. The palette swaps by editing the primitives at the top of that file, light and dark both.
+
+- Type: IBM Plex Sans Arabic, self-hosted, with a fixed scale (`--text-caption` to `--text-display`).
+- Space and shape: one spacing scale, four radii, logical properties throughout so Arabic and English share one stylesheet.
+- Components: ruled step rows, hairline panels, segmented switches, ruled tabs, callouts, and a deep teal ground for video and the profile header.
+- No colour, radius or spacing value is written outside the token block.
+
 ## Project layout
 
 - `src/App.tsx`, `src/views/`: routes and pages (home, course, certificate, about, privacy, contact, corrections).
 - `src/components/`: `Lesson`, `Drills`, `Profile`, `ProgressNotice`, `GoalCert` (weekly goal and certificate checklist), `ResumeCard`, `Helper` (AI chat), `Robot`, `Subscribe`, `TopBar`.
-- `src/lib/`: `store` (progress in localStorage), `progcode` (progress code), `review` (review box, skills, progress file), `goal` (weekly goal), `cert` and `certImage`, `videos`, `i18n` and `strings`, `routes`.
+- `src/lib/`: `store` (progress in localStorage), `progcode` (progress code), `review` (review box, skills, progress file), `goal` (weekly goal), `cert` and `certImage`, `videos`, `i18n` and `strings`, `routes`, `count` (anonymous visit and lesson counters).
 - `src/data/content.ts`: lessons, quizzes, videos and sources. `src/data/drills.ts`: drills. `src/data/video-status.json`: build-time video check results.
 - `src/styles/`: design and certificate styles.
 - `public/`: fonts, icons, brand files and the practice datasets in `public/data`.
