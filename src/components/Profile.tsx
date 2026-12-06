@@ -172,14 +172,14 @@ export default function Profile({ lang, prog, setProg }: ProfileProps) {
                 cy="40"
                 r="34"
                 fill="none"
-                stroke="#ffc400"
+                stroke="currentColor"
                 strokeWidth="8"
                 strokeLinecap="round"
                 strokeDasharray={circumference.toFixed(1)}
                 strokeDashoffset={(circumference * (100 - pct) / 100).toFixed(1)}
                 transform="rotate(-90 40 40)"
               />
-              <text x="40" y="46" textAnchor="middle" fontSize="17" fontWeight="700" fill="#fff">{pct}%</text>
+              <text x="40" y="46" textAnchor="middle" fontSize="17" fontWeight="700" fill="currentColor">{pct}%</text>
             </svg>
             <small>{t('me_cert')}</small>
           </div>

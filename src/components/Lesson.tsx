@@ -157,6 +157,67 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
       );
     }
 
+    if (kind === 'recap') {
+      return (
+        <div key={index} className="bbox recap">
+          <p className="bbox-k">{bi('قبل الدرس ده', 'Before this lesson')}</p>
+          <p>{String(value)}</p>
+        </div>
+      );
+    }
+    if (kind === 'steptext') {
+      const st = value as { do: string; why: string; result: string };
+      return (
+        <div key={index} className="steptext">
+          <p><b>{bi('الفعل', 'Do')}:</b> {st.do}</p>
+          <p><b>{bi('ليه', 'Why')}:</b> {st.why}</p>
+          <p><b>{bi('النتيجة المتوقعة', 'Expected result')}:</b> {st.result}</p>
+        </div>
+      );
+    }
+    if (kind === 'brief') {
+      const b = value as { title: string; desc: string; file: string; cols: string; q: string; expected: string };
+      return (
+        <div key={index} className="bbox brief">
+          <p className="bbox-k">{bi('الداتا بتاعة الدرس ده', 'The data for this lesson')}</p>
+          <p className="bbox-t">{b.title}</p>
+          <p>{b.desc}</p>
+          <p><b>{bi('الملف اللي بنشتغل عليه', 'The file we work on')}:</b> <code dir="ltr">{b.file}</code></p>
+          <p>{b.cols}</p>
+          <p><b>{bi('السؤال اللي بنجاوب عليه', 'The question we answer')}:</b> {b.q}</p>
+          <p><b>{bi('النتيجة اللي متوقعينها', 'The result we expect')}:</b> {b.expected}</p>
+        </div>
+      );
+    }
+    if (kind === 'trap') {
+      const t = value as { body: string; fix: string; extra: string };
+      return (
+        <div key={index} className="bbox trap">
+          <p className="bbox-k">{bi('الفخ الشائع', 'The common trap')}</p>
+          <p>{t.body}</p>
+          <p><b>{bi('إزاي تصلحه', 'How to fix it')}:</b> {t.fix}</p>
+          <p>{t.extra}</p>
+        </div>
+      );
+    }
+    if (kind === 'check') {
+      const c = value as { items: string[] };
+      return (
+        <div key={index} className="bbox check">
+          <p className="bbox-k">{bi('تأكد إنك صح', 'Check that you are right')}</p>
+          <ol>{c.items.map((item) => <li key={item}>{item}</li>)}</ol>
+        </div>
+      );
+    }
+    if (kind === 'answers') {
+      const a = value as { items: string[] };
+      return (
+        <div key={index} className="bbox answers">
+          <p className="bbox-k">{bi('الحل النهائي', 'The answers')}</p>
+          <ol>{a.items.map((item) => <li key={item}>{item}</li>)}</ol>
+        </div>
+      );
+    }
     if (kind === 'h') return <h2 key={index}>{String(value)}</h2>;
     if (kind === 'p') return <p key={index}>{String(value)}</p>;
     if (kind === 'note') return <p key={index} className="note">{String(value)}</p>;
@@ -265,6 +326,17 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
           {lesson.exercise && (
             <div className="ex">
               <b>{bi('تمرين الدرس', 'Lesson exercise')}:</b> {tr(lesson.exercise, lang)}
+            </div>
+          )}
+          {lesson.exerciseTasks && lesson.exerciseTasks.length > 0 && (
+            <ol className="tasks">
+              {lesson.exerciseTasks.map((task) => <li key={task.ar}>{tr(task, lang)}</li>)}
+            </ol>
+          )}
+          {lesson.exerciseAnswers && lesson.exerciseAnswers.length > 0 && (
+            <div className="bbox answers">
+              <p className="bbox-k">{bi('الحل النهائي', 'The answers')}</p>
+              <ol>{lesson.exerciseAnswers.map((item) => <li key={item.ar}>{tr(item, lang)}</li>)}</ol>
             </div>
           )}
           <Drills lessonId={lesson.id} lang={lang} setProg={setProg} />

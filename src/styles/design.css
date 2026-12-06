@@ -19,7 +19,7 @@
 /* ---------- 1. primitives ---------- */
 :root{
   --c-paper-50:#FBFAF6; --c-paper-100:#F4F1E9; --c-paper-0:#FFFFFF;
-  --c-ink-900:#151A1B; --c-ink-600:#4C5A5C; --c-ink-400:#7B8789;
+  --c-ink-900:#151A1B; --c-ink-600:#4C5A5C; --c-ink-400:#5E6A6C;
   --c-rule-200:#E4E1D5; --c-rule-300:#CFCBBA;
   --c-teal-700:#0A4F46; --c-teal-600:#0E6F62; --c-teal-500:#158A7B; --c-teal-50:#E7F1EE;
   --c-gold-500:#E0A015; --c-gold-50:#FBF0D6;
@@ -85,7 +85,7 @@
      It must not flip with the theme, or white type lands on bright mint. */
   --video-ground:#0A4F46; --video-ink:#FFFFFF;
   --video-chip:#FFFFFF; --video-chip-ink:#0A1A18;
-  --on-deep:#FFFFFF; --on-deep-soft:rgba(255,255,255,.72);
+  --on-deep:#FFFFFF; --on-deep-soft:rgba(255,255,255,.72); --on-deep-mute:rgba(255,255,255,.86);
   --on-deep-track:rgba(255,255,255,.24); --on-deep-line:rgba(255,255,255,.28);
   /* the pressed segment must stay dark in both themes: white on it is 9.46:1 */
   --teal-on:#0A4F46;
@@ -514,6 +514,35 @@ main#app{flex:1; width:100%; max-width:var(--container); margin-inline:auto;
 .srcs li{margin:0; padding-block:var(--space-3); border-block-end:var(--border-w) solid var(--border);
   font-size:var(--text-sm); overflow-wrap:anywhere}
 
+
+/* ---------- 11b. lesson content blocks ---------- */
+.bbox{border:var(--border-w) solid var(--border); border-radius:var(--radius-md);
+  padding:var(--space-4) var(--space-6); margin-block:var(--space-6); background:var(--surface-raised)}
+.bbox p{margin-block:0 var(--space-2); font-size:var(--text-sm); line-height:var(--lh-sm)}
+.bbox p:last-child{margin-block-end:0}
+.bbox-k{margin:0 0 var(--space-3) !important; font-size:var(--text-caption); font-weight:700;
+  letter-spacing:.02em; color:var(--text-muted)}
+.bbox-t{font-size:var(--text-h3) !important; font-weight:600; line-height:var(--lh-h3) !important}
+.bbox code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:var(--text-caption);
+  background:var(--surface-sunken); border:var(--border-w) solid var(--border); border-radius:var(--radius-sm);
+  padding:1px var(--space-1); direction:ltr; unicode-bidi:embed; display:inline-block}
+.bbox ol,.bbox ul{margin:0; padding-inline-start:var(--space-6); font-size:var(--text-sm); line-height:var(--lh-sm)}
+.bbox li{margin-block:var(--space-1)}
+.bbox.recap{background:var(--primary-soft); border-color:color-mix(in srgb, var(--primary) 30%, var(--border))}
+.bbox.recap .bbox-k{color:var(--primary-hover)}
+.bbox.brief{background:var(--surface-sunken)}
+.bbox.trap{background:var(--danger-soft); border-color:color-mix(in srgb, var(--danger) 35%, var(--border))}
+.bbox.trap .bbox-k{color:var(--danger)}
+.bbox.check{background:var(--success-soft); border-color:color-mix(in srgb, var(--success) 35%, var(--border))}
+.bbox.check .bbox-k{color:var(--success)}
+.bbox.answers{background:var(--surface-sunken)}
+.steptext{margin-block:0 var(--space-3)}
+.steptext p{margin-block:0 var(--space-1); font-size:var(--text-sm); line-height:var(--lh-sm); color:var(--text-secondary)}
+.steptext b{color:var(--text-primary)}
+.tasks{margin-block:var(--space-3); padding-inline-start:var(--space-6); display:grid; gap:var(--space-2);
+  font-size:var(--text-body); line-height:var(--lh-body)}
+@media print{ .bbox{break-inside:avoid} }
+
 /* ---------- 12. certificate page shell ---------- */
 .certbar{display:flex; align-items:flex-end; gap:var(--space-3); flex-wrap:wrap; margin-block:0 var(--space-4)}
 .certbar label{display:flex; flex-direction:column; gap:var(--space-1); flex:1; min-width:200px}
@@ -556,11 +585,11 @@ main#app{flex:1; width:100%; max-width:var(--container); margin-inline:auto;
 .memeta{display:flex; gap:var(--space-1); flex-wrap:wrap; justify-content:center}
 .pill2{background:var(--on-deep-track); border:var(--border-w) solid var(--on-deep-line); border-radius:var(--radius-full);
   padding:2px var(--space-2); font-size:var(--text-caption); color:var(--on-deep)}
-.pill2.fire{background:var(--accent); border-color:var(--accent); color:#1A1204}
+.pill2.fire{background:var(--video-chip); border-color:var(--video-chip); color:var(--video-chip-ink)}
 .mebarwrap{width:100%; display:flex; flex-direction:column; align-items:center; gap:var(--space-1)}
 .mebar{height:6px; width:100%; border-radius:var(--radius-full); background:var(--on-deep-track); overflow:hidden}
 .mebar span{display:block; height:100%; border-radius:var(--radius-full); background:var(--on-deep)}
-.memut{opacity:.85; font-size:var(--text-caption); color:var(--on-deep-soft)}
+.memut{font-size:var(--text-caption); color:var(--on-deep-mute)}
 .mering{width:64px}
 .mering svg{width:64px; height:64px}
 .mering small{font-size:var(--text-caption); color:var(--on-deep-soft)}

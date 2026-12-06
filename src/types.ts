@@ -38,6 +38,10 @@ export interface Lesson {
   body?: Record<Lang, Block[]>;
   quiz?: QuizQuestion[];
   exercise?: Loc;
+  /** Numbered practice tasks on the lesson dataset, from the content pack. */
+  exerciseTasks?: Loc[];
+  /** The finished answers, shown under the tasks. */
+  exerciseAnswers?: Loc[];
   /** "I can..." lines, each one something the lesson steps actually teach. */
   skills?: Loc[];
   videos?: Video[];
