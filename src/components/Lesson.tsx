@@ -47,6 +47,11 @@ function LessonVideo({ id, note, lang }: { id: string; note: string; lang: Lang 
   );
 }
 
+/** A block payload only renders when it is a non-empty string. */
+function textOf(v: unknown): string | null {
+  return typeof v === 'string' && v.trim() !== '' ? v : null;
+}
+
 export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
   const bi = (ar: string, en: string): string => (lang === 'ar' ? ar : en);
   const blocks = lesson.body?.[lang] ?? [];
@@ -158,20 +163,22 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
     }
 
     if (kind === 'recap') {
+      const recapText = textOf(value);
+      if (!recapText) return null;
       return (
         <div key={index} className="bbox recap">
           <p className="bbox-k">{bi('قبل الدرس ده', 'Before this lesson')}</p>
-          <p>{String(value)}</p>
+          <p>{recapText}</p>
         </div>
       );
     }
     if (kind === 'steptext') {
-      const st = value as { do: string; why: string; result: string };
+      const st = value as { do?: string; why?: string; result?: string };
       return (
         <div key={index} className="steptext">
-          <p><b>{bi('الفعل', 'Do')}:</b> {st.do}</p>
-          <p><b>{bi('ليه', 'Why')}:</b> {st.why}</p>
-          <p><b>{bi('النتيجة المتوقعة', 'Expected result')}:</b> {st.result}</p>
+          {st.do ? <p><b>{bi('الفعل', 'Do')}:</b> {st.do}</p> : null}
+          {st.why ? <p><b>{bi('ليه', 'Why')}:</b> {st.why}</p> : null}
+          {st.result ? <p><b>{bi('النتيجة المتوقعة', 'Expected result')}:</b> {st.result}</p> : null}
         </div>
       );
     }
@@ -201,31 +208,25 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
       );
     }
     if (kind === 'check') {
-      const c = value as { items: string[] };
+      const c = value as { items?: string[] };
+      const items = Array.isArray(c.items) ? c.items : [];
+      const checkLabel = bi('تأكد إنك صح', 'Check that you are right');
       return (
-        <div key={index} className="bbox check">
-          <p className="bbox-k">{bi('تأكد إنك صح', 'Check that you are right')}</p>
-          <ol>{c.items.map((item) => <li key={item}>{item}</li>)}</ol>
+        <div key={index} className="bbox check" role="group" aria-label={checkLabel}>
+          <p className="bbox-k">{checkLabel}</p>
+          <ol>{items.map((item, i) => <li key={i}>{item}</li>)}</ol>
         </div>
       );
     }
-    if (kind === 'answers') {
-      const a = value as { items: string[] };
-      return (
-        <div key={index} className="bbox answers">
-          <p className="bbox-k">{bi('الحل النهائي', 'The answers')}</p>
-          <ol>{a.items.map((item) => <li key={item}>{item}</li>)}</ol>
-        </div>
-      );
-    }
-    if (kind === 'h') return <h2 key={index}>{String(value)}</h2>;
-    if (kind === 'p') return <p key={index}>{String(value)}</p>;
-    if (kind === 'note') return <p key={index} className="note">{String(value)}</p>;
+    const plain = textOf(value);
+    if (kind === 'h') return plain ? <h2 key={index}>{plain}</h2> : null;
+    if (kind === 'p') return plain ? <p key={index}>{plain}</p> : null;
+    if (kind === 'note') return plain ? <p key={index} className="note">{plain}</p> : null;
     if (kind === 'data') {
       const d = value as { title: string; by?: string; pageUrl?: string; license?: string; licenseUrl?: string; files?: string[]; downloadUrl: string; downloadName: string; note: { ar: string; en: string } };
       return (
         <div key={index} className="dcard">
-          <div className="dcard-h"><b>{d.title}</b>{d.by && <span className="dcard-by">{bi('بواسطة', 'by')} {d.by}</span>}</div>
+          <div className="dcard-h"><b>{d.title}</b>{d.by && <span className="dcard-by">{bi('بواسطة', 'by')} <bdi>{d.by}</bdi></span>}</div>
           <p className="dcard-note">{lang === 'ar' ? d.note.ar : d.note.en}</p>
           {d.files && d.files.length > 1 ? (
             <div className="dcard-dls">
@@ -330,13 +331,13 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
           )}
           {lesson.exerciseTasks && lesson.exerciseTasks.length > 0 && (
             <ol className="tasks">
-              {lesson.exerciseTasks.map((task) => <li key={task.ar}>{tr(task, lang)}</li>)}
+              {lesson.exerciseTasks.map((task, i) => <li key={i}>{tr(task, lang)}</li>)}
             </ol>
           )}
           {lesson.exerciseAnswers && lesson.exerciseAnswers.length > 0 && (
-            <div className="bbox answers">
+            <div className="bbox answers" role="group" aria-label={bi('الحل النهائي', 'The answers')}>
               <p className="bbox-k">{bi('الحل النهائي', 'The answers')}</p>
-              <ol>{lesson.exerciseAnswers.map((item) => <li key={item.ar}>{tr(item, lang)}</li>)}</ol>
+              <ol>{lesson.exerciseAnswers.map((item, i) => <li key={i}>{tr(item, lang)}</li>)}</ol>
             </div>
           )}
           <Drills lessonId={lesson.id} lang={lang} setProg={setProg} />
