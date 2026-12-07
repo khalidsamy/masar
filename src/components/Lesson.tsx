@@ -173,10 +173,14 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
       );
     }
     if (kind === 'steptext') {
-      const st = value as { do?: string; why?: string; result?: string };
+      const st = value as { do?: string; steps?: string[]; why?: string; result?: string };
+      const stepList = Array.isArray(st.steps) ? st.steps.filter((x) => typeof x === 'string' && x.trim() !== '') : [];
       return (
         <div key={index} className="steptext">
           {st.do ? <p><b>{bi('الفعل', 'Do')}:</b> {st.do}</p> : null}
+          {stepList.length > 0 ? (
+            <ol className="steplist">{stepList.map((s, i) => <li key={i}>{s}</li>)}</ol>
+          ) : null}
           {st.why ? <p><b>{bi('ليه', 'Why')}:</b> {st.why}</p> : null}
           {st.result ? <p><b>{bi('النتيجة المتوقعة', 'Expected result')}:</b> {st.result}</p> : null}
         </div>
@@ -255,7 +259,7 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
     if (kind === 'ol' || kind === 'ul') {
       const items = Array.isArray(value) ? value.map((item) => String(item)) : [];
       const List = kind === 'ol' ? 'ol' : 'ul';
-      return <List key={index}>{items.map((item) => <li key={item}>{item}</li>)}</List>;
+      return <List key={index} className="blist">{items.map((item, i) => <li key={i}>{item}</li>)}</List>;
     }
     return null;
   };
