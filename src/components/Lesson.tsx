@@ -47,7 +47,8 @@ function LessonVideo({ id, note, lang }: { id: string; note: string; lang: Lang 
         )}
       </div>
       <figcaption>
-        {note} · <a href={watch} target="_blank" rel="noopener">{lang === 'ar' ? 'افتحه على YouTube' : 'Open on YouTube'}</a>
+        <span className="lvid-note">{note}</span>
+        <a href={watch} target="_blank" rel="noopener">{lang === 'ar' ? 'افتحه على YouTube' : 'Open on YouTube'}</a>
       </figcaption>
     </figure>
   );

@@ -65,7 +65,7 @@ export const COURSE: Course = {
       exercise:{ar:"افتح الملف وقول: كام صف داتا فيه؟ وإيه أغلى عطر بعد الترتيب؟ ولاحظ: فيه صف مكرر، وفيه خلايا فاضية، وفيه سعر مكتوب كنص. اكتب اللي لقيته في ورقة صغيرة.",en:"Open the file and say how many data rows it has, and which perfume is the most expensive after sorting. Notice a duplicate row, empty cells, and one price written as text. Write down what you found."}
     },
     { id:"l1", ready:true, mins:30,
-      embed:{id:"IUqIjKklSP8",note:{ar:"الفيديو بيشرح على Excel للويب",en:"The video explains the steps on Excel for the web"}},
+      embed:{id:"IUqIjKklSP8",note:{ar:"الفيديو بيشرح الدرس خطوة بخطوة",en:"The video walks through the lesson step by step"}},
       skills:[{ar:"أفتح ملف CSV في Excel (على الويب أرفعه على OneDrive الأول، وعلى Windows من File > Open).",en:"Open a CSV file in Excel (on the web upload it to OneDrive first; on Windows use File > Open)."},{ar:"أعرف الداتا فيها كام صف وكام عمود من رقم آخر صف وخانة الاسم (Name Box)، وأفتكر إن الصف الأول عناوين.",en:"Find how many rows and columns the data has from the last row number and the Name Box, remembering that the first row is column names."},{ar:"أحوّل الداتا لجدول من Home > Format as Table وأثبّت الصف العلوي من View > Freeze Panes.",en:"Turn the data into a Table with Home > Format as Table and freeze the top row with View > Freeze Panes."},{ar:"أحدد كل عمود نص ولا رقم ولا تاريخ، وأعرف إن الرقم المتخزّن كنص بيبوّظ الترتيب.",en:"Tell whether each column is text, a number or a date, and know that a number stored as text breaks sorting."},{ar:"أستخدم Filter و Sort على عمود، وأعرف إن الفلتر بيخبّي الصفوف ومش بيمسحها.",en:"Use Filter and Sort on a column, knowing a filter hides rows and does not delete them."}],
       title:{ar:"افتح الداتا وافهمها", en:"Open the data and understand it"},
       body:{
@@ -100,7 +100,7 @@ export const COURSE: Course = {
     { id:"l2", ready:true, mins:30,
       skills:[{ar:"آخد نسخة (Save As) من الملف قبل ما أنضّف وأشتغل عليها بس.",en:"Take a copy (Save As) of the file before cleaning and work on the copy only."},{ar:"أشيل المسافات الزيادة بـ TRIM في عمود مساعد وبعدين Paste Special > Values.",en:"Remove extra spaces with TRIM in a helper column, then Paste Special > Values."},{ar:"أحوّل الأرقام المخزنة كنص لأرقام، وأتأكد بالفرق بين COUNT و COUNTA.",en:"Convert numbers stored as text and check the result with COUNT against COUNTA."},{ar:"أشوف التكرار بـ Conditional Formatting الأول، وبعدين أستخدم Remove Duplicates.",en:"Look at duplicates with Conditional Formatting first, then use Remove Duplicates."},{ar:"ألاقي الخلايا الفاضية بالفلتر (Blanks)، وأقرر أسيبها ولا أشيلها ولا أملاها، وأكتب قراري في ورقة Log.",en:"Find empty cells with the Blanks filter, decide to leave, drop or fill them, and write the decision in a Log sheet."}],
       title:{ar:"نضّف الداتا (Cleaning)",en:"Clean the data"},
-      embed:{id:"oC2JPkOdlI8",note:{ar:"الفيديو بيشرح خطوات الدرس على Excel للويب",en:"The video walks through the lesson steps on Excel for the web"}},
+      embed:{id:"oC2JPkOdlI8",note:{ar:"الفيديو بيمشي على خطوات الدرس بالترتيب",en:"The video walks through the lesson steps in order"}},
       body:{
        ar:[
          ["note", "الدرس مكتوب على Excel للويب (النسخة اللي في المتصفح). لو بتستخدم Excel على Windows، بدّل من الأزرار تحت العنوان وهتشوف الخطوات اللي بتختلف."],

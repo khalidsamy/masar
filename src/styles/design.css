@@ -454,7 +454,8 @@ main#app{flex:1; width:100%; max-width:var(--container); margin-inline:auto;
 .lvplay span{position:absolute; inset:0; margin:auto; width:56px; height:56px; border-radius:var(--radius-full);
   background:var(--video-chip); color:var(--video-chip-ink); font-size:20px; display:flex; align-items:center; justify-content:center}
 .lvid figcaption{font-size:var(--text-caption); margin-block-start:var(--space-2); color:var(--text-muted)}
-.lvid figcaption a{color:var(--primary); text-decoration:none; border-block-end:1px dashed currentColor}
+.lvid figcaption .lvid-note{display:block}
+.lvid figcaption a{display:inline-block; margin-block-start:2px; color:var(--primary); text-decoration:none; border-block-end:1px dashed currentColor}
 
 /* quiz */
 .q{background:var(--surface-sunken); border:var(--border-w) solid var(--border); border-radius:var(--radius-md);
