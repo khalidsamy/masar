@@ -16,6 +16,7 @@ import About from './views/About';
 import Corrections from './views/Corrections';
 import Contact from './views/Contact';
 import Subscribed from './views/Subscribed';
+import NotFound from './views/NotFound';
 import type { Lang, Progress, Theme } from './types';
 
 const readStored = (key: string, fallback: string): string => {
@@ -88,7 +89,7 @@ export default function App({ ssrPath }: AppProps) {
     root.dir = lang === 'ar' ? 'rtl' : 'ltr';
     root.dataset.theme = theme;
     const meta = metaForPath(path);
-    document.title = meta ? meta.title[lang] : t('name');
+    document.title = meta ? meta.title[lang] : lang === 'ar' ? 'الصفحة مش موجودة | مسار' : 'Page not found | Masar';
   }, [lang, theme, path]);
 
   useEffect(() => {
@@ -127,6 +128,7 @@ export default function App({ ssrPath }: AppProps) {
   const lesson = match
     ? C.lessons.find((item) => (item.id === match[1] || item.id === 'l' + match[1]) && item.ready)
     : undefined;
+  const known = metaForPath(path);
 
   return (
     <>
@@ -147,6 +149,7 @@ export default function App({ ssrPath }: AppProps) {
       />
       <main id="app">
         {lesson ? <Lesson lesson={lesson} lang={lang} prog={prog} setProg={setProg} />
+          : !known ? <NotFound lang={lang} t={t} path={path} />
           : path === '/course' ? <Course lang={lang} t={t} prog={prog} />
           : path === '/me' ? <Profile lang={lang} t={t} prog={prog} setProg={setProg} />
           : path === '/cert' ? <Cert lang={lang} t={t} prog={prog} setProg={setProg} />

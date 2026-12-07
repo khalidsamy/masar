@@ -56,6 +56,19 @@ for (const meta of ROUTES) {
   console.log('prerendered', meta.path);
 }
 
+// 404 page: Cloudflare serves dist/404.html for any path the site does not have
+// (not_found_handling = "404-page" in wrangler.toml).
+{
+  let html = template;
+  html = html.replace(/<title>[^<]*<\/title>/, `<title>${esc('الصفحة مش موجودة | مسار')}</title>`);
+  html = replaceContent(html, /(<meta name="description" content=")[^"]*(")/, 'الصفحة اللي بتدوّر عليها مش موجودة في مسار. اتفرج على الدروس المتاحة وابدأ من الدرس الأول.');
+  html = html.replace('</head>', '    <meta name="robots" content="noindex" />\n  </head>');
+  const body = render('/404/');
+  if (!html.includes('<div id="root"></div>')) throw new Error('template is missing #root');
+  await writeFile(path.join(root, 'dist', '404.html'), html.replace('<div id="root"></div>', `<div id="root">${body}</div>`));
+  console.log('prerendered 404.html');
+}
+
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${ROUTES.filter((meta) => meta.index)
