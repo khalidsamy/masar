@@ -9,14 +9,14 @@ The lessons are written in Egyptian Arabic with English technical terms, and eve
 
 ## What is live
 
-**Lessons (4 live, 2 planned)**
+**Lessons (2 live, 4 planned)**
 
 | # | Lesson | Status |
 |---|--------|--------|
 | 1 | Open the data and understand it | Live |
 | 2 | Clean the data | Live |
-| 3 | Core formulas | Live |
-| 4 | Pivot Tables | Live |
+| 3 | Core formulas | Built, publishes with its video on Dec 9 |
+| 4 | Pivot Tables | Built, publishes with its video on Dec 10 |
 | 5 | Charts | Planned |
 | 6 | Final project report | Planned |
 
@@ -24,7 +24,7 @@ Each live lesson has:
 - Step-by-step explanation in Arabic and English, based on Microsoft Support documentation (links inside each lesson).
 - Checked video recommendations. The build verifies every YouTube link and hides any video that fails.
 - A practice exercise, a short quiz and applied drills with a checkable answer.
-- Lessons 1 to 4 use the guided-walkthrough template: a short recap of what the lesson assumes, each step split into what you do, the numbered clicks for that step, why it matters and the result you should see, a brief on the dataset for that lesson, the common trap and how to fix it, and a check-yourself list. Practice answers sit in a labelled box under the tasks.
+- Lessons 1 to 4 are built on the guided-walkthrough template: a short recap of what the lesson assumes, each step split into what you do, the numbered clicks for that step, why it matters and the result you should see, a brief on the dataset for that lesson, the common trap and how to fix it, and a check-yourself list. Practice answers sit in a labelled box under the tasks. Lessons 3 and 4 stay off the site until their videos publish, so a lesson page never goes live ahead of its walkthrough video.
 - Dataset download buttons for the practice files.
 - An "I can..." skills list that unlocks when the lesson is finished and the quiz is passed (75% or more). It is not a certificate or an independent test.
 
