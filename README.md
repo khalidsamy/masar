@@ -24,7 +24,7 @@ Each live lesson has:
 - Step-by-step explanation in Arabic and English, based on Microsoft Support documentation (links inside each lesson).
 - Checked video recommendations. The build verifies every YouTube link and hides any video that fails.
 - A practice exercise, a short quiz and applied drills with a checkable answer.
-- Lessons 1 to 3 use the guided-walkthrough template: a short recap of what the lesson assumes, each step split into what you do, the numbered clicks for that step, why it matters and the result you should see, a brief on the dataset for that lesson, the common trap and how to fix it, and a check-yourself list. Practice answers sit in a labelled box under the tasks.
+- Lessons 1 to 4 use the guided-walkthrough template: a short recap of what the lesson assumes, each step split into what you do, the numbered clicks for that step, why it matters and the result you should see, a brief on the dataset for that lesson, the common trap and how to fix it, and a check-yourself list. Practice answers sit in a labelled box under the tasks.
 - Dataset download buttons for the practice files.
 - An "I can..." skills list that unlocks when the lesson is finished and the quiz is passed (75% or more). It is not a certificate or an independent test.
 
@@ -44,7 +44,7 @@ Each live lesson has:
 - Conversations are saved in the browser. The question text is sent to the Worker to get an answer.
 
 **Everything else**
-- Excel for the web or Excel on Windows: a switch under the lesson title (default: web, remembered on this device in its own key). Steps that differ show in both versions in the page HTML. Windows steps are labelled "Excel for Microsoft 365 on Windows, not tested by Masar" and link the Microsoft page they come from. Mac is not covered.
+- Excel for the web or Excel on Windows: a switch under the lesson title (default: web, remembered on this device in its own key). Steps that differ show in both versions in the page HTML. Windows steps are labelled "Excel for Microsoft 365 on Windows, not tested by Masar" and link the Microsoft page they come from. That source link shows in both modes. Mac is not covered.
 - Each lesson's own public video can be embedded (lesson 1 now). It loads from youtube-nocookie.com only after the student presses play, with a link to open it on YouTube.
 - Light and dark mode, Arabic and English switch, mobile-first layout.
 - No account: all progress is stored in the browser (`localStorage`).
