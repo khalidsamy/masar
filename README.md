@@ -24,6 +24,7 @@ Each live lesson has:
 - Step-by-step explanation in Arabic and English, based on Microsoft Support documentation (links inside each lesson).
 - Checked video recommendations. The build verifies every YouTube link and hides any video that fails.
 - A practice exercise, a short quiz and applied drills with a checkable answer.
+- Lesson 1 is a guided walkthrough: a short recap of what the lesson assumes, each step split into do, why and the result you should see, a brief on the dataset for that lesson, the common trap and how to fix it, and a check-yourself list. Practice answers sit in a labelled box under the tasks.
 - Dataset download buttons for the practice files.
 - An "I can..." skills list that unlocks when the lesson is finished and the quiz is passed (75% or more). It is not a certificate or an independent test.
 
@@ -78,6 +79,7 @@ The interface is built on one token block in `src/styles/design.css`: paper grou
 - Space and shape: one spacing scale, four radii, logical properties throughout so Arabic and English share one stylesheet.
 - Components: ruled step rows, hairline panels, segmented switches, ruled tabs, callouts, and a deep teal ground for video and the profile header.
 - No colour, radius or spacing value is written outside the token block.
+- Every text pair is measured rather than assumed: an automated pass over six routes in both themes finds no text below WCAG AA. Muted captions use a darker ink token in light mode, and the profile is drawn entirely on these tokens, with the gold ring and gold pill gone and the XP line on its own solid token over the deep ground.
 
 ## Project layout
 
