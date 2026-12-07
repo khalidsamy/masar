@@ -100,6 +100,7 @@ export const COURSE: Course = {
     { id:"l2", ready:true, mins:30,
       skills:[{ar:"آخد نسخة (Save As) من الملف قبل ما أنضّف وأشتغل عليها بس.",en:"Take a copy (Save As) of the file before cleaning and work on the copy only."},{ar:"أشيل المسافات الزيادة بـ TRIM في عمود مساعد وبعدين Paste Special > Values.",en:"Remove extra spaces with TRIM in a helper column, then Paste Special > Values."},{ar:"أحوّل الأرقام المخزنة كنص لأرقام، وأتأكد بالفرق بين COUNT و COUNTA.",en:"Convert numbers stored as text and check the result with COUNT against COUNTA."},{ar:"أشوف التكرار بـ Conditional Formatting الأول، وبعدين أستخدم Remove Duplicates.",en:"Look at duplicates with Conditional Formatting first, then use Remove Duplicates."},{ar:"ألاقي الخلايا الفاضية بالفلتر (Blanks)، وأقرر أسيبها ولا أشيلها ولا أملاها، وأكتب قراري في ورقة Log.",en:"Find empty cells with the Blanks filter, decide to leave, drop or fill them, and write the decision in a Log sheet."}],
       title:{ar:"نضّف الداتا (Cleaning)",en:"Clean the data"},
+      embed:{id:"oC2JPkOdlI8",note:{ar:"الفيديو بيشرح خطوات الدرس على Excel للويب",en:"The video walks through the lesson steps on Excel for the web"}},
       body:{
        ar:[
          ["note", "الدرس مكتوب على Excel للويب (النسخة اللي في المتصفح). لو بتستخدم Excel على Windows، بدّل من الأزرار تحت العنوان وهتشوف الخطوات اللي بتختلف."],

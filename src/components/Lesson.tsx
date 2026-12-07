@@ -23,6 +23,7 @@ function LessonVideo({ id, note, lang }: { id: string; note: string; lang: Lang 
   const watch = 'https://www.youtube.com/watch?v=' + id;
   return (
     <figure className="lvid">
+      <h3 className="lvid-h">{lang === 'ar' ? 'شوف الدرس بالفيديو' : 'Watch the lesson'}</h3>
       <div className="lvbox">
         {play ? (
           <iframe
@@ -35,7 +36,12 @@ function LessonVideo({ id, note, lang }: { id: string; note: string; lang: Lang 
           />
         ) : (
           <button type="button" className="lvplay" onClick={() => setPlay(true)} aria-label={lang === 'ar' ? 'شغّل فيديو الدرس' : 'Play the lesson video'}>
-            <img src={'/video-' + id + '.jpg'} alt="" loading="lazy" />
+            <img
+              src={'/video-' + id + '.jpg'}
+              alt=""
+              loading="lazy"
+              onError={(e) => { e.currentTarget.style.display = 'none'; }}
+            />
             <span aria-hidden="true">▶</span>
           </button>
         )}
