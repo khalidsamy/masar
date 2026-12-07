@@ -150,7 +150,7 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
           {alt.desktop.length > 0 && (
           <div className="alt alt-desk" hidden={platform !== 'desktop'}>
             <p className="altlabel">
-              {bi('Excel for Microsoft 365 على Windows. الخطوات دي من Microsoft Support ومسار ما جرّبهاش. النسخ الأقدم ممكن تختلف.', 'Excel for Microsoft 365 on Windows. These steps come from Microsoft Support and were not tested by Masar. Older versions may differ.')}
+              {bi('Excel for Microsoft 365 على Windows. مصدرها Microsoft Support، ومسار ما جرّبتهاش، والنسخ الأقدم ممكن تختلف.', 'Excel for Microsoft 365 on Windows. Sourced from Microsoft Support and not tested by Masar. Older versions may differ.')}
             </p>
             {alt.desktop.map((inner, i) => renderBlock(inner, i))}
           </div>
