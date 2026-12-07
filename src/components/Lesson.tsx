@@ -153,11 +153,11 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
               {bi('Excel for Microsoft 365 على Windows. الخطوات دي من Microsoft Support ومسار ما جرّبهاش. النسخ الأقدم ممكن تختلف.', 'Excel for Microsoft 365 on Windows. These steps come from Microsoft Support and were not tested by Masar. Older versions may differ.')}
             </p>
             {alt.desktop.map((inner, i) => renderBlock(inner, i))}
-            <p className="altsrc">
-              {bi('المصدر', 'Source')}: <a href={alt.source.url} target="_blank" rel="noopener">{tr(alt.source.t, lang)}</a>
-            </p>
           </div>
           )}
+          <p className="altsrc">
+            {bi('المصدر', 'Source')}: <a href={alt.source.url} target="_blank" rel="noopener">{tr(alt.source.t, lang)}</a>
+          </p>
         </div>
       );
     }
