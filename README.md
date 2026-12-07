@@ -45,7 +45,7 @@ Each live lesson has:
 
 **Everything else**
 - Excel for the web or Excel on Windows: a switch under the lesson title (default: web, remembered on this device in its own key). Steps that differ show in both versions in the page HTML. Windows steps are labelled "Excel for Microsoft 365 on Windows, sourced from Microsoft Support, not tested by Masar" and link the Microsoft page they come from. That source link shows in both modes. Mac is not covered.
-- Each lesson's own public video can be embedded (lesson 1 now). It loads from youtube-nocookie.com only after the student presses play, with a link to open it on YouTube.
+- Each live lesson embeds its own public video under the title (lessons 1 and 2 now). The poster comes from the video itself, nothing loads from youtube-nocookie.com until the student presses play, and a one-line caption under the video links out to YouTube. The caption says what the video does, not which version of Excel it uses, because the video is the same for both platform modes.
 - Light and dark mode, Arabic and English switch, mobile-first layout.
 - No account: all progress is stored in the browser (`localStorage`).
 - Pages are pre-rendered per route, with titles, descriptions and a sitemap.
