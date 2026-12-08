@@ -134,4 +134,34 @@ export const DRILLS: Record<string, Drill[]> = {
       why: { ar: 'الجدول بيفرّق بين الإملاءات المختلفة، فأي فرق في الإملاء (مش في الحروف الكبيرة والصغيرة) بيعمل قيمة تانية، والتنضيف لازم يتعمل في الداتا نفسها قبل التحليل.', en: 'A PivotTable keeps different spellings apart (capital versus small letters do not count), so a different spelling makes a separate value, and the cleaning has to happen in the data before the analysis.' },
     },
   ],
+  l5: [
+    {
+      q: { ar: 'عايز تقارن أكبر 10 ماركات بس. تعمل إيه قبل الرسم؟', en: 'You want to compare only the top 10 brands. What do you do before charting?' },
+      kind: 'choice',
+      options: [
+        { ar: 'أرتّب وأقصّر على أكبر 10 في الجدول المحوري', en: 'Sort and cut down to the top 10 in the pivot table' },
+        { ar: 'أغيّر نوع الرسم', en: 'Change the chart type' },
+        { ar: 'أصغّر حجم الرسم', en: 'Shrink the chart' },
+      ],
+      a: 0,
+      why: { ar: 'الرسم بيعرض اللي في الجدول، فلازم الجدول نفسه يبقى فيه اللي عايز ترسمه. تغيير النوع أو الحجم مش بيشيل الأعمدة الزيادة.', en: 'The chart shows whatever the table holds, so the table itself has to hold what you want to chart. Changing the type or the size does not remove the extra bars.' },
+    },
+    {
+      q: { ar: 'الفرق بين ماركة عندها 41 وماركة عندها 45 بيبان ضخم في الرسم. إيه السبب الأغلب؟', en: 'The gap between a brand at 41 and one at 45 looks huge. What is the most likely cause?' },
+      kind: 'choice',
+      options: [
+        { ar: 'المحور الرأسي مش بيبدأ من صفر', en: 'The vertical axis does not start at zero' },
+        { ar: 'الأرقام مش مكتوبة على الأعمدة', en: 'The numbers are not on the bars' },
+        { ar: 'الرسم فيه Legend', en: 'The chart has a legend' },
+      ],
+      a: 0,
+      why: { ar: 'لما المحور يبدأ من رقم كبير، أي فرق صغير بيبان أضعاف حجمه الحقيقي. الأرقام والـ Legend مش بيغيّروا طول العمود.', en: 'When the axis starts high, a small gap shows up as a multiple of its real size. Labels and the legend do not change a bar length.' },
+    },
+    {
+      q: { ar: 'اكتب نوع الرسم اللي بيوضّح نسبة كل نوع من الإجمالي (كلمة واحدة).', en: 'Name the chart type that shows each type as a share of the total (one word).' },
+      kind: 'short',
+      a: ['pie', 'Pie', 'donut', 'doughnut', 'دايرة', 'دائرة'],
+      why: { ar: 'الدايرة (أو الدونات) بتقيس أجزاء من كل واحد، وبتحتاج شرائح قليلة عشان تتقرا.', en: 'A pie (or doughnut) measures parts of a whole and needs few slices to read.' },
+    },
+  ],
 };

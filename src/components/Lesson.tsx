@@ -550,7 +550,8 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
           {alt.desktop.length > 0 && (
           <div className="alt alt-desk" hidden={platform !== 'desktop'}>
             <p className="altlabel">
-              {bi('Excel for Microsoft 365 على Windows. مصدرها Microsoft Support، ومسار ما جرّبتهاش، والنسخ الأقدم ممكن تختلف.', 'Excel for Microsoft 365 on Windows. Sourced from Microsoft Support and not tested by Masar. Older versions may differ.')}
+              {bi('Excel for Microsoft 365 على Windows — الخطوات من Microsoft Support، والنسخ الأقدم ممكن تختلف. ', 'Excel for Microsoft 365 on Windows — steps from Microsoft Support. Older versions may differ. ')}
+              <a href="/corrections/#windows">{bi('إزاي بنكتب خطوات Windows', 'How we write the Windows steps')}</a>
             </p>
             {alt.desktop.map((inner, i) => renderBlock(inner, i))}
           </div>
@@ -577,7 +578,7 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
       const stepList = Array.isArray(st.steps) ? st.steps.filter((x) => typeof x === 'string' && x.trim() !== '') : [];
       return (
         <div key={index} className="steptext">
-          {st.do ? <p><b>{bi('الفعل', 'Do')}:</b> {st.do}</p> : null}
+          {st.do ? <p><b>{bi('اعمل إيه', 'Do')}:</b> {st.do}</p> : null}
           {stepList.length > 0 ? (
             <ol className="steplist">{stepList.map((s, i) => <li key={i}>{s}</li>)}</ol>
           ) : null}
@@ -614,7 +615,7 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
     if (kind === 'check') {
       const c = value as { items?: string[] };
       const items = Array.isArray(c.items) ? c.items : [];
-      const checkLabel = bi('تأكد إنك صح', 'Check that you are right');
+      const checkLabel = bi('اتأكد إنك صح', 'Check that you are right');
       return (
         <div key={index} className="bbox check" role="group" aria-label={checkLabel}>
           <p className="bbox-k">{checkLabel}</p>
@@ -669,7 +670,7 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
       <header className="lhead">
         <a className="lback" href="/course/">← {bi('كل الدروس', 'All lessons')}</a>
         <h1>{tr(lesson.title, lang)}</h1>
-        <p className="lmeta">{lesson.mins} {bi('دقيقة', 'min')} · {bi('درس', 'Lesson')} {lesson.id.replace('l', '')}</p>
+        <p className="lmeta">{lesson.mins} {bi('دقيقة', 'min')} · {bi('الدرس', 'Lesson')} {lesson.id.replace('l', '')}</p>
         {lesson.testedOn && (
           <p className="ltested">{bi('اتجرّب على Excel للويب، ', 'Tested in Excel for the web, ')}{lesson.testedOn}</p>
         )}
@@ -708,7 +709,7 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
         )}
         <div className="lactions">
           <p className="lrep">
-            <a href={reportHref}>{bi('في حاجة غلط في الدرس؟', 'Something wrong in this lesson?')}</a>
+            <a href={reportHref}>{bi('بلّغ عن غلط في الدرس', 'Report a mistake in this lesson')}</a>
           </p>
           <button type="button" className="lshare" onClick={() => void shareLesson()}>
             {bi('شارك الدرس', 'Share lesson')}

@@ -9,6 +9,9 @@ const AR = {
   title: 'التصحيحات',
   intro:
     'الصفحة دي بتسجّل التصحيحات اللي بتتعمل في محتوى مسار، عشان تعرف إيه اللي اتغير. لو لقيت حاجة غلط، ابعتها من لينك «في حاجة غلط في الدرس؟» اللي في آخر كل درس.',
+  winTitle: 'خطوات نسخة Windows',
+  winBody:
+    'الخطوات اللي مكتوب عليها «Excel for Microsoft 365 على Windows» مصدرها توثيق Microsoft Support الرسمي، ومش جرّبناها كلها بنفسنا على نسخة Windows. بنجرّب اللي بنقدر عليه على نسخة الويب، وكل بلوك فيه لينك المصدر جنبه. لو خطوة مش مطابقة للنسخة اللي عندك، ابعتها من لينك «في حاجة غلط في الدرس؟» اللي في آخر كل درس، وهنصححها.',
   items: [
     'لينكات الداتا والرخصة في الدرس الأول: بقى فيها لينك لصفحة الداتا على Kaggle ولينك لرخصة ODC-By، بدل لينك نصي واحد كان بيتقطع على شاشة الموبايل.',
     'ملفات الداتا بقت على الموقع: ملفين CSV بتحمّلهم بضغطة من غير حساب، ومكتوب جنبهم اسم المصدر والرخصة إن الملفات زي ما هي من غير تعديل.',
@@ -25,6 +28,9 @@ const EN = {
   title: 'Corrections',
   intro:
     'This page records corrections made to Masar content, so you can see what changed. If you find a mistake, send it from the "Something wrong in this lesson?" link at the end of every lesson.',
+  winTitle: 'The Windows steps',
+  winBody:
+    'Steps marked «Excel for Microsoft 365 on Windows» come from Microsoft Support documentation. We have not run every one of them on Windows ourselves. We test what we can on the web version, and every block carries its source link next to it. If a step does not match the version you have, send it from the «Something wrong in this lesson?» link at the end of the lesson and we will correct it.',
   items: [
     'Dataset and license links in lesson one: the card now links the Kaggle dataset page and the ODC-By license instead of one plain-text URL that wrapped and broke on a phone screen.',
     'The data files are on the site: two CSVs download in one click with no account, with the source and license next to them and a note that the files are unmodified.',
@@ -43,6 +49,8 @@ export default function Corrections({ lang, t }: CorrectionsProps) {
     <article className="lesson about corr">
       <h1>{c.title}</h1>
       <p>{c.intro}</p>
+      <h2 id="windows">{c.winTitle}</h2>
+      <p>{c.winBody}</p>
       <ul>{c.items.map((item) => <li key={item}>{item}</li>)}</ul>
       <p><a href="/course/">{lang === 'ar' ? 'ارجع للدورة' : 'Back to the course'}</a> · {t('nav_contact')}: <a href="mailto:masarfordata@gmail.com" dir="ltr">masarfordata@gmail.com</a></p>
     </article>
