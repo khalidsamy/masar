@@ -3,7 +3,16 @@ import type { ReactNode } from 'react';
 import { addTime, saveProg, tr, trList, ytId } from '../lib/store';
 import { navigate, pathForLesson } from '../lib/routes';
 import { countLessonDone, countLessonView } from '../lib/count';
-import { WATCH_TARGET, addPlayed, loadWatch, mergeWatch, saveWatch, watchedFraction } from '../lib/watch';
+import {
+  WATCH_TARGET,
+  addPlayed,
+  loadPracticeDone,
+  loadWatch,
+  mergeWatch,
+  savePracticeDone,
+  saveWatch,
+  watchedFraction,
+} from '../lib/watch';
 import Drills from './Drills';
 import { visibleVideos } from '../lib/videos';
 import { hasAlt, loadPlatform, platformHintSeen, savePlatform } from '../lib/platform';
@@ -246,8 +255,39 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
   const targetPct = Math.round(WATCH_TARGET * 100);
   const needsWatch = Boolean(lesson.embed) && !prog.done[lesson.id];
   const locked = needsWatch && watched < WATCH_TARGET;
+  const [practice, setPractice] = useState<{ id: string; done: boolean }>({ id: lesson.id, done: false });
+  const practiceDone = practice.id === lesson.id && practice.done;
+  const [tip, setTip] = useState<{ id: SectionId; label: string; x: number; y: number } | null>(null);
+  useEffect(() => {
+    setPractice({ id: lesson.id, done: loadPracticeDone(lesson.id) || Boolean(prog.done[lesson.id]) });
+  }, [lesson.id, prog.done]);
+  useEffect(() => {
+    if (!tip) return;
+    const clear = (): void => setTip(null);
+    // Capture phase: the tab strip is its own scroll container, and a scroll inside it does not
+    // bubble to the window, so a plain window listener would leave the popover behind at a stale spot.
+    document.addEventListener('scroll', clear, { passive: true, capture: true });
+    window.addEventListener('resize', clear);
+    return () => {
+      document.removeEventListener('scroll', clear, { capture: true });
+      window.removeEventListener('resize', clear);
+    };
+  }, [tip]);
+  const practiceLocked = locked;
+  const quizLocked = locked || !practiceDone;
+  const isLockedTab = (id: SectionId): boolean =>
+    (id === 'practice' && practiceLocked) || (id === 'quiz' && quizLocked);
+  const lockLabel = (id: SectionId): string =>
+    id === 'quiz' && !locked ? bi('أكمل التدريب', 'Finish the practice') : bi('أكمل الشرح', 'Finish the explanation');
+  const showTip = (id: SectionId, el: HTMLElement): void => {
+    const rect = el.getBoundingClientRect();
+    const edge = 96;
+    const x = Math.min(Math.max(rect.left + rect.width / 2, edge), Math.max(edge, window.innerWidth - edge));
+    setTip({ id, label: lockLabel(id), x, y: rect.bottom + 8 });
+  };
   const openSection = (next: SectionId): void => {
-    if (next === 'practice' && locked) return;
+    if (isLockedTab(next)) return;
+    setTip(null);
     setSection(next);
   };
   const storeNote = storageOk
@@ -329,6 +369,17 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
       return next;
     });
   }, [allAnswered, graded, right, lesson.id, quiz.length, setProg]);
+
+  // "Quiz done" is every question answered, which the site already records in prog.q so it survives
+  // a reload. Passing 75% stays the separate rule for the "I can" list.
+  const savedQuiz = prog.q?.[lesson.id];
+  const quizDone = quiz.length > 0 && (allAnswered || Boolean(savedQuiz && savedQuiz.n === quiz.length));
+  const lessonReady = !locked && practiceDone && quizDone;
+  const missingSteps: string[] = [
+    ...(locked ? [bi(`الفيديو (${watchedPct}% من ${targetPct}%)`, `the video (${watchedPct}% of ${targetPct}%)`)] : []),
+    ...(practiceDone ? [] : [bi('التدريب', 'the practice')]),
+    ...(quizDone ? [] : [bi('الاختبار', 'the quiz')]),
+  ];
 
   const sections: { id: SectionId; label: string; count?: number }[] = [
     { id: 'learn', label: bi('الشرح', 'Lesson') },
@@ -511,18 +562,43 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
       </header>
 
       <nav className="ltabs" aria-label={bi('أقسام الدرس', 'Lesson sections')}>
-        {sections.map((item) => (
-          <button
-            key={item.id}
-            className={'ltab' + (section === item.id ? ' on' : '')}
-            aria-current={section === item.id ? 'page' : undefined}
-            onClick={() => openSection(item.id)}
-          >
-            {item.label}
-            {typeof item.count === 'number' && item.count > 0 && <span className="lcount">{item.count}</span>}
-          </button>
-        ))}
+        {sections.map((item) => {
+          const tabLocked = isLockedTab(item.id);
+          return (
+            <button
+              key={item.id}
+              className={'ltab' + (section === item.id ? ' on' : '') + (tabLocked ? ' locked' : '')}
+              aria-current={section === item.id ? 'page' : undefined}
+              aria-disabled={tabLocked || undefined}
+              aria-describedby={tabLocked && tip?.id === item.id ? 'ltab-tip' : undefined}
+              onMouseEnter={(event) => {
+                if (tabLocked) showTip(item.id, event.currentTarget);
+              }}
+              onMouseLeave={() => setTip(null)}
+              onFocus={(event) => {
+                if (tabLocked) showTip(item.id, event.currentTarget);
+              }}
+              onBlur={() => setTip(null)}
+              onClick={(event) => {
+                if (tabLocked) {
+                  showTip(item.id, event.currentTarget);
+                  return;
+                }
+                openSection(item.id);
+              }}
+            >
+              {item.label}
+              {typeof item.count === 'number' && item.count > 0 && <span className="lcount">{item.count}</span>}
+            </button>
+          );
+        })}
       </nav>
+
+      {tip && (
+        <span className="ltab-tip" id="ltab-tip" role="tooltip" style={{ left: tip.x, top: tip.y }}>
+          {tip.label}
+        </span>
+      )}
 
       {section === 'learn' && (
         <section className="lsec" id="sec-learn">
@@ -565,7 +641,15 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
           )}
           <Drills lessonId={lesson.id} lang={lang} setProg={setProg} />
           <div className="lnext">
-            <button type="button" className="btn next" onClick={() => setSection('quiz')}>
+            <button
+              type="button"
+              className="btn next"
+              onClick={() => {
+                savePracticeDone(lesson.id);
+                setPractice({ id: lesson.id, done: true });
+                setSection('quiz');
+              }}
+            >
               {bi('دلوقتي اختبر نفسك', 'Now take the quiz')}
             </button>
           </div>
@@ -653,26 +737,24 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
             ))}
           </ul>
           <div className="lnext">
-            {needsWatch && (
-              <p className="lwatch" id="lwatch-note" aria-live="polite">
-                {locked
-                  ? bi(
-                      `لازم تتفرج على ${targetPct}% من الفيديو قبل ما تعلّم الدرس خلص، والفيديو لازم يتشاف هنا في الصفحة عشان يتحسب. إنت عند ${watchedPct}%.${storeNote}`,
-                      `Watch ${targetPct}% of the video before you can mark the lesson done, and it has to be watched here on the page to count. You are at ${watchedPct}%.${storeNote}`,
-                    )
-                  : bi(
-                      `اتفرجت على ${watchedPct}% من الفيديو، تقدر تعلّم الدرس خلص.`,
-                      `You have watched ${watchedPct}% of the video, so you can mark the lesson done.`,
-                    )}
-              </p>
-            )}
+            <p className="lwatch" id="lwatch-note" aria-live="polite">
+              {lessonReady
+                ? bi(
+                    'خلصت الشرح والتدريب والاختبار، تقدر تعلّم الدرس خلص.',
+                    'You finished the explanation, the practice and the quiz, so you can mark the lesson done.',
+                  )
+                : bi(
+                    `تعلّم الدرس خلص بيفتح بعد ما تخلص الشرح والتدريب والاختبار. ناقص عندك: ${missingSteps.join('، ')}.${locked ? storeNote : ''}`,
+                    `Marking the lesson done opens once you finish the explanation, the practice and the quiz. Still missing: ${missingSteps.join(', ')}.${locked ? storeNote : ''}`,
+                  )}
+            </p>
             <a className="btn alt" href="/course/">{bi('كل الدروس', 'All lessons')}</a>
             <button
               className="btn"
-              disabled={locked}
-              aria-describedby={needsWatch ? 'lwatch-note' : undefined}
+              disabled={!lessonReady}
+              aria-describedby="lwatch-note"
               onClick={() => {
-                if (locked) return;
+                if (!lessonReady) return;
                 setProg((prev) => {
                   const next: Progress = { ...prev, done: { ...prev.done, [lesson.id]: true } };
                   saveProg(next);

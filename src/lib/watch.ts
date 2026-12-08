@@ -127,3 +127,24 @@ export function addPlayed(
   }
   return { state: { ...base, b: bits.join(''), f: Math.min(0.999, rest) }, changed };
 }
+
+const PRACTICE_PREFIX = 'm_pdone_';
+
+// Practice has no gradable signal: the exercise ships with its own answers on the page. So
+// "practice finished" is the student pressing the button at the end of the practice section,
+// remembered per device the same way the watch state is.
+export const loadPracticeDone = (lessonId: string): boolean => {
+  try {
+    return localStorage.getItem(PRACTICE_PREFIX + lessonId) === '1';
+  } catch {
+    return false;
+  }
+};
+
+export const savePracticeDone = (lessonId: string): void => {
+  try {
+    localStorage.setItem(PRACTICE_PREFIX + lessonId, '1');
+  } catch {
+    /* storage blocked: the quiz stays locked until the lesson is marked done */
+  }
+};

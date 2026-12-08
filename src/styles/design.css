@@ -397,6 +397,12 @@ main#app{flex:1; width:100%; max-width:var(--container); margin-inline:auto;
 .lcount{display:inline-block; min-width:16px; color:var(--text-muted); font-weight:500;
   font-size:var(--text-caption); font-variant-numeric:tabular-nums; text-align:center}
 .ltab.on .lcount{color:var(--primary)}
+.ltab.locked,.ltab.locked:hover{color:var(--text-muted); cursor:not-allowed}
+.ltab.locked .lcount{color:var(--text-muted)}
+.ltab-tip{position:fixed; z-index:60; transform:translateX(-50%); max-width:220px; text-align:center;
+  background:var(--text-primary); color:var(--surface); font-size:var(--text-caption); font-weight:600;
+  line-height:1.45; padding:var(--space-1) var(--space-3); border-radius:var(--radius-sm);
+  box-shadow:var(--elev-1); pointer-events:none}
 .lsec{border:var(--border-w) solid var(--border); border-radius:var(--radius-md);
   background:var(--surface-raised); padding:var(--space-6); margin-block:0 var(--space-6)}
 .lsec>h2:first-child,.lsec>h3:first-child{margin-block-start:0}

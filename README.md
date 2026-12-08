@@ -26,6 +26,7 @@ Each live lesson has:
 - A practice exercise, a short quiz and applied drills with a checkable answer.
 - Lessons 1 to 4 are built on the guided-walkthrough template: a short recap of what the lesson assumes, each step split into what you do, the numbered clicks for that step, why it matters and the result you should see, a brief on the dataset for that lesson, the common trap and how to fix it, and a check-yourself list. Practice answers sit in a labelled box under the tasks. Lessons 3 and 4 stay off the site until their videos publish, so a lesson page never goes live ahead of its walkthrough video.
 - Dataset download buttons for the practice files.
+- The lesson tabs gate themselves. The practice step opens after half of the lesson video has actually played on the page, and the quiz opens only once the practice step is finished. Marking a lesson done needs all three: the video, the practice and the quiz. Videos and sources stay open, and a locked tab names the missing step in a popover on hover or click, in both languages.
 - An "I can..." skills list that unlocks when the lesson is finished and the quiz is passed (75% or more). It is not a certificate or an independent test.
 
 **Student profile (`/me`)**
