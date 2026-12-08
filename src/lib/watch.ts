@@ -47,6 +47,28 @@ function normalize(raw: unknown, videoId: string): WatchState | null {
   return { ver: VERSION, v: videoId, d: record.d, b: record.b.slice(0, slots).padEnd(slots, '0'), f };
 }
 
+/**
+ * The student's own word that they watched on YouTube because the player would not load.
+ * Device only, like the watch record itself, and never counted as measured coverage: the page
+ * reads it only to stop a broken player from locking a lesson for good, and says so on screen.
+ */
+export function loadSelfDeclared(lessonId: string): boolean {
+  try {
+    return localStorage.getItem('m_selfwatch_' + lessonId) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function setSelfDeclared(lessonId: string): boolean {
+  try {
+    localStorage.setItem('m_selfwatch_' + lessonId, '1');
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function loadWatch(lessonId: string, videoId: string): WatchState | null {
   try {
     const raw = localStorage.getItem(key(lessonId));

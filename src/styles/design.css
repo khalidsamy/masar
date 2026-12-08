@@ -482,6 +482,8 @@ main#app{flex:1; width:100%; max-width:var(--container); margin-inline:auto;
 .lvfail p{margin:0; max-width:44ch; color:inherit}
 .lvfail .btn{background:var(--video-ink); color:var(--video-ground)}
 .lvfail .btn:hover{background:var(--video-ink); opacity:.88}
+.lvfail .plink{align-self:center; color:var(--video-ink); text-decoration:underline}
+.lvfail .lvnote{margin:0; max-width:40ch; color:inherit; opacity:.82; font-size:var(--text-sm)}
 
 /* quiz */
 .q{background:var(--surface-sunken); border:var(--border-w) solid var(--border); border-radius:var(--radius-md);

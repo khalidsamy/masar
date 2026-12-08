@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { addTime, saveProg, tr, trList, ytId } from '../lib/store';
 import { navigate, pathForLesson } from '../lib/routes';
 import { countLessonDone, countLessonView } from '../lib/count';
-import { WATCH_TARGET, addPlayed, loadWatch, mergeWatch, saveWatch, watchedFraction } from '../lib/watch';
+import { WATCH_TARGET, addPlayed, loadSelfDeclared, loadWatch, mergeWatch, saveWatch, setSelfDeclared, watchedFraction } from '../lib/watch';
 import { emptyRecord, loadPractice, summarize, type PracticeRecord } from '../lib/practice';
 import { PRACTICE } from '../data/practice';
 import Practice from './Practice';
@@ -75,12 +75,14 @@ function LessonVideo({
   note,
   lang,
   onWatch,
+  onSelfDeclared,
 }: {
   id: string;
   lessonId: string;
   note: string;
   lang: Lang;
   onWatch: (fraction: number) => void;
+  onSelfDeclared: () => void;
 }) {
   const [play, setPlay] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -96,6 +98,13 @@ function LessonVideo({
     if (!element) return;
     let player: YTPlayer | null = null;
     let timer = 0;
+    let ready = false;
+    // A request that hangs rather than fails would leave a student on a spinner with no way out.
+    // Nothing ready after this long counts as a failed player, which offers the retry and the
+    // self-declared line behind it.
+    const readyTimer = window.setTimeout(() => {
+      if (!ready && !gone) giveUp();
+    }, 20000);
     let last: number | null = null;
     let lastAt = 0;
     let state = loadWatch(lessonId, id);
@@ -118,6 +127,8 @@ function LessonVideo({
               if (!gone) giveUp();
             },
             onReady: () => {
+              ready = true;
+              window.clearTimeout(readyTimer);
               timer = window.setInterval(() => {
                 const current = player;
                 if (!current || typeof current.getCurrentTime !== 'function') return;
@@ -161,6 +172,7 @@ function LessonVideo({
       });
     return () => {
       gone = true;
+      window.clearTimeout(readyTimer);
       window.clearInterval(timer);
       try {
         player?.destroy();
@@ -187,6 +199,20 @@ function LessonVideo({
             >
               {lang === 'ar' ? 'جرّب تاني' : 'Try again'}
             </button>
+            {/* Offered only after a retry has failed too: a slow player must never show this, and a
+                student whose video will not load must not be locked out of the lesson for good. */}
+            {attempt >= 1 && (
+              <button type="button" className="plink" onClick={onSelfDeclared}>
+                {lang === 'ar' ? 'شفت الفيديو على YouTube وعايز أكمل' : 'I watched it on YouTube and want to continue'}
+              </button>
+            )}
+            {attempt >= 1 && (
+              <p className="lvnote">
+                {lang === 'ar'
+                  ? 'لو دوست على السطر ده، التدريب هيفتح بإقرارك إنت، مش بقياس من الصفحة، والكلام ده بيتحفظ على الجهاز ده بس.'
+                  : 'If you take that line, the practice opens on your word rather than on anything this page measured, and that is kept on this device only.'}
+              </p>
+            )}
           </div>
         ) : play ? (
           <div className="lvframe">
@@ -248,7 +274,14 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
   const watchedPct = Math.min(100, Math.floor((watched * 100) / 5) * 5);
   const targetPct = Math.round(WATCH_TARGET * 100);
   const needsWatch = Boolean(lesson.embed) && !prog.done[lesson.id];
-  const locked = needsWatch && watched < WATCH_TARGET;
+  const [selfDeclared, setSelfDeclaredFlag] = useState<boolean>(() => loadSelfDeclared(lesson.id));
+  useEffect(() => {
+    setSelfDeclaredFlag(loadSelfDeclared(lesson.id));
+  }, [lesson.id]);
+  const measuredWatch = watched >= WATCH_TARGET;
+  // A student whose player will not load is never locked out: their own word opens the practice,
+  // and the page says the unlock is self-declared rather than measured.
+  const locked = needsWatch && !measuredWatch && !selfDeclared;
   const [tip, setTip] = useState<{ id: SectionId; label: string; x: number; y: number } | null>(null);
   const practiceItems = PRACTICE[lesson.id] ?? [];
   const [practiceStore, setPracticeStore] = useState<{
@@ -580,6 +613,10 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
             note={tr(lesson.embed.note, lang)}
             lang={lang}
             onWatch={report}
+            onSelfDeclared={() => {
+              setSelfDeclared(lesson.id);
+              setSelfDeclaredFlag(true);
+            }}
           />
         )}
         <div className="lactions">
@@ -654,6 +691,14 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
       {section === 'practice' && (
         <section className="lsec" id="sec-practice">
           <h2>{bi('تمرين وتدريب', 'Exercise and practice')}</h2>
+          {selfDeclared && !measuredWatch && (
+            <p className="psum" role="status">
+              {bi(
+                'التدريب مفتوح لأنك قلت إنك اتفرجت على الفيديو على YouTube. ده إقرار منك، مش قياس من الصفحة.',
+                'The practice is open because you told us you watched the video on YouTube. That is your word, not something this page measured.',
+              )}
+            </p>
+          )}
           {lesson.exercise && (
             <div className="ex">
               <b>{bi('تمرين الدرس', 'Lesson exercise')}:</b> {tr(lesson.exercise, lang)}
