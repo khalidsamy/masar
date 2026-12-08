@@ -109,7 +109,10 @@ function LessonVideo({
     let readyTick = Date.now();
     const readyTimer = window.setInterval(() => {
       const now = Date.now();
-      if (!ready && !document.hidden) readyWaited += now - readyTick;
+      // Capped: a laptop waking from sleep can report one huge gap, and that gap is not the
+      // student staring at a spinner. Floored at zero because a clock correction can also make
+      // the gap negative.
+      if (!ready && !document.hidden) readyWaited += Math.max(0, Math.min(2000, now - readyTick));
       readyTick = now;
       if (!ready && !gone && readyWaited >= 20000) {
         window.clearInterval(readyTimer);
@@ -183,9 +186,16 @@ function LessonVideo({
                   if (playerState === 1 || playerState === 3) {
                     // A hidden tab is not a stalled player, and the tab can also throttle this
                     // timer, so only visible seconds count towards the stalled time.
-                    if (typeof document === 'undefined' || !document.hidden) waitMs += tickNow - tick;
+                    // Capped at two seconds a tick: a laptop waking from sleep, or a phone that
+                    // suspends without a clean visibilitychange, can report one huge gap, and that
+                    // gap is not a stalled player. Floored at zero for the same reason: a clock
+                    // correction must not push the stalled time backwards.
+                    if (typeof document === 'undefined' || !document.hidden) waitMs += Math.max(0, Math.min(2000, tickNow - tick));
                     // Buffering gets a longer window than playing: a slow connection is not a
-                    // failure yet, and the escape line should not appear for one.
+                    // failure yet, and the escape line should not appear for one. The limit is the
+                    // state at check time on purpose: a player flapping between buffering and
+                    // playing with nothing played is a fault (flapping at zero is a fault), so it
+                    // fails on the playing limit.
                     const limit = playerState === 3 ? 60000 : 30000;
                     if (waitMs >= limit) {
                       window.clearInterval(timer);
