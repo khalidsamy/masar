@@ -845,4 +845,5 @@ ul.blist{list-style:disc}
    negative inline margin keeps the text where it was. */
 @media(max-width:640px){
   .plink{display:inline-flex; align-items:center; min-height:44px; padding-block:10px; padding-inline:14px; margin-inline-start:-14px}
+  .tap{display:inline-flex; align-items:center; min-height:44px; padding-block:10px; padding-inline:10px; margin-inline:-10px}
 }

@@ -206,7 +206,7 @@ function LessonVideo({
       </div>
       <figcaption>
         <span className="lvid-note">{note}</span>
-        <a href={watch} target="_blank" rel="noopener">{lang === 'ar' ? 'افتحه على YouTube' : 'Open on YouTube'}</a>
+        <a className="tap" href={watch} target="_blank" rel="noopener">{lang === 'ar' ? 'افتحه على YouTube' : 'Open on YouTube'}</a>
       </figcaption>
     </figure>
   );
