@@ -74,6 +74,8 @@ export interface Progress {
   act?: Record<string, number>;
   q?: Record<string, { ok: number; n: number }>;
   drills?: Record<string, { ok: number; n: number }>;
+  /** Lessons whose video unlock came from the student's own word rather than measured coverage. */
+  decl?: Record<string, true>;
 }
 
 export interface PracticeWrong {

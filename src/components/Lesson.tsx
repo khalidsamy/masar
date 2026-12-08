@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { addTime, saveProg, tr, trList, ytId } from '../lib/store';
 import { navigate, pathForLesson } from '../lib/routes';
 import { countLessonDone, countLessonView } from '../lib/count';
-import { WATCH_TARGET, addPlayed, loadSelfDeclared, loadWatch, mergeWatch, saveWatch, setSelfDeclared, watchedFraction } from '../lib/watch';
+import { WATCH_TARGET, addPlayed, loadLegacyDeclared, loadTries, loadWatch, mergeWatch, saveTries, saveWatch, watchedFraction } from '../lib/watch';
 import { emptyRecord, loadPractice, summarize, type PracticeRecord } from '../lib/practice';
 import { PRACTICE } from '../data/practice';
 import Practice from './Practice';
@@ -85,7 +85,7 @@ function LessonVideo({
   onSelfDeclared: () => void;
 }) {
   const [play, setPlay] = useState(false);
-  const [attempt, setAttempt] = useState(0);
+  const [attempt, setAttempt] = useState(() => loadTries(lessonId));
   const [failed, setFailed] = useState(false);
   const holder = useRef<HTMLDivElement | null>(null);
   const report = useRef(onWatch);
@@ -194,7 +194,10 @@ function LessonVideo({
               className="btn sm"
               onClick={() => {
                 setFailed(false);
-                setAttempt((count) => count + 1);
+                setAttempt((count) => {
+                  saveTries(lessonId, count + 1);
+                  return count + 1;
+                });
               }}
             >
               {lang === 'ar' ? 'جرّب تاني' : 'Try again'}
@@ -274,10 +277,18 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
   const watchedPct = Math.min(100, Math.floor((watched * 100) / 5) * 5);
   const targetPct = Math.round(WATCH_TARGET * 100);
   const needsWatch = Boolean(lesson.embed) && !prog.done[lesson.id];
-  const [selfDeclared, setSelfDeclaredFlag] = useState<boolean>(() => loadSelfDeclared(lesson.id));
+  const selfDeclared = Boolean(prog.decl?.[lesson.id]);
+  // A marker left by the older device-only version is folded into the record, so a student who
+  // declared before the flag became part of progress keeps their unlock.
   useEffect(() => {
-    setSelfDeclaredFlag(loadSelfDeclared(lesson.id));
-  }, [lesson.id]);
+    if (!loadLegacyDeclared(lesson.id) || prog.decl?.[lesson.id]) return;
+    setProg((prev) => {
+      if (prev.decl?.[lesson.id]) return prev;
+      const next: Progress = { ...prev, decl: { ...(prev.decl ?? {}), [lesson.id]: true } };
+      saveProg(next);
+      return next;
+    });
+  }, [lesson.id, prog.decl, setProg]);
   const measuredWatch = watched >= WATCH_TARGET;
   // A student whose player will not load is never locked out: their own word opens the practice,
   // and the page says the unlock is self-declared rather than measured.
@@ -614,8 +625,12 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
             lang={lang}
             onWatch={report}
             onSelfDeclared={() => {
-              setSelfDeclared(lesson.id);
-              setSelfDeclaredFlag(true);
+              setProg((prev) => {
+                if (prev.decl?.[lesson.id]) return prev;
+                const next: Progress = { ...prev, decl: { ...(prev.decl ?? {}), [lesson.id]: true } };
+                saveProg(next);
+                return next;
+              });
             }}
           />
         )}

@@ -13,6 +13,7 @@ interface Payload {
   act: Record<string, number>;
   q: Record<string, Score>;
   drills: Record<string, Score>;
+  decl: string[];
 }
 
 function toBase64(text: string): string {
@@ -36,6 +37,7 @@ export function exportCode(progress: Progress): string {
     act: progress.act ?? {},
     q: progress.q ?? {},
     drills: progress.drills ?? {},
+    decl: Object.keys(progress.decl ?? {}).filter((id) => progress.decl?.[id]),
   };
   return PREFIX + toBase64(JSON.stringify(payload));
 }
@@ -66,13 +68,19 @@ export function parseCode(raw: string): Progress | null {
     const ids = new Set(C.lessons.map((l) => l.id));
     const done: Record<string, true> = {};
     for (const id of obj.done) if (typeof id === 'string' && ids.has(id)) done[id] = true;
+    const decl: Record<string, true> = {};
+    // A code written before this field existed carries no decl list, so a declared unlock reads as
+    // measured there. That is the honest default: the alternative is to claim coverage nobody saw.
+    if (Array.isArray(obj.decl)) {
+      for (const id of obj.decl) if (typeof id === 'string' && ids.has(id)) decl[id] = true;
+    }
     const act: Record<string, number> = {};
     if (obj.act && typeof obj.act === 'object') {
       for (const [day, secs] of Object.entries(obj.act as Record<string, unknown>)) {
         if (/^\d{4}-\d{2}-\d{2}$/.test(day) && isCount(secs) && secs <= MAX_DAY_SECONDS) act[day] = secs;
       }
     }
-    return { done, name: '', act, q: cleanScores(obj.q, ids), drills: cleanScores(obj.drills, ids) };
+    return { done, decl, name: '', act, q: cleanScores(obj.q, ids), drills: cleanScores(obj.drills, ids) };
   } catch {
     return null;
   }
@@ -103,6 +111,7 @@ export function mergeProgress(local: Progress, incoming: Progress): Progress {
   return {
     ...local,
     done,
+    decl: { ...(local.decl ?? {}), ...(incoming.decl ?? {}) },
     act,
     q: mergeScores(local.q, incoming.q),
     drills: mergeScores(local.drills, incoming.drills),
@@ -110,5 +119,10 @@ export function mergeProgress(local: Progress, incoming: Progress): Progress {
 }
 
 export function hasProgress(progress: Progress): boolean {
-  return Object.keys(progress.done).length > 0 || Object.keys(progress.act ?? {}).length > 0 || Object.keys(progress.q ?? {}).length > 0;
+  return (
+    Object.keys(progress.done).length > 0 ||
+    Object.keys(progress.act ?? {}).length > 0 ||
+    Object.keys(progress.q ?? {}).length > 0 ||
+    Object.keys(progress.decl ?? {}).length > 0
+  );
 }

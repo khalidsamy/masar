@@ -48,11 +48,12 @@ function normalize(raw: unknown, videoId: string): WatchState | null {
 }
 
 /**
- * The student's own word that they watched on YouTube because the player would not load.
- * Device only, like the watch record itself, and never counted as measured coverage: the page
- * reads it only to stop a broken player from locking a lesson for good, and says so on screen.
+ * The student's own word that they watched on YouTube because the player would not load. It now
+ * lives in the progress record itself, so it travels with the progress code and reads as declared
+ * wherever progress is shown. This reads the older device-only marker so an unlock given before
+ * that change is not lost on the next visit.
  */
-export function loadSelfDeclared(lessonId: string): boolean {
+export function loadLegacyDeclared(lessonId: string): boolean {
   try {
     return localStorage.getItem('m_selfwatch_' + lessonId) === '1';
   } catch {
@@ -60,12 +61,26 @@ export function loadSelfDeclared(lessonId: string): boolean {
   }
 }
 
-export function setSelfDeclared(lessonId: string): boolean {
+const triesKey = (id: string): string => 'm_watchtry_' + id;
+
+/**
+ * Failed attempts kept across a reload. A student whose video will not load is exactly the one who
+ * reloads, so the retry that earns the escape line has to survive one.
+ */
+export function loadTries(lessonId: string): number {
   try {
-    localStorage.setItem('m_selfwatch_' + lessonId, '1');
-    return true;
+    const raw = Number(localStorage.getItem(triesKey(lessonId)));
+    return Number.isFinite(raw) && raw > 0 ? Math.min(99, Math.floor(raw)) : 0;
   } catch {
-    return false;
+    return 0;
+  }
+}
+
+export function saveTries(lessonId: string, count: number): void {
+  try {
+    localStorage.setItem(triesKey(lessonId), String(Math.min(99, Math.max(0, Math.floor(count)))));
+  } catch {
+    /* storage blocked: the count lasts for this visit only */
   }
 }
 

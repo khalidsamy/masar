@@ -258,7 +258,10 @@ export default function Profile({ lang, prog, setProg }: ProfileProps) {
             {lessons.map((lesson) => {
               const score = quiz[lesson.id];
               const percent = score ? Math.round((100 * score.ok) / score.n) : prog.done[lesson.id] ? 100 : 0;
-              const label = score ? score.ok + '/' + score.n : prog.done[lesson.id] ? t('me_doneonly') : t('me_none');
+              const declared = Boolean(prog.decl?.[lesson.id]);
+              const base = score ? score.ok + '/' + score.n : prog.done[lesson.id] ? t('me_doneonly') : t('me_none');
+              // Plain words, no warning colour: the record says how the unlock was earned.
+              const label = declared ? base + ' · ' + bi('الفتح بإقرارك', 'unlock declared') : base;
               return (
                 <div className="skl" key={lesson.id}>
                   <div className="skh"><b>{tr(lesson.title, lang)}</b><small>{label}</small></div>

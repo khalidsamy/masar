@@ -61,11 +61,15 @@ export function progressText(progress: Progress, lang: Lang): string {
   const done = lessons.filter((l) => progress.done[l.id]).length;
   const code = exportCode(progress);
   const date = todayKey();
+  // Say plainly which unlocks were the student's word rather than measured coverage: the file is
+  // the record of how the work was earned, so it must not read better than it was.
+  const declared = lessons.filter((l) => progress.decl?.[l.id]).map((l) => (typeof l.title === 'string' ? l.title : l.title[lang]));
   if (lang === 'ar') {
     return [
       'مسار: نسخة من تقدمي',
       'تاريخ النسخة: ' + date,
       'الدروس الخالصة: ' + done + ' من ' + lessons.length,
+      ...(declared.length ? ['دروس اتفتحت بإقرارك إنت مش بقياس من الصفحة: ' + declared.join('، ')] : []),
       '',
       'تقدمك محفوظ على الجهاز اللي بتذاكر عليه بس. لو غيّرت الجهاز أو مسحت بيانات المتصفح هيضيع.',
       'عشان ترجّعه: افتح موقع مسار، ادخل على بروفايلي، الصق الكود اللي تحت في خانة "عندك كود؟" واضغط استورد.',
@@ -80,6 +84,7 @@ export function progressText(progress: Progress, lang: Lang): string {
     'Masar: my progress copy',
     'Copy date: ' + date,
     'Finished lessons: ' + done + ' of ' + lessons.length,
+    ...(declared.length ? ['Lessons unlocked by your own word, not measured on the page: ' + declared.join(', ')] : []),
     '',
     'Your progress is saved only on the device you study on. If you change devices or clear browser data it is lost.',
     'To restore it: open Masar, go to My profile, paste the code below into "Have a code?" and press Import.',
