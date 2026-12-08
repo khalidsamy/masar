@@ -109,6 +109,7 @@ function LessonVideo({
       if (!ready && !gone) giveUp();
     }, 20000);
     let counted = false;
+    let onVisible: (() => void) | null = null;
     let last: number | null = null;
     let lastAt = 0;
     let state = loadWatch(lessonId, id);
@@ -150,6 +151,10 @@ function LessonVideo({
               // watchdog failure read as the first one and the line would never appear. The count
               // clears on real playback instead, further down.
               setFailed(false);
+              onVisible = (): void => {
+                if (!document.hidden) readyAt = Date.now();
+              };
+              document.addEventListener('visibilitychange', onVisible);
               timer = window.setInterval(() => {
                 const current = player;
                 if (!current || typeof current.getCurrentTime !== 'function') return;
@@ -161,6 +166,12 @@ function LessonVideo({
                   setFailures(0);
                 }
                 if (!started) {
+                  // A hidden tab throttles timers, so the wall clock keeps running while the
+                  // student is somewhere else. That is not their failure: the window restarts.
+                  if (typeof document !== 'undefined' && document.hidden) {
+                    readyAt = Date.now();
+                    return;
+                  }
                   const playerState = typeof current.getPlayerState === 'function' ? current.getPlayerState() : 0;
                   // Only playing or buffering with a position that never moves is stuck. Unstarted,
                   // cued, paused or ended means the student is in control of a working player, so
@@ -219,6 +230,7 @@ function LessonVideo({
       gone = true;
       window.clearTimeout(readyTimer);
       window.clearInterval(timer);
+      if (onVisible) document.removeEventListener('visibilitychange', onVisible);
       try {
         player?.destroy();
       } catch {

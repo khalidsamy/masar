@@ -62,6 +62,9 @@ export function loadLegacyDeclared(lessonId: string): boolean {
 }
 
 const triesKey = (id: string): string => 'm_watchtry_' + id;
+const triesAtKey = (id: string): string => 'm_watchtryat_' + id;
+/** A failure from another day says nothing about this one, so the count expires. */
+const TRIES_TTL_MS = 24 * 60 * 60 * 1000;
 
 /**
  * Failed attempts kept across a reload. A student whose video will not load is exactly the one who
@@ -70,7 +73,14 @@ const triesKey = (id: string): string => 'm_watchtry_' + id;
 export function loadTries(lessonId: string): number {
   try {
     const raw = Number(localStorage.getItem(triesKey(lessonId)));
-    return Number.isFinite(raw) && raw > 0 ? Math.min(99, Math.floor(raw)) : 0;
+    if (!Number.isFinite(raw) || raw <= 0) return 0;
+    const at = Number(localStorage.getItem(triesAtKey(lessonId)));
+    if (!Number.isFinite(at) || at <= 0 || Date.now() - at > TRIES_TTL_MS) {
+      localStorage.removeItem(triesKey(lessonId));
+      localStorage.removeItem(triesAtKey(lessonId));
+      return 0;
+    }
+    return Math.min(99, Math.floor(raw));
   } catch {
     return 0;
   }
@@ -78,7 +88,14 @@ export function loadTries(lessonId: string): number {
 
 export function saveTries(lessonId: string, count: number): void {
   try {
-    localStorage.setItem(triesKey(lessonId), String(Math.min(99, Math.max(0, Math.floor(count)))));
+    const next = Math.min(99, Math.max(0, Math.floor(count)));
+    if (next === 0) {
+      localStorage.removeItem(triesKey(lessonId));
+      localStorage.removeItem(triesAtKey(lessonId));
+      return;
+    }
+    localStorage.setItem(triesKey(lessonId), String(next));
+    localStorage.setItem(triesAtKey(lessonId), String(Date.now()));
   } catch {
     /* storage blocked: the count lasts for this visit only */
   }
