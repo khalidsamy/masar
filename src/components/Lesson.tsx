@@ -85,7 +85,10 @@ function LessonVideo({
   onSelfDeclared: () => void;
 }) {
   const [play, setPlay] = useState(false);
-  const [attempt, setAttempt] = useState(() => loadTries(lessonId));
+  const [attempt, setAttempt] = useState(0);
+  // Real failures only, kept across a reload: the escape line needs two of them, and a successful
+  // load clears the count so a slow moment weeks ago cannot resurface as a failure today.
+  const [failures, setFailures] = useState(() => loadTries(lessonId));
   const [failed, setFailed] = useState(false);
   const holder = useRef<HTMLDivElement | null>(null);
   const report = useRef(onWatch);
@@ -105,6 +108,7 @@ function LessonVideo({
     const readyTimer = window.setTimeout(() => {
       if (!ready && !gone) giveUp();
     }, 20000);
+    let counted = false;
     let last: number | null = null;
     let lastAt = 0;
     let state = loadWatch(lessonId, id);
@@ -113,6 +117,14 @@ function LessonVideo({
     report.current(watchedFraction(state));
     const giveUp = (): void => {
       ytApi = null;
+      if (!counted) {
+        counted = true;
+        setFailures((count) => {
+          const next = count + 1;
+          saveTries(lessonId, next);
+          return next;
+        });
+      }
       setFailed(true);
     };
     void loadYT()
@@ -129,6 +141,11 @@ function LessonVideo({
             onReady: () => {
               ready = true;
               window.clearTimeout(readyTimer);
+              // The player works, so no earlier failure counts any more, and a failure state that
+              // was showing because the player was merely slow is taken away again.
+              saveTries(lessonId, 0);
+              setFailures(0);
+              setFailed(false);
               timer = window.setInterval(() => {
                 const current = player;
                 if (!current || typeof current.getCurrentTime !== 'function') return;
@@ -194,22 +211,19 @@ function LessonVideo({
               className="btn sm"
               onClick={() => {
                 setFailed(false);
-                setAttempt((count) => {
-                  saveTries(lessonId, count + 1);
-                  return count + 1;
-                });
+                setAttempt((count) => count + 1);
               }}
             >
               {lang === 'ar' ? 'جرّب تاني' : 'Try again'}
             </button>
             {/* Offered only after a retry has failed too: a slow player must never show this, and a
                 student whose video will not load must not be locked out of the lesson for good. */}
-            {attempt >= 1 && (
+            {failures >= 2 && (
               <button type="button" className="plink" onClick={onSelfDeclared}>
                 {lang === 'ar' ? 'شفت الفيديو على YouTube وعايز أكمل' : 'I watched it on YouTube and want to continue'}
               </button>
             )}
-            {attempt >= 1 && (
+            {failures >= 2 && (
               <p className="lvnote">
                 {lang === 'ar'
                   ? 'لو دوست على السطر ده، التدريب هيفتح بإقرارك إنت، مش بقياس من الصفحة، والكلام ده بيتحفظ على الجهاز ده بس.'
