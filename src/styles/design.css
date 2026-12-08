@@ -414,6 +414,7 @@ main#app{flex:1; width:100%; max-width:var(--container); margin-inline:auto;
   color:var(--primary); font:inherit; font-size:var(--text-sm); font-weight:600; text-decoration:underline; cursor:pointer}
 .pstep{color:var(--text-muted)}
 .psum{margin-block:var(--space-4) 0; color:var(--text-secondary); font-size:var(--text-sm)}
+.psum.warn{color:var(--danger-text, #b3261e)}
 .lsec{border:var(--border-w) solid var(--border); border-radius:var(--radius-md);
   background:var(--surface-raised); padding:var(--space-6); margin-block:0 var(--space-6)}
 .lsec>h2:first-child,.lsec>h3:first-child{margin-block-start:0}

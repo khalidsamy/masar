@@ -251,22 +251,46 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
   const locked = needsWatch && watched < WATCH_TARGET;
   const [tip, setTip] = useState<{ id: SectionId; label: string; x: number; y: number } | null>(null);
   const practiceItems = PRACTICE[lesson.id] ?? [];
-  const [practiceStore, setPracticeStore] = useState<{ id: string; rec: PracticeRecord; broken: boolean; legacy: boolean }>(
-    { id: lesson.id, rec: emptyRecord(), broken: false, legacy: false },
-  );
+  const [practiceStore, setPracticeStore] = useState<{
+    id: string;
+    rec: PracticeRecord;
+    broken: boolean;
+    legacy: boolean;
+    unsavable: boolean;
+  }>({ id: lesson.id, rec: emptyRecord(), broken: false, legacy: false, unsavable: false });
+  const [practiceUnsaved, setPracticeUnsaved] = useState(false);
   useEffect(() => {
     const loaded = loadPractice(lesson.id);
-    setPracticeStore({ id: lesson.id, rec: loaded.record, broken: loaded.broken, legacy: loaded.legacy });
+    setPracticeStore({
+      id: lesson.id,
+      rec: loaded.record,
+      broken: loaded.broken,
+      legacy: loaded.legacy,
+      unsavable: loaded.unsavable,
+    });
+    setPracticeUnsaved(false);
   }, [lesson.id]);
   // Only trust the stored practice for the lesson on screen: a stale record from the previous
   // lesson must never open this lesson's quiz.
   const practiceNow = practiceStore.id === lesson.id
     ? practiceStore
-    : { id: lesson.id, rec: emptyRecord(), broken: false, legacy: false };
-  const practiceSummary = summarize(practiceItems, practiceNow.rec, practiceNow.broken, practiceNow.legacy);
+    : { id: lesson.id, rec: emptyRecord(), broken: false, legacy: false, unsavable: false };
+  const practiceSummary = summarize(
+    practiceItems,
+    practiceNow.rec,
+    practiceNow.broken,
+    practiceNow.legacy,
+    practiceNow.unsavable || (practiceStore.id === lesson.id && practiceUnsaved),
+  );
   const practiceDone = Boolean(prog.done[lesson.id]) || practiceSummary.done;
   const setPracticeRecord = (next: PracticeRecord): void => {
-    setPracticeStore({ id: lesson.id, rec: next, broken: false, legacy: practiceNow.legacy });
+    setPracticeStore({
+      id: lesson.id,
+      rec: next,
+      broken: false,
+      legacy: practiceNow.legacy,
+      unsavable: practiceNow.unsavable,
+    });
   };
   useEffect(() => {
     if (!tip) return;
@@ -642,7 +666,10 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
               items={practiceItems}
               record={practiceNow.rec}
               broken={practiceNow.broken}
+              legacy={practiceNow.legacy}
+              unsavable={practiceNow.unsavable || (practiceStore.id === lesson.id && practiceUnsaved)}
               onRecord={setPracticeRecord}
+              onUnsaved={() => setPracticeUnsaved(true)}
             />
           ) : (
             <>

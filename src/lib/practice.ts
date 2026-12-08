@@ -12,6 +12,8 @@ export interface ItemRecord {
   tries: number;
   ok: boolean;
   revealed: boolean;
+  /** What the student typed for a log item, kept so it survives a reload. Capped at ENTRY_MAX. */
+  entry?: string;
 }
 
 export interface PracticeRecord {
@@ -31,11 +33,48 @@ export interface PracticeSummary {
   done: boolean;
   /** The stored record exists but cannot be read, so the gate passes and the page says so. */
   broken: boolean;
+  /** An old build's "pressed the button" flag is set for this lesson. */
+  legacy: boolean;
+  /** This browser refuses to store anything, so nothing here can lock the quiz. */
+  unsavable: boolean;
 }
+
+/** Longest log entry kept: a number never needs more, and a stray paste must not fill the quota. */
+export const ENTRY_MAX = 40;
 
 export const emptyRecord = (): PracticeRecord => ({ v: PRACTICE_VERSION, items: {} });
 
-export function loadPractice(lessonId: string): { record: PracticeRecord; broken: boolean; legacy: boolean } {
+const isValidRow = (row: unknown): row is ItemRecord => {
+  if (!row || typeof row !== 'object') return false;
+  const candidate = row as Record<string, unknown>;
+  return (
+    typeof candidate.tries === 'number' &&
+    Number.isFinite(candidate.tries) &&
+    typeof candidate.ok === 'boolean' &&
+    typeof candidate.revealed === 'boolean' &&
+    (candidate.entry === undefined || typeof candidate.entry === 'string')
+  );
+};
+
+/** Writes and removes a throwaway key: false when this browser will not store anything at all. */
+export function canSave(lessonId: string): boolean {
+  const probe = PREFIX + lessonId + '_probe';
+  try {
+    localStorage.setItem(probe, '1');
+    localStorage.removeItem(probe);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function loadPractice(lessonId: string): {
+  record: PracticeRecord;
+  broken: boolean;
+  legacy: boolean;
+  unsavable: boolean;
+} {
+  const unsavable = !canSave(lessonId);
   let legacy = false;
   try {
     legacy = localStorage.getItem(LEGACY_PREFIX + lessonId) === '1';
@@ -44,14 +83,17 @@ export function loadPractice(lessonId: string): { record: PracticeRecord; broken
   }
   try {
     const raw = localStorage.getItem(PREFIX + lessonId);
-    if (!raw) return { record: emptyRecord(), broken: false, legacy };
+    if (!raw) return { record: emptyRecord(), broken: false, legacy, unsavable };
     const parsed = JSON.parse(raw) as PracticeRecord;
     if (!parsed || parsed.v !== PRACTICE_VERSION || !parsed.items || typeof parsed.items !== 'object') {
-      return { record: emptyRecord(), broken: true, legacy };
+      return { record: emptyRecord(), broken: true, legacy, unsavable };
     }
-    return { record: parsed, broken: false, legacy };
+    for (const key of Object.keys(parsed.items)) {
+      if (!isValidRow(parsed.items[key])) return { record: emptyRecord(), broken: true, legacy, unsavable };
+    }
+    return { record: parsed, broken: false, legacy, unsavable };
   } catch {
-    return { record: emptyRecord(), broken: true, legacy };
+    return { record: emptyRecord(), broken: true, legacy, unsavable };
   }
 }
 
@@ -67,18 +109,27 @@ export function savePractice(lessonId: string, record: PracticeRecord): boolean 
 export function itemState(item: PracticeItem, record: PracticeRecord): ItemState {
   const row = record.items[item.id];
   if (!row) return 'open';
-  if (row.ok) return 'solved';
+  // A revealed item is never reported as solved, even if the student then types the answer in.
   if (row.revealed) return 'revealed';
-  if (item.kind === 'log' && row.tries > 0) return 'logged';
+  if (row.ok) return 'solved';
+  if (item.kind === 'log' && (row.entry !== undefined || row.tries > 0)) return 'logged';
   return 'open';
 }
 
-export function summarize(items: PracticeItem[], record: PracticeRecord, broken: boolean, legacy = false): PracticeSummary {
+export function summarize(
+  items: PracticeItem[],
+  record: PracticeRecord,
+  broken: boolean,
+  legacy = false,
+  unsavable = false,
+): PracticeSummary {
   const counts = { solved: 0, logged: 0, revealed: 0, open: 0 };
   for (const item of items) counts[itemState(item, record)] += 1;
   const total = items.length;
-  const done = total === 0 || broken || legacy || counts.open === 0;
-  return { ...counts, total, done, broken };
+  // Fail-open: a record we cannot read, an old flag, or a browser that cannot store anything
+  // never holds the quiz shut.
+  const done = total === 0 || broken || legacy || unsavable || counts.open === 0;
+  return { ...counts, total, done, broken, legacy, unsavable };
 }
 
 /** Reads digits typed on any Arabic or Persian keyboard, and Arabic separators. */
@@ -99,8 +150,18 @@ export function checkNumber(item: PracticeItem, input: string): boolean {
   return Math.abs(value - item.value) <= tolerance + 1e-9;
 }
 
+/** The reason line for this wrong answer, matched on the number itself so Arabic digits still hit. */
 export function wrongReason(item: PracticeItem, input: string, choice: number | null): PracticeWrong | null {
-  const key = item.kind === 'choice' ? (choice === null ? null : String(choice)) : input.trim();
-  if (key === null) return null;
-  return item.wrong.find((row) => row.match === key) ?? null;
+  if (item.kind === 'choice') {
+    if (choice === null) return null;
+    return item.wrong.find((row) => row.match === String(choice)) ?? null;
+  }
+  const value = normalizeNumber(input);
+  if (value === null) return null;
+  return (
+    item.wrong.find((row) => {
+      const known = normalizeNumber(row.match);
+      return known !== null && Math.abs(known - value) < 1e-9;
+    }) ?? null
+  );
 }
