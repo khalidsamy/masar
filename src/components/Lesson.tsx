@@ -166,7 +166,10 @@ function LessonVideo({
                   // cued, paused or ended means the student is in control of a working player, so
                   // the watchdog window restarts rather than counting against them.
                   if (playerState === 1 || playerState === 3) {
-                    if (Date.now() - readyAt > 30000) {
+                    // Buffering gets a longer window than playing: a slow connection is not a
+                    // failure yet, and the escape line should not appear for one.
+                    const limit = playerState === 3 ? 60000 : 30000;
+                    if (Date.now() - readyAt > limit) {
                       window.clearInterval(timer);
                       if (!gone) giveUp();
                       return;
