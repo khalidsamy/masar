@@ -89,7 +89,8 @@ export default function Drills({ lessonId, lang, setProg }: DrillsProps) {
           </div>
         );
       })}
-      <p className="note">{bi('خلصت', 'Solved')}: {solved} / {drills.length}</p>
+      {/* A bare pair around a slash reverses in an Arabic line, so each language writes its own phrase. */}
+      <p className="note">{bi(`خلصت ${solved} من ${drills.length}`, `Solved ${solved} of ${drills.length}`)}</p>
     </section>
   );
 }

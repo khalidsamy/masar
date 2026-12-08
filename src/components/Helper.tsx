@@ -200,7 +200,7 @@ export default function Helper({ lesson, lang }: HelperProps) {
           {tutor && active ? (
             <div className="aitutor" aria-live="polite">
               <div className="aitbar">
-                <span>{bi('الخطوة', 'Step')} {stepIndex + 1} / {steps.length}</span>
+                <span>{bi(`الخطوة ${stepIndex + 1} من ${steps.length}`, `Step ${stepIndex + 1} of ${steps.length}`)}</span>
                 <div className="aitprog"><span style={{ width: Math.round(((stepIndex + 1) / steps.length) * 100) + '%' }} /></div>
               </div>
               <h4>{active.title}</h4>

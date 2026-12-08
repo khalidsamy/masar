@@ -60,7 +60,7 @@ export default function Home({ lang, t, prog }: HomeProps) {
               <div className="hprog">
                 <div className="hprog-h">
                   <span>{t('prog')}</span>
-                  <b>{done}/{lessons.length} · {pct}%{streak > 0 ? ' · ' + streak + ' ' + t('me_streak') : ''}</b>
+                  <b><span className="num-run">{done}/{lessons.length}</span> · {pct}%{streak > 0 ? ' · ' + streak + ' ' + t('me_streak') : ''}</b>
                 </div>
                 <div className="hprog-bar"><span style={{ width: pct + '%' }} /></div>
                 <a href="/me/">{t('nav_me')} ←</a>
