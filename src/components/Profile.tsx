@@ -148,6 +148,7 @@ export default function Profile({ lang, prog, setProg }: ProfileProps) {
     <div className="pf">
       <aside className="pf-side">
         <section className="mehero">
+          <h1 className="sr">{bi('بروفايلي وتقدمي', 'My profile and progress')}</h1>
           <div className="meav" style={{ background: AV_COLORS[avatar] }}>{initial}</div>
           <div className="mei">
             <input
