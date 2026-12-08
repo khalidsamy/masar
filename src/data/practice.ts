@@ -18,7 +18,7 @@ export const PRACTICE: Record<string, PracticeItem[]> = {
         ar: '1001 صف في Excel (1000 عطر + صف عناوين)، و10 أعمدة من A إلى J.',
         en: '1001 rows in Excel (1000 perfumes plus a header row), and 10 columns from A to J.',
       },
-      right: { ar: 'صح. 1001 صف، وده اللي بيأكد إن الملف كامل.', en: 'Right. 1001 rows, which is what tells you the file is complete.' },
+      right: { ar: '1001 صف، وده اللي بيأكد إن الملف كامل.', en: '1001 rows, which is what tells you the file is complete.' },
       wrong: [
         {
           match: '1000',
@@ -46,7 +46,7 @@ export const PRACTICE: Record<string, PracticeItem[]> = {
       tolerance: 0,
       unit: { ar: 'عطر', en: 'perfumes' },
       show: { ar: '285 عطر.', en: '285 perfumes.' },
-      right: { ar: 'صح. 285 عطر من نوع Eau de Parfum.', en: 'Right. 285 perfumes of type Eau de Parfum.' },
+      right: { ar: '285 عطر من نوع Eau de Parfum.', en: '285 perfumes of type Eau de Parfum.' },
       wrong: [
         {
           match: '444',
@@ -71,7 +71,7 @@ export const PRACTICE: Record<string, PracticeItem[]> = {
       tolerance: 0,
       unit: { ar: 'عطر', en: 'perfumes' },
       show: { ar: '67 عطر.', en: '67 perfumes.' },
-      right: { ar: 'صح. 67 عطر فوق 100.', en: 'Right. 67 perfumes above 100.' },
+      right: { ar: '67 عطر فوق 100.', en: '67 perfumes above 100.' },
       wrong: [
         {
           match: '66',
@@ -99,7 +99,7 @@ export const PRACTICE: Record<string, PracticeItem[]> = {
       ],
       answer: 0,
       show: { ar: 'Creed، Aventus by Creed 3.3 oz، بسعر 259.09.', en: 'Creed, Aventus by Creed 3.3 oz, at 259.09.' },
-      right: { ar: 'صح. Creed Aventus بسعر 259.09.', en: 'Right. Creed Aventus at 259.09.' },
+      right: { ar: 'Creed Aventus بسعر 259.09.', en: 'Creed Aventus at 259.09.' },
       wrong: [
         {
           match: '1',
@@ -127,7 +127,7 @@ export const PRACTICE: Record<string, PracticeItem[]> = {
         ar: '66 عطر. وده أول دليل إن فيه قيم مش أسماء براندات حقيقية، وهنشيلها في درس التنظيف.',
         en: '66 perfumes. That is the first sign some values are not real brand names, and we remove them in the cleaning lesson.',
       },
-      right: { ar: 'صح. 66 عطر، ودي أول مشكلة حقيقية في الداتا.', en: 'Right. 66 perfumes, and that is the first real problem in the data.' },
+      right: { ar: '66 عطر، ودي أول مشكلة حقيقية في الداتا.', en: '66 perfumes, and that is the first real problem in the data.' },
       wrong: [
         {
           match: '111',
@@ -157,8 +157,8 @@ export const PRACTICE: Record<string, PracticeItem[]> = {
         en: '3 items: Dior and DIOR count as one, Dior with the trailing space is its own item, and Christian Dior is its own.',
       },
       right: {
-        ar: 'صح. 3 عناصر، وده بيثبت إن المسافة الزيادة بتعمل قيمة جديدة في الفلتر والـ Pivot.',
-        en: 'Right. 3 items, which proves an extra space makes a new value in a filter and a pivot.',
+        ar: '3 عناصر، وده بيثبت إن المسافة الزيادة بتعمل قيمة جديدة في الفلتر والـ Pivot.',
+        en: '3 items, which proves an extra space makes a new value in a filter and a pivot.',
       },
       wrong: [
         {
@@ -197,8 +197,8 @@ export const PRACTICE: Record<string, PracticeItem[]> = {
         en: '30 rows go, and 970 stay. Excel compares text without caring about upper and lower case, so a title that repeats with the same brand is removed.',
       },
       right: {
-        ar: 'صح. 30 صف، ويفضل 970. والرقم ده اللي تكتبه في ورقة الـ Log.',
-        en: 'Right. 30 rows, leaving 970. That is the number you write on the Log sheet.',
+        ar: '30 صف، ويفضل 970. والرقم ده اللي تكتبه في ورقة الـ Log.',
+        en: '30 rows, leaving 970. That is the number you write on the Log sheet.',
       },
       wrong: [
         {
@@ -244,8 +244,8 @@ export const PRACTICE: Record<string, PracticeItem[]> = {
         en: '111 empty cells in available, and the status bar says 111 of 1000 records found.',
       },
       right: {
-        ar: 'صح. 111 خلية، وده الرقم اللي بيثبت إن العمود ناقص جزء كبير منه.',
-        en: 'Right. 111 cells, which shows a big part of the column is missing.',
+        ar: '111 خلية، وده الرقم اللي بيثبت إن العمود ناقص جزء كبير منه.',
+        en: '111 cells, which shows a big part of the column is missing.',
       },
       wrong: [
         {
@@ -284,8 +284,8 @@ export const PRACTICE: Record<string, PracticeItem[]> = {
         en: '53 empty cells in lastUpdated, far fewer than available, so the date column is missing in only 53 rows.',
       },
       right: {
-        ar: 'صح. 53 خلية، وده اللي بيوريك إن كل عمود ليه نسبة نقص مختلفة.',
-        en: 'Right. 53 cells, which shows every column has a different amount missing.',
+        ar: '53 خلية، وده اللي بيوريك إن كل عمود ليه نسبة نقص مختلفة.',
+        en: '53 cells, which shows every column has a different amount missing.',
       },
       wrong: [
         {
@@ -323,8 +323,8 @@ export const PRACTICE: Record<string, PracticeItem[]> = {
         en: 'Zero. TRIM returns text, and COUNT counts numbers only. Changing Number Format does not turn text into a number, because it changes the look, not the type. A real conversion needs Text to Columns, =VALUE, or multiplying the column by 1, and only then does COUNT return 1000 over the data rows without the header, matching COUNTA.',
       },
       right: {
-        ar: 'صح. صفر، وده الفرق اللي بيوقف SUM والـ Pivot على عمود نص.',
-        en: 'Right. Zero, and that is the difference that stops SUM and a pivot working on a text column.',
+        ar: 'صفر، وده الفرق اللي بيوقف SUM والـ Pivot على عمود نص.',
+        en: 'Zero, and that is the difference that stops SUM and a pivot working on a text column.',
       },
       wrong: [
         {
