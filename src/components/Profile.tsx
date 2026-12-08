@@ -261,7 +261,7 @@ export default function Profile({ lang, prog, setProg }: ProfileProps) {
               const declared = Boolean(prog.decl?.[lesson.id]);
               const base = score ? score.ok + '/' + score.n : prog.done[lesson.id] ? t('me_doneonly') : t('me_none');
               // Plain words, no warning colour: the record says how the unlock was earned.
-              const label = declared ? base + ' · ' + bi('الفتح بإقرارك', 'unlock declared') : base;
+              const label = declared ? base + ' · ' + bi('فتحته بكلامك', 'opened on your word') : base;
               return (
                 <div className="skl" key={lesson.id}>
                   <div className="skh"><b>{tr(lesson.title, lang)}</b><small>{label}</small></div>

@@ -141,6 +141,10 @@ function LessonVideo({
             onReady: () => {
               ready = true;
               window.clearTimeout(readyTimer);
+              // Ready but never playing is its own dead end: the player loaded, the media never
+              // starts, no error fires. A watchdog on a position that never moves closes it.
+              const readyAt = Date.now();
+              let started = false;
               // The player works, so no earlier failure counts any more, and a failure state that
               // was showing because the player was merely slow is taken away again.
               saveTries(lessonId, 0);
@@ -150,6 +154,17 @@ function LessonVideo({
                 const current = player;
                 if (!current || typeof current.getCurrentTime !== 'function') return;
                 const at = current.getCurrentTime();
+                if (at > 0.5) started = true;
+                if (!started && Date.now() - readyAt > 30000) {
+                  const playerState = typeof current.getPlayerState === 'function' ? current.getPlayerState() : 0;
+                  // Paused by the student means they are in control, not stuck.
+                  if (playerState === 2) started = true;
+                  else {
+                    window.clearInterval(timer);
+                    if (!gone) giveUp();
+                    return;
+                  }
+                }
                 const now = Date.now();
                 const playing = typeof current.getPlayerState === 'function' && current.getPlayerState() === 1;
                 if (playing && last !== null && at > last) {
@@ -220,13 +235,13 @@ function LessonVideo({
                 student whose video will not load must not be locked out of the lesson for good. */}
             {failures >= 2 && (
               <button type="button" className="plink" onClick={onSelfDeclared}>
-                {lang === 'ar' ? 'شفت الفيديو على YouTube وعايز أكمل' : 'I watched it on YouTube and want to continue'}
+                {lang === 'ar' ? 'الفيديو مش راضي يشتغل وعايز أكمل' : 'The video will not play and I want to continue'}
               </button>
             )}
             {failures >= 2 && (
               <p className="lvnote">
                 {lang === 'ar'
-                  ? 'لو دوست على السطر ده، التدريب هيفتح بإقرارك إنت، مش بقياس من الصفحة، والكلام ده بيتحفظ على الجهاز ده بس.'
+                  ? 'لو دوست على السطر ده، التدريب هيفتح بكلامك إنت، مش بقياس من الصفحة، والكلام ده بيتحفظ في سجل تقدمك وبيتنقل مع كود التقدم.'
                   : 'If you take that line, the practice opens on your word rather than on anything this page measured, and that is kept on this device only.'}
               </p>
             )}
@@ -723,8 +738,8 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
           {selfDeclared && !measuredWatch && (
             <p className="psum" role="status">
               {bi(
-                'التدريب مفتوح لأنك قلت إنك اتفرجت على الفيديو على YouTube. ده إقرار منك، مش قياس من الصفحة.',
-                'The practice is open because you told us you watched the video on YouTube. That is your word, not something this page measured.',
+                'التدريب مفتوح لأنك قلت إن الفيديو مش راضي يشتغل وعايز تكمل. ده كلامك إنت، مش قياس من الصفحة.',
+                'The practice is open because you said the video would not play and you wanted to continue. That is your word, not something this page measured.',
               )}
             </p>
           )}
