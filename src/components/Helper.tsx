@@ -200,6 +200,8 @@ export default function Helper({ lesson, lang }: HelperProps) {
           {tutor && active ? (
             <div className="aitutor" aria-live="polite">
               <div className="aitbar">
+                {/* Built per language, never assembled around a slash: two numbers with spaces
+                    around a slash swap order in a right-to-left line. */}
                 <span>{bi(`الخطوة ${stepIndex + 1} من ${steps.length}`, `Step ${stepIndex + 1} of ${steps.length}`)}</span>
                 <div className="aitprog"><span style={{ width: Math.round(((stepIndex + 1) / steps.length) * 100) + '%' }} /></div>
               </div>
