@@ -105,9 +105,17 @@ function LessonVideo({
     // A request that hangs rather than fails would leave a student on a spinner with no way out.
     // Nothing ready after this long counts as a failed player, which offers the retry and the
     // self-declared line behind it.
-    const readyTimer = window.setTimeout(() => {
-      if (!ready && !gone) giveUp();
-    }, 20000);
+    let readyWaited = 0;
+    let readyTick = Date.now();
+    const readyTimer = window.setInterval(() => {
+      const now = Date.now();
+      if (!ready && !document.hidden) readyWaited += now - readyTick;
+      readyTick = now;
+      if (!ready && !gone && readyWaited >= 20000) {
+        window.clearInterval(readyTimer);
+        giveUp();
+      }
+    }, 1000);
     let counted = false;
     let onVisible: (() => void) | null = null;
     let last: number | null = null;
@@ -141,10 +149,11 @@ function LessonVideo({
             },
             onReady: () => {
               ready = true;
-              window.clearTimeout(readyTimer);
+              window.clearInterval(readyTimer);
               // Ready but never playing is its own dead end: the player loaded, the media never
               // starts, no error fires. A watchdog on a position that never moves closes it.
-              let readyAt = Date.now();
+              let waitMs = 0;
+              let tick = Date.now();
               let started = false;
               // A ready player takes a failure box away, but it does not clear the failure count:
               // ready fires even when the media never starts, so clearing here would make every
@@ -152,7 +161,7 @@ function LessonVideo({
               // clears on real playback instead, further down.
               setFailed(false);
               onVisible = (): void => {
-                if (!document.hidden) readyAt = Date.now();
+                tick = Date.now();
               };
               document.addEventListener('visibilitychange', onVisible);
               timer = window.setInterval(() => {
@@ -165,30 +174,29 @@ function LessonVideo({
                   saveTries(lessonId, 0);
                   setFailures(0);
                 }
+                const tickNow = Date.now();
                 if (!started) {
-                  // A hidden tab throttles timers, so the wall clock keeps running while the
-                  // student is somewhere else. That is not their failure: the window restarts.
-                  if (typeof document !== 'undefined' && document.hidden) {
-                    readyAt = Date.now();
-                    return;
-                  }
                   const playerState = typeof current.getPlayerState === 'function' ? current.getPlayerState() : 0;
                   // Only playing or buffering with a position that never moves is stuck. Unstarted,
                   // cued, paused or ended means the student is in control of a working player, so
-                  // the watchdog window restarts rather than counting against them.
+                  // the stalled time goes back to zero rather than counting against them.
                   if (playerState === 1 || playerState === 3) {
+                    // A hidden tab is not a stalled player, and the tab can also throttle this
+                    // timer, so only visible seconds count towards the stalled time.
+                    if (typeof document === 'undefined' || !document.hidden) waitMs += tickNow - tick;
                     // Buffering gets a longer window than playing: a slow connection is not a
                     // failure yet, and the escape line should not appear for one.
                     const limit = playerState === 3 ? 60000 : 30000;
-                    if (Date.now() - readyAt > limit) {
+                    if (waitMs >= limit) {
                       window.clearInterval(timer);
                       if (!gone) giveUp();
                       return;
                     }
                   } else {
-                    readyAt = Date.now();
+                    waitMs = 0;
                   }
                 }
+                tick = tickNow;
                 const now = Date.now();
                 const playing = typeof current.getPlayerState === 'function' && current.getPlayerState() === 1;
                 if (playing && last !== null && at > last) {
@@ -228,7 +236,7 @@ function LessonVideo({
       });
     return () => {
       gone = true;
-      window.clearTimeout(readyTimer);
+      window.clearInterval(readyTimer);
       window.clearInterval(timer);
       if (onVisible) document.removeEventListener('visibilitychange', onVisible);
       try {
