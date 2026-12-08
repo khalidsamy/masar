@@ -143,26 +143,36 @@ function LessonVideo({
               window.clearTimeout(readyTimer);
               // Ready but never playing is its own dead end: the player loaded, the media never
               // starts, no error fires. A watchdog on a position that never moves closes it.
-              const readyAt = Date.now();
+              let readyAt = Date.now();
               let started = false;
-              // The player works, so no earlier failure counts any more, and a failure state that
-              // was showing because the player was merely slow is taken away again.
-              saveTries(lessonId, 0);
-              setFailures(0);
+              // A ready player takes a failure box away, but it does not clear the failure count:
+              // ready fires even when the media never starts, so clearing here would make every
+              // watchdog failure read as the first one and the line would never appear. The count
+              // clears on real playback instead, further down.
               setFailed(false);
               timer = window.setInterval(() => {
                 const current = player;
                 if (!current || typeof current.getCurrentTime !== 'function') return;
                 const at = current.getCurrentTime();
-                if (at > 0.5) started = true;
-                if (!started && Date.now() - readyAt > 30000) {
+                if (at > 0.5 && !started) {
+                  started = true;
+                  // Real playback: no earlier failure counts any more.
+                  saveTries(lessonId, 0);
+                  setFailures(0);
+                }
+                if (!started) {
                   const playerState = typeof current.getPlayerState === 'function' ? current.getPlayerState() : 0;
-                  // Paused by the student means they are in control, not stuck.
-                  if (playerState === 2) started = true;
-                  else {
-                    window.clearInterval(timer);
-                    if (!gone) giveUp();
-                    return;
+                  // Only playing or buffering with a position that never moves is stuck. Unstarted,
+                  // cued, paused or ended means the student is in control of a working player, so
+                  // the watchdog window restarts rather than counting against them.
+                  if (playerState === 1 || playerState === 3) {
+                    if (Date.now() - readyAt > 30000) {
+                      window.clearInterval(timer);
+                      if (!gone) giveUp();
+                      return;
+                    }
+                  } else {
+                    readyAt = Date.now();
                   }
                 }
                 const now = Date.now();
