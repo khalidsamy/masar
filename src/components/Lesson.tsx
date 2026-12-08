@@ -3,16 +3,10 @@ import type { ReactNode } from 'react';
 import { addTime, saveProg, tr, trList, ytId } from '../lib/store';
 import { navigate, pathForLesson } from '../lib/routes';
 import { countLessonDone, countLessonView } from '../lib/count';
-import {
-  WATCH_TARGET,
-  addPlayed,
-  loadPracticeDone,
-  loadWatch,
-  mergeWatch,
-  savePracticeDone,
-  saveWatch,
-  watchedFraction,
-} from '../lib/watch';
+import { WATCH_TARGET, addPlayed, loadWatch, mergeWatch, saveWatch, watchedFraction } from '../lib/watch';
+import { emptyRecord, loadPractice, summarize, type PracticeRecord } from '../lib/practice';
+import { PRACTICE } from '../data/practice';
+import Practice from './Practice';
 import Drills from './Drills';
 import { visibleVideos } from '../lib/videos';
 import { hasAlt, loadPlatform, platformHintSeen, savePlatform } from '../lib/platform';
@@ -255,12 +249,25 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
   const targetPct = Math.round(WATCH_TARGET * 100);
   const needsWatch = Boolean(lesson.embed) && !prog.done[lesson.id];
   const locked = needsWatch && watched < WATCH_TARGET;
-  const [practice, setPractice] = useState<{ id: string; done: boolean }>({ id: lesson.id, done: false });
-  const practiceDone = practice.id === lesson.id && practice.done;
   const [tip, setTip] = useState<{ id: SectionId; label: string; x: number; y: number } | null>(null);
+  const practiceItems = PRACTICE[lesson.id] ?? [];
+  const [practiceStore, setPracticeStore] = useState<{ id: string; rec: PracticeRecord; broken: boolean; legacy: boolean }>(
+    { id: lesson.id, rec: emptyRecord(), broken: false, legacy: false },
+  );
   useEffect(() => {
-    setPractice({ id: lesson.id, done: loadPracticeDone(lesson.id) || Boolean(prog.done[lesson.id]) });
-  }, [lesson.id, prog.done]);
+    const loaded = loadPractice(lesson.id);
+    setPracticeStore({ id: lesson.id, rec: loaded.record, broken: loaded.broken, legacy: loaded.legacy });
+  }, [lesson.id]);
+  // Only trust the stored practice for the lesson on screen: a stale record from the previous
+  // lesson must never open this lesson's quiz.
+  const practiceNow = practiceStore.id === lesson.id
+    ? practiceStore
+    : { id: lesson.id, rec: emptyRecord(), broken: false, legacy: false };
+  const practiceSummary = summarize(practiceItems, practiceNow.rec, practiceNow.broken, practiceNow.legacy);
+  const practiceDone = Boolean(prog.done[lesson.id]) || practiceSummary.done;
+  const setPracticeRecord = (next: PracticeRecord): void => {
+    setPracticeStore({ id: lesson.id, rec: next, broken: false, legacy: practiceNow.legacy });
+  };
   useEffect(() => {
     if (!tip) return;
     const clear = (): void => setTip(null);
@@ -628,29 +635,42 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
               <b>{bi('تمرين الدرس', 'Lesson exercise')}:</b> {tr(lesson.exercise, lang)}
             </div>
           )}
-          {lesson.exerciseTasks && lesson.exerciseTasks.length > 0 && (
-            <ol className="tasks">
-              {lesson.exerciseTasks.map((task, i) => <li key={i}>{tr(task, lang)}</li>)}
-            </ol>
-          )}
-          {lesson.exerciseAnswers && lesson.exerciseAnswers.length > 0 && (
-            <div className="bbox answers" role="group" aria-label={bi('الحل النهائي', 'The answers')}>
-              <p className="bbox-k">{bi('الحل النهائي', 'The answers')}</p>
-              <ol>{lesson.exerciseAnswers.map((item, i) => <li key={i}>{tr(item, lang)}</li>)}</ol>
-            </div>
+          {practiceItems.length > 0 ? (
+            <Practice
+              lessonId={lesson.id}
+              lang={lang}
+              items={practiceItems}
+              record={practiceNow.rec}
+              broken={practiceNow.broken}
+              onRecord={setPracticeRecord}
+            />
+          ) : (
+            <>
+              {lesson.exerciseTasks && lesson.exerciseTasks.length > 0 && (
+                <ol className="tasks">
+                  {lesson.exerciseTasks.map((task, i) => <li key={i}>{tr(task, lang)}</li>)}
+                </ol>
+              )}
+              {lesson.exerciseAnswers && lesson.exerciseAnswers.length > 0 && (
+                <div className="bbox answers" role="group" aria-label={bi('الحل النهائي', 'The answers')}>
+                  <p className="bbox-k">{bi('الحل النهائي', 'The answers')}</p>
+                  <ol>{lesson.exerciseAnswers.map((item, i) => <li key={i}>{tr(item, lang)}</li>)}</ol>
+                </div>
+              )}
+            </>
           )}
           <Drills lessonId={lesson.id} lang={lang} setProg={setProg} />
           <div className="lnext">
             <button
               type="button"
               className="btn next"
+              aria-disabled={practiceDone ? undefined : true}
               onClick={() => {
-                savePracticeDone(lesson.id);
-                setPractice({ id: lesson.id, done: true });
+                if (!practiceDone) return;
                 setSection('quiz');
               }}
             >
-              {bi('دلوقتي اختبر نفسك', 'Now take the quiz')}
+              {practiceDone ? bi('دلوقتي اختبر نفسك', 'Now take the quiz') : bi('كمّل التدريب الأول', 'Finish the practice first')}
             </button>
           </div>
         </section>

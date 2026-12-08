@@ -76,6 +76,38 @@ export interface Progress {
   drills?: Record<string, { ok: number; n: number }>;
 }
 
+export interface PracticeWrong {
+  /** Number answers: the literal value a student is likely to type. Choice answers: the option index as text. */
+  match: string;
+  why: Loc;
+}
+
+export interface PracticeItem {
+  /** Stable id, never an index: records survive a task being added or reordered. */
+  id: string;
+  q: Loc;
+  kind: 'number' | 'choice' | 'log';
+  /** number: the expected value. */
+  value?: number;
+  /** number: accepted distance from value. Counts use 0. */
+  tolerance?: number;
+  /** number: unit word printed after the field, for example "perfume". */
+  unit?: Loc;
+  /** choice: the options and the index of the right one. */
+  options?: Loc[];
+  answer?: number;
+  /** The answer line, shown only when the student reveals it. */
+  show: Loc;
+  /** Feedback when the answer is right. */
+  right: Loc;
+  /** A reason line for each likely wrong answer. */
+  wrong: PracticeWrong[];
+  /** Feedback for a wrong answer that is not in the list above. */
+  fallback: Loc;
+  /** Where to look in the lesson, for example "Step 5: Filter". */
+  step: Loc;
+}
+
 export interface Drill {
   q: Loc;
   ph?: string;
