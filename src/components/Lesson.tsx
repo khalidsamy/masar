@@ -1,8 +1,9 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { addTime, saveProg, tr, trList, ytId } from '../lib/store';
 import { navigate, pathForLesson } from '../lib/routes';
 import { countLessonDone, countLessonView } from '../lib/count';
+import { WATCH_TARGET, addPlayed, loadWatch, mergeWatch, saveWatch, watchedFraction } from '../lib/watch';
 import Drills from './Drills';
 import { visibleVideos } from '../lib/videos';
 import { hasAlt, loadPlatform, platformHintSeen, savePlatform } from '../lib/platform';
@@ -18,22 +19,176 @@ interface LessonProps {
 
 type SectionId = 'learn' | 'practice' | 'quiz' | 'videos' | 'sources';
 
-function LessonVideo({ id, note, lang }: { id: string; note: string; lang: Lang }) {
+interface YTPlayer {
+  getCurrentTime: () => number;
+  getDuration: () => number;
+  getPlayerState: () => number;
+  getPlaybackRate: () => number;
+  destroy: () => void;
+}
+
+interface YTNamespace {
+  Player: new (el: HTMLElement, options: Record<string, unknown>) => YTPlayer;
+}
+
+let ytApi: Promise<YTNamespace> | null = null;
+
+/** The player API is fetched the first time a student presses play, and it can fail: say so. */
+function loadYT(): Promise<YTNamespace> {
+  if (ytApi) return ytApi;
+  ytApi = new Promise<YTNamespace>((resolve, reject) => {
+    const host = window as unknown as { YT?: YTNamespace; onYouTubeIframeAPIReady?: () => void };
+    if (host.YT?.Player) {
+      resolve(host.YT);
+      return;
+    }
+    const fail = (): void => {
+      ytApi = null;
+      reject(new Error('player api unavailable'));
+    };
+    const timer = window.setTimeout(fail, 15000);
+    const previous = host.onYouTubeIframeAPIReady;
+    host.onYouTubeIframeAPIReady = () => {
+      window.clearTimeout(timer);
+      if (typeof previous === 'function') previous();
+      if (host.YT) resolve(host.YT);
+      else fail();
+    };
+    const script = document.createElement('script');
+    script.src = 'https://www.youtube.com/iframe_api';
+    script.async = true;
+    script.onerror = () => {
+      window.clearTimeout(timer);
+      fail();
+    };
+    document.head.appendChild(script);
+  });
+  return ytApi;
+}
+
+function LessonVideo({
+  id,
+  lessonId,
+  note,
+  lang,
+  onWatch,
+}: {
+  id: string;
+  lessonId: string;
+  note: string;
+  lang: Lang;
+  onWatch: (fraction: number) => void;
+}) {
   const [play, setPlay] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [failed, setFailed] = useState(false);
+  const holder = useRef<HTMLDivElement | null>(null);
+  const report = useRef(onWatch);
+  report.current = onWatch;
   const watch = 'https://www.youtube.com/watch?v=' + id;
+
+  useEffect(() => {
+    if (!play) return;
+    const element = holder.current;
+    if (!element) return;
+    let player: YTPlayer | null = null;
+    let timer = 0;
+    let last: number | null = null;
+    let lastAt = 0;
+    let state = loadWatch(lessonId, id);
+    let savedFraction = state?.f ?? 0;
+    let gone = false;
+    report.current(watchedFraction(state));
+    const giveUp = (): void => {
+      ytApi = null;
+      setFailed(true);
+    };
+    void loadYT()
+      .then((YT) => {
+        if (gone) return;
+        player = new YT.Player(element, {
+          videoId: id,
+          host: 'https://www.youtube-nocookie.com',
+          playerVars: { rel: 0, playsinline: 1 },
+          events: {
+            onError: () => {
+              if (!gone) giveUp();
+            },
+            onReady: () => {
+              timer = window.setInterval(() => {
+                const current = player;
+                if (!current || typeof current.getCurrentTime !== 'function') return;
+                const at = current.getCurrentTime();
+                const now = Date.now();
+                const playing = typeof current.getPlayerState === 'function' && current.getPlayerState() === 1;
+                if (playing && last !== null && at > last) {
+                  const rawRate = typeof current.getPlaybackRate === 'function' ? current.getPlaybackRate() : 1;
+                  const rate = Number.isFinite(rawRate) && rawRate > 0 ? Math.min(4, Math.max(0.25, rawRate)) : 1;
+                  const wall = (now - lastAt) / 1000;
+                  const expected = wall * rate;
+                  // A position that moved further than real playback could have is a seek, and a
+                  // seek earns nothing: only a stretch that advanced at playback speed is credited,
+                  // and never more of it than the clock allows. A throttled timer in a background
+                  // tab is safe, because its wall gap grows with the position.
+                  if (at - last <= expected + 0.4) {
+                    const to = Math.min(at, last + expected + 0.2);
+                    const next = addPlayed(state, id, current.getDuration(), last, to);
+                    state = next.state;
+                    // Persist the fraction too, not only the seconds that completed a slot, so a
+                    // reload does not throw away most of a second on every visit.
+                    if (next.changed || Math.abs(state.f - savedFraction) >= 0.2) {
+                      state = mergeWatch(state, loadWatch(lessonId, id)) ?? state;
+                      savedFraction = state.f;
+                      saveWatch(lessonId, state);
+                      report.current(watchedFraction(state));
+                    }
+                  } else {
+                    state = state ? { ...state, f: 0 } : null;
+                  }
+                }
+                last = at;
+                lastAt = now;
+              }, 1000);
+            },
+          },
+        });
+      })
+      .catch(() => {
+        if (!gone) giveUp();
+      });
+    return () => {
+      gone = true;
+      window.clearInterval(timer);
+      try {
+        player?.destroy();
+      } catch {
+        /* the player never got as far as a frame: nothing to tear down */
+      }
+    };
+  }, [play, id, lessonId, attempt]);
+
   return (
     <figure className="lvid">
       <h3 className="lvid-h">{lang === 'ar' ? 'شوف الدرس بالفيديو' : 'Watch the lesson'}</h3>
       <div className="lvbox">
-        {play ? (
-          <iframe
-            src={'https://www.youtube-nocookie.com/embed/' + id + '?rel=0'}
-            title={lang === 'ar' ? 'فيديو الدرس' : 'Lesson video'}
-            loading="lazy"
-            allow="encrypted-media; picture-in-picture; fullscreen"
-            referrerPolicy="strict-origin-when-cross-origin"
-            allowFullScreen
-          />
+        {failed ? (
+          <div className="lvfail">
+            <p>{lang === 'ar' ? 'الفيديو مش راضي يفتح. اتأكد من النت وجرّب تاني.' : 'The video will not load. Check your connection and try again.'}</p>
+            <button
+              type="button"
+              className="btn sm"
+              onClick={() => {
+                setFailed(false);
+                setAttempt((count) => count + 1);
+              }}
+            >
+              {lang === 'ar' ? 'جرّب تاني' : 'Try again'}
+            </button>
+          </div>
+        ) : play ? (
+          <div className="lvframe">
+            <div className="lvholder" ref={holder} />
+          </div>
         ) : (
           <button type="button" className="lvplay" onClick={() => setPlay(true)} aria-label={lang === 'ar' ? 'شغّل فيديو الدرس' : 'Play the lesson video'}>
             <img
@@ -61,6 +216,46 @@ function textOf(v: unknown): string | null {
 
 export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
   const bi = (ar: string, en: string): string => (lang === 'ar' ? ar : en);
+  const videoId = lesson.embed?.id ?? '';
+  // The fraction is kept with the lesson it belongs to, so a lesson change can never inherit the
+  // previous lesson's percentage for a render and open its practice step by mistake.
+  const [watch, setWatch] = useState<{ id: string; fraction: number }>({ id: lesson.id, fraction: 0 });
+  const [storageOk, setStorageOk] = useState(true);
+  const report = useCallback((fraction: number) => setWatch({ id: lesson.id, fraction }), [lesson.id]);
+  useEffect(() => {
+    setWatch({ id: lesson.id, fraction: watchedFraction(loadWatch(lesson.id, videoId)) });
+    try {
+      localStorage.setItem('m_watch_probe', '1');
+      localStorage.removeItem('m_watch_probe');
+      setStorageOk(true);
+    } catch {
+      setStorageOk(false);
+    }
+  }, [lesson.id, videoId]);
+  useEffect(() => {
+    const onStorage = (event: StorageEvent): void => {
+      if (event.key !== 'm_watch_' + lesson.id) return;
+      const fraction = watchedFraction(loadWatch(lesson.id, videoId));
+      setWatch((prev) => (prev.id === lesson.id ? { id: lesson.id, fraction } : prev));
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, [lesson.id, videoId]);
+  const watched = watch.id === lesson.id ? watch.fraction : 0;
+  const watchedPct = Math.min(100, Math.floor((watched * 100) / 5) * 5);
+  const targetPct = Math.round(WATCH_TARGET * 100);
+  const needsWatch = Boolean(lesson.embed) && !prog.done[lesson.id];
+  const locked = needsWatch && watched < WATCH_TARGET;
+  const openSection = (next: SectionId): void => {
+    if (next === 'practice' && locked) return;
+    setSection(next);
+  };
+  const storeNote = storageOk
+    ? ''
+    : bi(
+        ' المتصفح عندك مش بيحفظ تقدم الفيديو، فلو عملت تحديث للصفحة هتحتاج تتفرج تاني.',
+        ' This browser is not saving your video progress, so a page reload means watching again.',
+      );
   const blocks = lesson.body?.[lang] ?? [];
   const lessonUrl = typeof window === 'undefined' ? '' : window.location.origin + pathForLesson(lesson.id);
   const reportHref =
@@ -296,7 +491,15 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
             )}
           </div>
         )}
-        {lesson.embed && <LessonVideo id={lesson.embed.id} note={tr(lesson.embed.note, lang)} lang={lang} />}
+        {lesson.embed && (
+          <LessonVideo
+            id={lesson.embed.id}
+            lessonId={lesson.id}
+            note={tr(lesson.embed.note, lang)}
+            lang={lang}
+            onWatch={report}
+          />
+        )}
         <div className="lactions">
           <p className="lrep">
             <a href={reportHref}>{bi('في حاجة غلط في الدرس؟', 'Something wrong in this lesson?')}</a>
@@ -313,7 +516,7 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
             key={item.id}
             className={'ltab' + (section === item.id ? ' on' : '')}
             aria-current={section === item.id ? 'page' : undefined}
-            onClick={() => setSection(item.id)}
+            onClick={() => openSection(item.id)}
           >
             {item.label}
             {typeof item.count === 'number' && item.count > 0 && <span className="lcount">{item.count}</span>}
@@ -325,9 +528,18 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
         <section className="lsec" id="sec-learn">
           {blocks.map((block, index) => renderBlock(block, index))}
           <div className="lnext">
-            <button type="button" className="btn next" onClick={() => setSection('practice')}>
-              {bi('خلصت الشرح، نروح للتدريب', 'Done reading, go to practice')}
-            </button>
+            {locked ? (
+              <p className="lwatch" id="lwatch-practice" aria-live="polite">
+                {bi(
+                  `زر التدريب بيفتح بعد ما تتفرج على ${targetPct}% من الفيديو. الوقت بيتحسب من التشغيل هنا في الصفحة، مش من النزول لآخر الدرس. إنت عند ${watchedPct}%.${storeNote}`,
+                  `The practice step opens once you have watched ${targetPct}% of the video. Only time that plays here on the page counts, not scrolling to the end. You are at ${watchedPct}%.${storeNote}`,
+                )}
+              </p>
+            ) : (
+              <button type="button" className="btn next" onClick={() => openSection('practice')}>
+                {bi('خلصت الشرح، نروح للتدريب', 'Done reading, go to practice')}
+              </button>
+            )}
           </div>
         </section>
       )}
@@ -441,10 +653,26 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
             ))}
           </ul>
           <div className="lnext">
+            {needsWatch && (
+              <p className="lwatch" id="lwatch-note" aria-live="polite">
+                {locked
+                  ? bi(
+                      `لازم تتفرج على ${targetPct}% من الفيديو قبل ما تعلّم الدرس خلص، والفيديو لازم يتشاف هنا في الصفحة عشان يتحسب. إنت عند ${watchedPct}%.${storeNote}`,
+                      `Watch ${targetPct}% of the video before you can mark the lesson done, and it has to be watched here on the page to count. You are at ${watchedPct}%.${storeNote}`,
+                    )
+                  : bi(
+                      `اتفرجت على ${watchedPct}% من الفيديو، تقدر تعلّم الدرس خلص.`,
+                      `You have watched ${watchedPct}% of the video, so you can mark the lesson done.`,
+                    )}
+              </p>
+            )}
             <a className="btn alt" href="/course/">{bi('كل الدروس', 'All lessons')}</a>
             <button
               className="btn"
+              disabled={locked}
+              aria-describedby={needsWatch ? 'lwatch-note' : undefined}
               onClick={() => {
+                if (locked) return;
                 setProg((prev) => {
                   const next: Progress = { ...prev, done: { ...prev.done, [lesson.id]: true } };
                   saveProg(next);
