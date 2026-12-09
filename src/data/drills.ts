@@ -74,7 +74,7 @@ export const DRILLS: Record<string, Drill[]> = {
       ph: '=SUM(B2:B10)',
       kind: 'short',
       a: ['=sum(b2:b10)', 'sum(b2:b10)'],
-      why: { ar: 'SUM مع النطاق B2:B10، والبداية بـ = عشان Excel يفهمها معادلة.', en: 'SUM over the range B2:B10, starting with = so Excel treats it as a formula.' },
+      why: { ar: 'SUM مع النطاق B2:B10، والبداية بـ \u2066=\u2069 عشان Excel يفهمها معادلة.', en: 'SUM over the range B2:B10, starting with = so Excel treats it as a formula.' },
     },
     {
       q: { ar: 'عايز تسحب المعادلة لتحت والمرجع يفضل ثابت على العمود A والصف 1. إيه الشكل الصح؟', en: 'You want to drag the formula down and keep the reference fixed to column A and row 1. Which is right?' },

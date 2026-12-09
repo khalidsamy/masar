@@ -316,14 +316,14 @@ export const PRACTICE: Record<string, PracticeItem[]> = {
     {
       id: 'l2-count',
       q: {
-        ar: 'بعد ما تلف عمود price بـ TRIM وتستبدل القيم، =COUNT على العمود بيرجّع كام؟',
+        ar: 'بعد ما تلف عمود price بـ TRIM وتستبدل القيم، \u2066=COUNT\u2069 على العمود بيرجّع كام؟',
         en: 'After you fill the price column with TRIM and swap the values in, what does =COUNT return on that column?',
       },
       kind: 'number',
       value: 0,
       tolerance: 0,
       show: {
-        ar: 'صفر. TRIM بترجّع نص، والـ COUNT بيعد الأرقام بس. وتغيير Number Format مش بيحوّل النص لرقم، لأنه بيغيّر الشكل مش نوع القيمة. التحويل الحقيقي بـ Text to Columns أو =VALUE أو إنك تضرب العمود في 1، وبعدها COUNT بيرجع 1000 على صفوف الداتا من غير صف العناوين، ويساوي COUNTA.',
+        ar: 'صفر. TRIM بترجّع نص، والـ COUNT بيعد الأرقام بس. وتغيير Number Format مش بيحوّل النص لرقم، لأنه بيغيّر الشكل مش نوع القيمة. التحويل الحقيقي بـ Text to Columns أو \u2066=VALUE\u2069 أو إنك تضرب العمود في 1، وبعدها COUNT بيرجع 1000 على صفوف الداتا من غير صف العناوين، ويساوي COUNTA.',
         en: 'Zero. TRIM returns text, and COUNT counts numbers only. Changing Number Format does not turn text into a number, because it changes the look, not the type. A real conversion needs Text to Columns, =VALUE, or multiplying the column by 1, and only then does COUNT return 1000 over the data rows without the header, matching COUNTA.',
       },
       right: {
@@ -347,7 +347,7 @@ export const PRACTICE: Record<string, PracticeItem[]> = {
         },
       ],
       fallback: {
-        ar: 'حط =COUNT و =COUNTA جنب بعض على العمود. غيّر الشكل من Number Format وشوف إن الرقمين لسه 0 و1000، وبعدين حوّل القيم فعلاً بـ Text to Columns وشوف إنهم اتساووا.',
+        ar: 'حط \u2066=COUNT\u2069 و \u2066=COUNTA\u2069 جنب بعض على العمود. غيّر الشكل من Number Format وشوف إن الرقمين لسه 0 و1000، وبعدين حوّل القيم فعلاً بـ Text to Columns وشوف إنهم اتساووا.',
         en: 'Put =COUNT and =COUNTA side by side on the column. Change the format with Number Format and watch the two stay 0 and 1000, then convert the values for real with Text to Columns and watch them match.',
       },
       step: { ar: 'الخطوة 2: نظّف المسافات وحوّل الأرقام', en: 'Step 2: Trim spaces and convert numbers' },
