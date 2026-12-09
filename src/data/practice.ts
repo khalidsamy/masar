@@ -42,15 +42,19 @@ export const PRACTICE: Record<string, PracticeItem[]> = {
       id: 'l1-edp',
       q: { ar: 'كام عطر نوعه Eau de Parfum؟', en: 'How many perfumes are Eau de Parfum?' },
       kind: 'number',
-      value: 285,
+      value: 300,
       tolerance: 0,
       unit: { ar: 'عطر', en: 'perfumes' },
-      show: { ar: '285 عطر.', en: '285 perfumes.' },
-      right: { ar: '285 عطر من نوع Eau de Parfum.', en: '285 perfumes of type Eau de Parfum.' },
+      show: { ar: '300 عطر: 285 مكتوبين Eau de Parfum و15 Eau De Parfum، والفلتر بيحسب الكتابتين واحدة.', en: '300 perfumes: 285 spelled Eau de Parfum and 15 spelled Eau De Parfum, and the filter counts the two spellings as one.' },
+      right: { ar: '300 عطر من نوع Eau de Parfum، لأن الفلتر بيجمع الكتابتين في بعض.', en: '300 perfumes of type Eau de Parfum, because the filter counts both spellings together.' },
       wrong: [
         {
-          match: '444',
-          why: { ar: '444 هو عدد Eau de Toilette. النوعين متشابهين في الاسم ومختلفين في الرقم.', en: '444 is the Eau de Toilette count. The two names look alike and the numbers are different.' },
+          match: '285',
+          why: { ar: '285 هي الكتابة Eau de Parfum لوحدها، وفيه 15 صف كمان مكتوبين Eau De Parfum والفلتر بيحسبهم معاها.', en: '285 is the Eau de Parfum spelling alone, and 15 more rows are spelled Eau De Parfum, which the filter counts with it.' },
+        },
+        {
+          match: '454',
+          why: { ar: '454 هو عدد Eau de Toilette. النوعين متشابهين في الاسم ومختلفين في الرقم.', en: '454 is the Eau de Toilette count. The two names look alike and the numbers are different.' },
         },
         {
           match: '1000',
@@ -124,8 +128,8 @@ export const PRACTICE: Record<string, PracticeItem[]> = {
       tolerance: 0,
       unit: { ar: 'عطر', en: 'perfumes' },
       show: {
-        ar: '66 عطر. وده أول دليل إن فيه قيم مش أسماء براندات حقيقية، وهنشيلها في درس التنظيف.',
-        en: '66 perfumes. That is the first sign some values are not real brand names, and we remove them in the cleaning lesson.',
+        ar: '66 عطر: Unbranded 39، و17 مكتوبين as show و10 as shown. وفيه 3 كمان مكتوبين as showed؛ لو علّمتهم كلهم تبقوا 69. وده أول دليل إن فيه قيم مش أسماء براندات حقيقية، وهنشيلها في درس التنظيف.',
+        en: '66 perfumes: Unbranded 39, 17 spelled as show and 10 as shown. Three more are spelled as showed, so ticking everything gives 69. That is the first sign some values are not real brand names, and we remove them in the cleaning lesson.',
       },
       right: { ar: '66 عطر، ودي أول مشكلة حقيقية في الداتا.', en: '66 perfumes, and that is the first real problem in the data.' },
       wrong: [
