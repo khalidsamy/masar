@@ -15,7 +15,7 @@ const AR = {
   items: [
     'لينكات الداتا والرخصة في الدرس الأول: بقى فيها لينك لصفحة الداتا على Kaggle ولينك لرخصة ODC-By، بدل لينك نصي واحد كان بيتقطع على شاشة الموبايل.',
     'ملفات الداتا بقت على الموقع: ملفين CSV بتحمّلهم بضغطة من غير حساب، ومكتوب جنبهم اسم المصدر والرخصة إن الملفات زي ما هي من غير تعديل.',
-    'نطاق المعادلات: المعادلات في الدروس بقت بتغطي لحد الصف 1001، يعني 1000 صف داتا زائد صف العناوين، بدل نطاق أقصر كان هيسيب صفوف من غير حساب.',
+    'نطاق المعادلات: المعادلات في الدروس بقت بتغطي لحد آخر صف في الملف، يعني 970 صف داتا زائد صف العناوين = لحد الصف 971، بدل نطاق أقصر كان هيسيب صفوف من غير حساب.',
     'VLOOKUP: البحث بقى على عمود الاسم title، والمفتاح اللي بتكتبه في G هو اسم العطر، بدل ما كان بيبحث في عمود غلط.',
     'اختصارات Ctrl: الدرس بقى بيقول صريح إن Ctrl + السهم لتحت بيوقف عند أول خلية فاضية، وإن العد المضمون بقراءة رقم آخر صف من خانة الاسم (Name Box).',
     'كارت داتا Superstore: اتشال، لأن رخصته على Kaggle مكتوبة Other ومش رخصة مفتوحة واضحة.',
@@ -34,7 +34,7 @@ const EN = {
   items: [
     'Dataset and license links in lesson one: the card now links the Kaggle dataset page and the ODC-By license instead of one plain-text URL that wrapped and broke on a phone screen.',
     'The data files are on the site: two CSVs download in one click with no account, with the source and license next to them and a note that the files are unmodified.',
-    'Formula ranges: the formulas now cover up to row 1001, meaning 1000 data rows plus the header row, instead of a shorter range that left rows uncounted.',
+    'Formula ranges: the formulas now cover up to the last row in the file, which is row 971 in the cleaned file, meaning 970 data rows plus the header row, instead of a range that left rows uncounted.',
     'VLOOKUP: the lookup is keyed on the title column, and the key you type in G is the perfume name, instead of a wrong column.',
     'Ctrl shortcuts: the lesson now says plainly that Ctrl + Down Arrow stops at the first empty cell, and that the reliable count is the last row number read from the Name Box.',
     'The Superstore dataset card: removed, because its Kaggle license reads Other, which is not a clear open license.',
