@@ -98,6 +98,7 @@ The interface is built on one token block in `src/styles/design.css`: paper grou
 ## Content rules
 
 - Say only what is verified. Every video and every Microsoft source must exist and match its title.
+- A formula or a comparison operator that sits inside an Arabic sentence is wrapped in a left-to-right isolate in the source, so the formula keeps its order and `>` and `<` are not mirrored. The isolate characters are invisible but they travel with a copy, so a copy listener strips them from the clipboard and a formula pasted into Excel stays a formula. English strings never carry them. The build fails on a new string that breaks either rule (`npm run check:bidi`).
 - A lesson's walkthrough video goes on the site only once it is Public on the channel, never while it is still Unlisted.
 - Lessons are tested on Excel for the web only when a real test was done. Until then no "tested on" label is shown.
 - Free tools only. No payments, no new accounts, no personal data.
