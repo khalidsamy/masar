@@ -15,8 +15,8 @@ The lessons are written in Egyptian Arabic with English technical terms, and eve
 |---|--------|--------|
 | 1 | Open the data and understand it | Live |
 | 2 | Clean the data | Live |
-| 3 | Core formulas | Built, publishes with its video on Dec 9 |
-| 4 | Pivot Tables | Built, publishes with its video on Dec 10 |
+| 3 | Core formulas | Built, held until its walkthrough video is public |
+| 4 | Pivot Tables | Built, held until its walkthrough video is public |
 | 5 | Charts | Planned |
 | 6 | Final project report | Planned |
 
@@ -98,6 +98,7 @@ The interface is built on one token block in `src/styles/design.css`: paper grou
 ## Content rules
 
 - Say only what is verified. Every video and every Microsoft source must exist and match its title.
+- A lesson's walkthrough video goes on the site only once it is Public on the channel, never while it is still Unlisted.
 - Lessons are tested on Excel for the web only when a real test was done. Until then no "tested on" label is shown.
 - Free tools only. No payments, no new accounts, no personal data.
 - The perfume dataset (kanchana1990, Kaggle, ODC-By 1.0) is hosted unmodified in `public/data` with attribution beside each download. Keep that attribution. Other datasets are linked, not hosted.
