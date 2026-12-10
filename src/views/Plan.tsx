@@ -182,12 +182,16 @@ export default function Plan({ lang, t, prog }: PlanProps) {
               <span>{bi('تبدأ يوم', 'Start on')}</span>
               <input
                 type="date"
+                lang={lang}
                 value={settings.start}
                 onChange={(event) => {
                   const value = event.target.value;
                   if (/^\d{4}-\d{2}-\d{2}$/.test(value)) update({ ...settings, start: value });
                 }}
               />
+              {/* The field itself is drawn by the browser in whatever format it likes, so the
+                  chosen day is also written out here in words. */}
+              <small className="pdate">{fmtFull(settings.start)}</small>
             </label>
             <label className="pfield">
               <span>{bi('تدرس كام يوم في الأسبوع', 'Days a week')}</span>
