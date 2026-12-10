@@ -70,7 +70,7 @@ Each live lesson has:
 ```bash
 npm install
 npm run dev        # local dev server
-npm run build      # checks videos, type-checks, builds, prerenders into ./dist
+npm run build      # checks videos, type-checks, builds, prerenders, then checks widths
 npm run preview    # serve the production build locally
 ```
 
@@ -103,6 +103,8 @@ The interface is built on one token block in `src/styles/design.css`: paper grou
 ## Content rules
 
 - Say only what is verified. Every video and every Microsoft source must exist and match its title.
+- Layout follows the content area instead of a hand-picked pixel width. Multi-column blocks use `repeat(auto-fit, minmax(min(100%, N), 1fr))` rather than a breakpoint per update, so a screen reflows where the space actually runs out. `tools/check-widths.mjs` runs at the end of `npm run build`: it drives a real headless Chrome at 1280, 1024, 768, 440, 390, 360 and 320 over every prerendered screen and fails the build on a sideways scroll, on any element that sticks out past the viewport, or on text clipped inside a box that is too small. Content inside a closed `<details>`, a hidden ancestor, a deliberately scrolling strip, or the 1px screen-reader-only class is skipped, because none of those is a layout bug. `npm run check:widths` runs it on its own.
+
 - A formula or a comparison operator that sits inside an Arabic sentence is wrapped in a left-to-right isolate in the source, so the formula keeps its order and `>` and `<` are not mirrored. The isolate characters are invisible but they travel with a copy, so a copy listener strips them from the clipboard and a formula pasted into Excel stays a formula. English strings never carry them. The build fails on a new string that breaks either rule (`npm run check:bidi`).
 - A lesson's walkthrough video goes on the site only once it is Public on the channel, never while it is still Unlisted.
 - Lessons are tested on Excel for the web only when a real test was done. Until then no "tested on" label is shown.
