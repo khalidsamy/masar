@@ -17,7 +17,7 @@
  *
  * Needs a build in dist/ and google-chrome on PATH. No network, no accounts.
  */
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
@@ -99,8 +99,25 @@ const port = await new Promise((resolve) => {
   server.listen(0, '127.0.0.1', () => resolve(server.address().port));
 });
 
+/** A browser to drive, or null when this machine has none (a deploy builder, for one). */
+function findChrome() {
+  const candidates = [process.env.CHROME, 'google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser'].filter(Boolean);
+  for (const candidate of candidates) {
+    const found = spawnSync(candidate, ['--version'], { stdio: 'ignore' });
+    if (!found.error && found.status === 0) return candidate;
+  }
+  return null;
+}
+
+const browser = findChrome();
+if (!browser) {
+  console.log('check-widths: skipped, no Chrome on this machine (run it where a browser exists)');
+  server.close();
+  process.exit(0);
+}
+
 const chrome = spawn(
-  process.env.CHROME ?? 'google-chrome',
+  browser,
   [
     '--headless=new',
     '--disable-gpu',
