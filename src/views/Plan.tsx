@@ -216,7 +216,7 @@ export default function Plan({ lang, t, prog }: PlanProps) {
             <div>
               <b>
                 <span className="num-run">{done}/{live.length}</span>
-              </b>
+              </b>{' '}
               <small>{bi('دروس خلصتها من الدروس المتاحة', 'lessons done of the ones available')}</small>
             </div>
             <div className="cprog" aria-hidden="true">

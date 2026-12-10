@@ -49,14 +49,14 @@ export default function Home({ lang, t, prog }: HomeProps) {
           <aside className="hcard" aria-labelledby="inside-h">
             <div className="hcard-h">
               <h2 id="inside-h">{t('in_h')}</h2>
-              <span>{lessons.length} {t('lessons')}</span>
+              <span>{lessons.length} {lang === 'ar' ? 'دروس' : 'lessons'}</span>
             </div>
             <ol className="hlist">
               {C.lessons.map((lesson) => (
                 <li key={lesson.id} className={lesson.ready ? '' : 'off'}>
                   <span className="no">{lesson.id.replace('l', '')}</span>
                   <span className="t">{tr(lesson.title, lang)}</span>
-                  <span className="d">{lesson.mins} {t('min')}</span>
+                  <span className="d">{lesson.ready ? lesson.mins + ' ' + t('min') : t('soon')}</span>
                 </li>
               ))}
             </ol>
@@ -94,7 +94,7 @@ export default function Home({ lang, t, prog }: HomeProps) {
         <div>
           <b>{tr(C.title, lang)}</b>
           <small>{tr(C.sub, lang)}</small>
-          <small>{lessons.length} {t('lessons')} · {C.lessons.length} {lang === 'ar' ? 'في الخطة' : 'planned'}</small>
+          <small>{lessons.length} {lang === 'ar' ? 'دروس' : 'lessons'} · {C.lessons.length} {lang === 'ar' ? 'في الخطة' : 'planned'}</small>
         </div>
         <span className="btn">{t('lsn_open')}</span>
       </a>

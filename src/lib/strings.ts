@@ -15,7 +15,7 @@ export const T = {
 
  nav_me:{ar:'بروفايلي',en:'My profile'},
  nav_plan:{ar:'خطتي',en:'My plan'},
- me_lvl:{ar:'المستوى',en:'Level'},me_xp:{ar:'نقطة خبرة',en:'XP'},
+ me_lvl:{ar:'المستوى',en:'Level'},me_xp:{ar:'نقاط خبرة',en:'XP'},
  me_streak:{ar:'يوم متتابع',en:'day streak'},me_mins:{ar:'دقيقة مذاكرة',en:'min studied'},
  me_lessons:{ar:'درس مكتمل',en:'lessons done'},me_acc:{ar:'دقة الاختبارات',en:'quiz accuracy'},
  me_skills:{ar:'مستواك في كل مجال',en:'Your level in each area'},
@@ -47,7 +47,7 @@ crs_h:{ar:'الدورة المتاحة',en:'Available course'},crs_more:{ar:'د�
  w1t:{ar:'مصادر رسمية',en:'Official sources'},w1d:{ar:'بنراجع الشرح على صفحات Microsoft Support وبنحط لينكها في آخر كل درس.',en:'Explanations are checked against Microsoft Support pages, linked at the end of every lesson.'},
  w2t:{ar:'مساعد ذكي جوه الدرس',en:'AI helper inside the lesson'},w2d:{ar:'اسأل عن اللي مش فاهمه وتاخد إجابة بسيطة خلال ثواني. ممكن يغلط، فراجع الدرس.',en:'Ask what you do not understand and get a simple answer in seconds. It can be wrong, so check the lesson.'},
  w3t:{ar:'خصوصيتك محفوظة',en:'Your privacy'},w3d:{ar:'مفيش تسجيل. تقدمك بيتحفظ على جهازك بس.',en:'No sign up. Your progress stays on your device.'},
- w4t:{ar:'بيتحدث كل يوم',en:'Updated daily'},w4d:{ar:'درس جديد كل يوم صغير يناسب وقتك.',en:'A new, small lesson every day that fits your schedule.'},
+ w4t:{ar:'بيتحدث كل يوم',en:'Updated daily'},w4d:{ar:'درس جديد صغير كل يوم يناسب وقتك.',en:'A new, small lesson every day that fits your schedule.'},
  data_h:{ar:'داتا للتمرين (المصدر الأصلي: Kaggle)',en:'Practice datasets (original source: Kaggle)'},data_n:{ar:'داتا الدورة منشورة هنا على الموقع تحت رخصة ODC-By، وتحمّلها بضغطة من غير حساب. المصدر الأصلي على Kaggle.',en:'The course data is hosted here under the ODC-By license, one click and no account. The original source is on Kaggle.'},
  faq_h:{ar:'أسئلة شائعة',en:'FAQ'},
  q1:{ar:'هل المنصة مجانية فعلًا؟',en:'Is it really free?'},a1:{ar:'أيوه. من غير حساب ومن غير دفع.',en:'Yes. No account and no payment.'},
