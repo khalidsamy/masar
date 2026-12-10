@@ -18,7 +18,10 @@ const FAQ_ITEMS = [1, 2, 3, 4, 5];
 
 export default function Home({ lang, t, prog }: HomeProps) {
   const lessons = C.lessons.filter((l) => l.ready);
-  const first = lessons.find((l) => !prog.done[l.id]) ?? lessons[0];
+  const next = lessons.find((l) => !prog.done[l.id]);
+  /** Every live lesson finished: the hero points at the certificate instead of back at lesson 1. */
+  const allDone = !next && lessons.length > 0;
+  const first = next ?? lessons[0];
   if (!first) return null;
   const done = lessons.filter((l) => prog.done[l.id]).length;
   const pct = lessons.length ? Math.round((100 * done) / lessons.length) : 0;
@@ -33,7 +36,9 @@ export default function Home({ lang, t, prog }: HomeProps) {
           <h1>{t('h_t')}</h1>
           <p>{t('h_s')}</p>
           <p className="lcta">
-            <a className="btn" href={pathForLesson(first.id)}>{pct ? t('cont') : t('start')}</a>
+            {allDone
+              ? <a className="btn" href="/cert/">{lang === 'ar' ? 'شهادتك جاهزة' : 'Your certificate is ready'}</a>
+              : <a className="btn" href={pathForLesson(first.id)}>{pct ? t('cont') : t('start')}</a>}
             <a className="btn alt" href="/course/">{t('h_cta2')}</a>
           </p>
           <div className="stats">
