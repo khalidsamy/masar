@@ -170,7 +170,22 @@ const send = (method, params = {}, sessionId) =>
   });
 
 /** One target per page load, torn down after, so no page keeps state for the next width. */
-async function measure(url, width) {
+/**
+ * Some screens hold more than one view behind a tab that only exists in the page's state, so a
+ * plain load would check the first one and skip the rest. Each entry clicks the tab after load.
+ */
+const TABS = {
+  '/plan/': [{ name: 'publishing tab', click: 1 }],
+};
+
+async function openTab(sessionId, index) {
+  await send('Runtime.evaluate', {
+    expression: `(() => { const tabs = document.querySelectorAll('[role=tab]'); const tab = tabs[${index}]; if (!tab) return 'no tab'; tab.click(); return 'clicked'; })()`,
+  }, sessionId);
+  await new Promise((resolve) => setTimeout(resolve, 400));
+}
+
+async function measure(url, width, tab) {
   const { targetId } = await send('Target.createTarget', { url: 'about:blank' });
   const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
   try {
@@ -194,6 +209,7 @@ async function measure(url, width) {
     await send('Page.navigate', { url }, sessionId);
     await Promise.race([loaded, new Promise((resolve) => setTimeout(resolve, 8000))]);
     await new Promise((resolve) => setTimeout(resolve, 250));
+    if (tab) await openTab(sessionId, tab.click);
     const { result } = await send('Runtime.evaluate', {
       returnByValue: true,
       expression: `(() => {
@@ -254,13 +270,16 @@ const failures = [];
 for (const width of WIDTHS) {
   for (const route of pages) {
     const url = `http://127.0.0.1:${port}${route}`;
-    let problems = [];
-    try {
-      problems = await measure(url, width);
-    } catch (error) {
-      problems = [`could not measure: ${error.message}`];
+    const views = [{ name: '', tab: null }, ...(TABS[route] ?? []).map((tab) => ({ name: ` (${tab.name})`, tab }))];
+    for (const view of views) {
+      let problems = [];
+      try {
+        problems = await measure(url, width, view.tab);
+      } catch (error) {
+        problems = [`could not measure: ${error.message}`];
+      }
+      for (const problem of problems) failures.push(`${width}px ${route}${view.name} ${problem}`);
     }
-    for (const problem of problems) failures.push(`${width}px ${route} ${problem}`);
   }
 }
 
