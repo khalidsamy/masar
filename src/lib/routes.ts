@@ -6,6 +6,7 @@ export type View =
   | 'course'
   | 'lesson'
   | 'me'
+  | 'plan'
   | 'cert'
   | 'privacy'
   | 'about'
@@ -107,6 +108,16 @@ const STATIC_ROUTES: RouteMeta[] = [
     index: false,
   },
   {
+    path: '/plan',
+    view: 'plan',
+    title: { ar: 'خطة المذاكرة وخطة النشر | مسار', en: 'Study plan and publishing plan | Masar' },
+    desc: {
+      ar: 'خطة مذاكرة على ترتيب دروس مسار: إنت تختار أول يوم وكام يوم في الأسبوع، والخطة تحط الدروس على أيامك وتعرض اللي خلصته واللي جاي. وخطة النشر بتوريك الدروس اللي نزلت واللي لسه.',
+      en: 'A study plan on the Masar lesson order: you pick the first day and how many days a week, and the plan lays the lessons on your days and shows what is done and what is next. The publishing plan shows what is live and what is still pending.',
+    },
+    index: false,
+  },
+  {
     path: '/cert',
     view: 'cert',
     title: { ar: 'شهادة الإتمام | مسار', en: 'Completion certificate | Masar' },
@@ -194,7 +205,7 @@ export function hashToPath(hash: string): string | null {
     const id = seg.slice(2);
     return ready(id) ? pathForLesson('l' + id.replace(/^l/, '')) : '/course/';
   }
-  const known = ['course', 'me', 'cert', 'privacy', 'about', 'corrections', 'contact', 'subscribed'];
+  const known = ['course', 'me', 'plan', 'cert', 'privacy', 'about', 'corrections', 'contact', 'subscribed'];
   const first = seg.split('/')[0] ?? '';
   return known.includes(first) ? '/' + first + '/' : null;
 }

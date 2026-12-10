@@ -8,6 +8,7 @@ import TopBar from './components/TopBar';
 import Helper from './components/Helper';
 import Lesson from './components/Lesson';
 import Profile from './components/Profile';
+import Plan from './views/Plan';
 import Home from './views/Home';
 import Course from './views/Course';
 import Cert from './views/Cert';
@@ -152,6 +153,7 @@ export default function App({ ssrPath }: AppProps) {
           : !known ? <NotFound lang={lang} t={t} path={path} />
           : path === '/course' ? <Course lang={lang} t={t} prog={prog} />
           : path === '/me' ? <Profile lang={lang} t={t} prog={prog} setProg={setProg} />
+          : path === '/plan' ? <Plan lang={lang} t={t} prog={prog} />
           : path === '/cert' ? <Cert lang={lang} t={t} prog={prog} setProg={setProg} />
           : path === '/privacy' ? <Privacy lang={lang} t={t} />
           : path === '/about' ? <About lang={lang} t={t} />

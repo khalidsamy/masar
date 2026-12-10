@@ -202,3 +202,22 @@ export const savePracticeDone = (lessonId: string): void => {
     /* storage blocked: the quiz stays locked until the lesson is marked done */
   }
 };
+
+/**
+ * The practice gate, in one place.
+ *
+ * The lesson page and the plan page must agree on this, so both call this function rather than
+ * each writing the rule out. A lesson with no video is never gated, a finished lesson is open,
+ * the student's own word opens it, and otherwise it takes real coverage of the video.
+ */
+export function isPracticeLocked(input: {
+  videoId: string;
+  done: boolean;
+  declared: boolean;
+  fraction: number;
+}): boolean {
+  if (!input.videoId) return false;
+  if (input.done) return false;
+  if (input.declared) return false;
+  return input.fraction < WATCH_TARGET;
+}

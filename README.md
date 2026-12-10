@@ -39,6 +39,11 @@ Each live lesson has:
 - A reminder banner (after two finished lessons) that progress is saved on this device only.
 - A completion certificate, downloadable as a PNG or printable as a PDF, with a disclaimer that it is not an official or independent credential.
 
+**Plans (`/plan`)**
+- Study plan: the lesson order is the course's, and the student picks the first day and how many days a week they study. The plan lays the lessons, in order, on the student's study days, starting on the day they picked, and spreads the study days evenly from that day: three days a week means the start day, then two days later, then three days after that, and the pattern repeats every week. The calendar itself is drawn Saturday first. Each lesson sits on its day with its length, a tick once it is done, and a lock on the practice step while it is closed; tapping the lock says why: the practice opens after half of the lesson video has played on the lesson page, and the lesson page has the way to open it in the student's own words when the player will not load. The page shows how many live lessons are done, which lesson is next and on which day, and offers the certificate once every live lesson is finished. The start day and the days a week are kept on this device only, in their own key, and are not part of the progress code.
+- Publishing plan: every lesson with the date it went live and the walkthrough video it embeds, with the pending lessons marked as soon. The dates come from `src/data/releases.ts`, kept by hand because the site cannot read git or the deploy log at runtime, and the page says in both languages that those dates are written by hand and can lag behind reality. The video column is read from the lesson's own embedded video, so the table cannot disagree with the lesson. `tools/check-releases.mjs` runs in the build and fails it when the release file and the lessons disagree about which lessons are live, when a date is in the future, or when a live lesson names no video. The Shorts schedule is tracked outside the site and is deliberately not on this page.
+- The page is `noindex` and stays out of the sitemap.
+
 **AI helper**
 - A chat inside each lesson that answers in Arabic and suggests the lesson's videos. Answers are grounded in lessons 1 to 4.
 - Suggested question chips per lesson and a retry button when an answer fails.

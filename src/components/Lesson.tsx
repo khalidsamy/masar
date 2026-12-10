@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { addTime, saveProg, tr, trList, ytId } from '../lib/store';
 import { navigate, pathForLesson } from '../lib/routes';
 import { countLessonDone, countLessonView } from '../lib/count';
-import { WATCH_TARGET, addPlayed, loadLegacyDeclared, loadTries, loadWatch, mergeWatch, saveTries, saveWatch, watchedFraction } from '../lib/watch';
+import { WATCH_TARGET, addPlayed, loadLegacyDeclared, loadTries, loadWatch, isPracticeLocked, mergeWatch, saveTries, saveWatch, watchedFraction } from '../lib/watch';
 import { emptyRecord, loadPractice, summarize, type PracticeRecord } from '../lib/practice';
 import { PRACTICE } from '../data/practice';
 import Practice from './Practice';
@@ -348,7 +348,6 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
   const watched = watch.id === lesson.id ? watch.fraction : 0;
   const watchedPct = Math.min(100, Math.floor((watched * 100) / 5) * 5);
   const targetPct = Math.round(WATCH_TARGET * 100);
-  const needsWatch = Boolean(lesson.embed) && !prog.done[lesson.id];
   const selfDeclared = Boolean(prog.decl?.[lesson.id]);
   // A marker left by the older device-only version is folded into the record, so a student who
   // declared before the flag became part of progress keeps their unlock.
@@ -364,7 +363,12 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
   const measuredWatch = watched >= WATCH_TARGET;
   // A student whose player will not load is never locked out: their own word opens the practice,
   // and the page says the unlock is self-declared rather than measured.
-  const locked = needsWatch && !measuredWatch && !selfDeclared;
+  const locked = isPracticeLocked({
+    videoId,
+    done: Boolean(prog.done[lesson.id]),
+    declared: selfDeclared,
+    fraction: watched,
+  });
   const [tip, setTip] = useState<{ id: SectionId; label: string; x: number; y: number } | null>(null);
   const practiceItems = PRACTICE[lesson.id] ?? [];
   const [practiceStore, setPracticeStore] = useState<{

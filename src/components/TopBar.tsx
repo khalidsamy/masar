@@ -19,7 +19,7 @@ const caret = (
 );
 
 export default function TopBar({ lang, t, path, inCourse, menuOpen, onToggleMenu, onToggleLang, onToggleTheme, theme }: TopBarProps) {
-  const current = path === '/me' ? t('nav_me') : inCourse ? t('nav_course') : t('nav_home');
+  const current = path === '/plan' ? t('nav_plan') : path === '/me' ? t('nav_me') : inCourse ? t('nav_course') : t('nav_home');
 
   return (
     <header className="top">
@@ -35,6 +35,7 @@ export default function TopBar({ lang, t, path, inCourse, menuOpen, onToggleMenu
           <a href="/" className={path === '/' ? 'on' : ''}>{t('nav_home')}</a>
           <a href="/course/" className={path === '/course' || inCourse ? 'on' : ''}>{t('nav_course')}</a>
           <a href="/me/" className={path === '/me' ? 'on' : ''}>{t('nav_me')}</a>
+          <a href="/plan/" className={path === '/plan' ? 'on' : ''}>{t('nav_plan')}</a>
         </span>
         <button
           className={'menuBtn' + (menuOpen ? ' on' : '')}
@@ -62,6 +63,7 @@ export default function TopBar({ lang, t, path, inCourse, menuOpen, onToggleMenu
         <a href="/" className={path === '/' ? 'on' : ''}>{t('nav_home')}</a>
         <a href="/course/" className={path === '/course' || inCourse ? 'on' : ''}>{t('nav_course')}</a>
         <a href="/me/" className={path === '/me' ? 'on' : ''}>{t('nav_me')}</a>
+        <a href="/plan/" className={path === '/plan' ? 'on' : ''}>{t('nav_plan')}</a>
       </div>
     </header>
   );

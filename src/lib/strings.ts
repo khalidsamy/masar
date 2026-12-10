@@ -14,6 +14,7 @@ export const T = {
  src:{ar:'المصدر الرسمي (Microsoft)',en:'Official source (Microsoft)'},
 
  nav_me:{ar:'بروفايلي',en:'My profile'},
+ nav_plan:{ar:'خطتي',en:'My plan'},
  me_lvl:{ar:'المستوى',en:'Level'},me_xp:{ar:'نقطة خبرة',en:'XP'},
  me_streak:{ar:'يوم متتابع',en:'day streak'},me_mins:{ar:'دقيقة مذاكرة',en:'min studied'},
  me_lessons:{ar:'درس مكتمل',en:'lessons done'},me_acc:{ar:'دقة الاختبارات',en:'quiz accuracy'},
