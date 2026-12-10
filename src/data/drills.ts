@@ -147,7 +147,7 @@ export const DRILLS: Record<string, Drill[]> = {
       why: { ar: 'الرسم بيعرض اللي في الجدول، فلازم الجدول نفسه يبقى فيه اللي عايز ترسمه. تغيير النوع أو الحجم مش بيشيل الأعمدة الزيادة.', en: 'The chart shows whatever the table holds, so the table itself has to hold what you want to chart. Changing the type or the size does not remove the extra bars.' },
     },
     {
-      q: { ar: 'الفرق بين ماركة عندها 41 وماركة عندها 45 بيبان ضخم في الرسم. إيه السبب الأغلب؟', en: 'The gap between a brand at 41 and one at 45 looks huge. What is the most likely cause?' },
+      q: { ar: 'الفرق بين ماركة عندها 40 وماركة عندها 43 بيبان ضخم في الرسم. إيه السبب الأغلب؟', en: 'The gap between a brand at 40 and one at 43 looks huge. What is the most likely cause?' },
       kind: 'choice',
       options: [
         { ar: 'المحور الرأسي مش بيبدأ من صفر', en: 'The vertical axis does not start at zero' },
