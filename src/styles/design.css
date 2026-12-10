@@ -226,8 +226,10 @@ main#app{flex:1; width:100%; max-width:var(--container); margin-inline:auto;
 .step.active .no{color:var(--text-primary)}
 
 /* ---------- 9. cards, course card, lists ---------- */
-.grid2,.grid3{display:grid; gap:var(--space-4)}
-@media(min-width:720px){.grid2{grid-template-columns:1fr 1fr}.grid3{grid-template-columns:repeat(3,1fr)}}
+/* auto-fit, not a breakpoint: the columns follow the content area, so a screen is never
+   left half empty because it missed a hand-picked pixel width. */
+.grid2{display:grid; gap:var(--space-4); grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.grid3{display:grid; gap:var(--space-4); grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
 .card{background:var(--surface-raised); border:var(--border-w) solid var(--border);
   border-radius:var(--radius-md); padding:var(--space-6)}
 .card h3{font-size:var(--text-h3); line-height:var(--lh-h3); font-weight:600; margin-block:var(--space-2) var(--space-1)}
@@ -454,8 +456,8 @@ main#app{flex:1; width:100%; max-width:var(--container); margin-inline:auto;
 .dcard-attr{font-size:var(--text-caption); color:var(--text-muted); line-height:1.75; margin-block-start:var(--space-3)}
 
 /* videos */
-.vids{display:grid; gap:0; border-block-start:var(--border-w) solid var(--border-strong)}
-@media(min-width:700px){.vids{grid-template-columns:1fr 1fr}}
+.vids{display:grid; gap:0; border-block-start:var(--border-w) solid var(--border-strong);
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
 .vid{display:flex; gap:var(--space-3); align-items:center; padding-block:var(--space-3); padding-inline-end:var(--space-3);
   border-block-end:var(--border-w) solid var(--border); text-decoration:none; color:var(--text-primary)}
 .vid:hover{background:var(--surface-sunken)}
@@ -635,8 +637,7 @@ ul.blist{list-style:disc}
 .mering{width:64px}
 .mering svg{width:64px; height:64px}
 .mering small{font-size:var(--text-caption); color:var(--on-deep-soft)}
-.mestats{display:grid; grid-template-columns:repeat(4,1fr); gap:var(--space-2)}
-@media(max-width:560px){.mestats{grid-template-columns:repeat(2,1fr)}}
+.mestats{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr)); gap:var(--space-2)}
 .mstat{background:var(--surface-raised); border:var(--border-w) solid var(--border); border-radius:var(--radius-md);
   padding:var(--space-3) var(--space-2); display:flex; flex-direction:column; align-items:center; gap:2px; text-align:center}
 .mstat .sico{color:var(--primary); margin-block-end:2px}
