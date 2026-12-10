@@ -136,7 +136,7 @@ export const DRILLS: Record<string, Drill[]> = {
   ],
   l5: [
     {
-      q: { ar: 'عايز تقارن أكبر 10 ماركات بس. تعمل إيه قبل الرسم؟', en: 'You want to compare only the top 10 brands. What do you do before charting?' },
+      q: { ar: 'عايز تقارن أكبر 10 قيم في عمود brand بس. تعمل إيه قبل الرسم؟', en: 'You want to compare only the top 10 brands. What do you do before charting?' },
       kind: 'choice',
       options: [
         { ar: 'أرتّب وأقصّر على أكبر 10 في الجدول المحوري', en: 'Sort and cut down to the top 10 in the pivot table' },
@@ -147,7 +147,7 @@ export const DRILLS: Record<string, Drill[]> = {
       why: { ar: 'الرسم بيعرض اللي في الجدول، فلازم الجدول نفسه يبقى فيه اللي عايز ترسمه. تغيير النوع أو الحجم مش بيشيل الأعمدة الزيادة.', en: 'The chart shows whatever the table holds, so the table itself has to hold what you want to chart. Changing the type or the size does not remove the extra bars.' },
     },
     {
-      q: { ar: 'الفرق بين ماركة عندها 40 وماركة عندها 43 بيبان ضخم في الرسم. إيه السبب الأغلب؟', en: 'The gap between a brand at 40 and one at 43 looks huge. What is the most likely cause?' },
+      q: { ar: 'الفرق بين ماركة عندها 40 وماركة عندها 43 بيبان كبير أوي في الرسم. إيه السبب الأغلب؟', en: 'The gap between a brand at 40 and one at 43 looks huge. What is the most likely cause?' },
       kind: 'choice',
       options: [
         { ar: 'المحور الرأسي مش بيبدأ من صفر', en: 'The vertical axis does not start at zero' },
@@ -160,7 +160,7 @@ export const DRILLS: Record<string, Drill[]> = {
     {
       q: { ar: 'اكتب نوع الرسم اللي بيوضّح نسبة كل نوع من الإجمالي (كلمة واحدة).', en: 'Name the chart type that shows each type as a share of the total (one word).' },
       kind: 'short',
-      a: ['pie', 'Pie', 'donut', 'doughnut', 'دايرة', 'دائرة'],
+      a: ['pie', 'Pie', 'donut', 'doughnut', 'دونات', 'دايرة', 'دائرة', 'دائره', 'الدايرة'],
       why: { ar: 'الدايرة (أو الدونات) بتقيس أجزاء من كل واحد، وبتحتاج شرائح قليلة عشان تتقرا.', en: 'A pie (or doughnut) measures parts of a whole and needs few slices to read.' },
     },
   ],
