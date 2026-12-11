@@ -20,6 +20,8 @@ The lessons are written in Egyptian Arabic with English technical terms, and eve
 | 5 | Charts | Planned |
 | 6 | Final project report | Planned |
 
+Lessons 5 and 6 are written but not published. Both stay off the site until the lesson has been run in Excel against its own numbers and reviewed, and the home page marks them as coming soon.
+
 Each live lesson has:
 - Step-by-step explanation in Arabic and English, based on Microsoft Support documentation (links inside each lesson).
 - Checked video recommendations. The build verifies every YouTube link and hides any video that fails.
