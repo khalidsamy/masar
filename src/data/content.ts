@@ -627,6 +627,113 @@ export const COURSE: Course = {
         {t:{ar:"تصفية البيانات في PivotTable",en:"Filter data in a PivotTable"},url:"https://support.microsoft.com/en-us/excel/get-started/filter-data-in-a-pivottable"},
         {t:{ar:"التأكد من إن الرسومات جاهزة للويب",en:"Make sure your charts are web-ready"},url:"https://support.microsoft.com/en-us/excel/make-sure-your-charts-are-web-ready"}
       ]},
-    { id:"l6", ready:false, mins:40, title:{ar:"تقرير المشروع النهائي",en:"Final project report"}}
+    { id:"l6", ready:false, mins:40,
+      title:{ar:"تقرير المشروع النهائي",en:"Final project report"},
+      skills:[
+        {ar:"أكتب سؤال التقرير في جملة واحدة قبل أي كتابة.",en:"Write the report's question in one sentence before writing anything."},
+        {ar:"أبني ورقة تقرير بخمسة أجزاء: السؤال والداتا والطريقة والنتايج والحدود.",en:"Build a report sheet with five parts: question, data, method, findings, limits."},
+        {ar:"أرجّع كل رقم في التقرير لخلية أو معادلة وأتحقق منه بـ COUNTIF.",en:"Trace every number in the report to a cell or a formula and check it with COUNTIF."},
+        {ar:"أكتب فقرة حدود بتقول الملف بيقيس إيه ومش بيقيس إيه.",en:"Write a limits paragraph that says what the file measures and what it does not."},
+        {ar:"أطلّع التقرير PDF وأسيب المصنف جنبه بنفس الاسم.",en:"Export the report as a PDF and keep the workbook beside it under the same name."}
+      ],
+      body:{
+       ar:[
+        ["note","الدرس ده فيه خطوات بتختلف بين Excel للويب وExcel على Windows، وأهم فرق في التصدير. بدّل من الأزرار اللي تحت عنوان الدرس."],
+        ["recap","من خمس دروس فتحت الملف، ونضّفته لـ970 صف، وحسبت عليه، وجمّعته في PivotTable، وعملت منه رسم. النهاردة بتكتب التقرير اللي بيلم كل ده في ورقة واحدة يقراها حد تاني: السؤال، والداتا، والطريقة، والنتايج، والحدود."],
+        ["h","هدف الدرس"],
+        ["ul",["تكتب السؤال في جملة واحدة قبل أي كتابة.","تبني ورقة Report بخمسة أجزاء: السؤال، والداتا، والطريقة، والنتايج، والحدود.","كل رقم في التقرير يترجع لخلية أو معادلة، وتتأكد منه بـ COUNTIF.","تحط الرسم في التقرير بعنوان مبيقولش أكتر من الداتا.","تطلّع التقرير PDF وتسيب المصنف جنبه."]],
+        ["brief",{title:"Perfume E-Commerce Dataset 2024",desc:"نفس ملف العطور اللي نضّفته في درس التنضيف، وفيه الجدول المحوري والرسم اللي عملتهم في الدرسين اللي فاتوا.",file:"perfumes_clean.xlsx",cols:"نفس الأعمدة العشرة. التقرير بيستخدم brand و type و available من الداتا، والجدول المحوري اللي فيه Count of title.",q:"إزاي تحوّل شغل خمس دروس لتقرير من صفحة واحدة حد يقدر يتحقق منه؟",expected:"ورقة Report فيها سؤال في جملة، وداتا وطريقة و3 نتايج بأرقام ونسب، وفقرة حدود، ورسم بعنوان، ومحفوظة PDF."}],
+        ["h","التقرير بيتعمل ليه"],
+        ["p","التقرير بيجاوب على سؤال حد سأله، بأرقام يقدر يتتبعها. مش جولة في كل اللي عملته. أي جملة مش بتجاوب على السؤال أو مش بتحذّر من حد، بتتشال."],
+        ["h","الخطوة 1: اكتب السؤال الأول"],
+        ["steptext",{do:"في شيت جديد اسمه Report، في الخانة A1 اكتب السؤال في جملة واحدة.",why:"السؤال اللي مش بتقدر تكتبه في جملة هو سؤالين. كل رقم تحتيه لازم يجاوب على الجملة دي.",result:"سؤال زي: كام إعلان لكل ماركة ولكل نوع عطر في الملف ده، والكبار بيمثلوا قد إيه من الملف؟"}],
+        ["h","الخطوة 2: خمسة أجزاء بالترتيب"],
+        ["steptext",{do:"املأ الورقة بالترتيب ده: Question و Data و Method و Findings و Limits.",steps:["الداتا: اسم الملف، والمصدر (Kaggle، ODC-By 1.0)، و970 صف و10 أعمدة، ولقطة واحدة لإعلانات عطور رجالي على eBay.","الطريقة: شيلت التكرار على brand و title، وحوّلت الأرقام المخزّنة كنص، وبعدها PivotTable فيها brand في Rows و Count of title في Values.","النتايج: 3 جمل، كل واحدة فيها رقم.","الحدود: اللي الملف مش بيقدر يقوله."],why:"الترتيب ده هو اللي القارئ بيتحقق بيه منك: السؤال، وبعدين الداتا جاية منين، وبعدين عملت فيها إيه، وبعدين الأرقام، وبعدين الحدود بأمانة."}],
+        ["h","الخطوة 3: التلات نتايج بالأرقام"],
+        ["steptext",{do:"خد كل نتيجة من الجدول المحوري، مش من الذاكرة.",steps:["Giorgio Armani عندها 53 إعلان من 970، يعني 5.5%.","Eau de Toilette عندها 441 إعلان، يعني 45.5%، والخمسة أنواع الكبار مع بعض 867، يعني 89.4%.","108 إعلان مش مكتوب فيهم المتاح، يعني 11.1%، فأي رقم عن المتاح هو رقم عن 862 إعلان."],why:"النسبة بتحوّل العدّاد لحصة، والحصة هي اللي القارئ يقدر يتصرف على أساسها.",result:"3 نتايج، كل واحدة فيها عدد ونسبة، وكل واحدة ليها خلية في الجدول المحوري أو معادلة COUNTIF."}],
+        ["h","الخطوة 4: حط الرسم في التقرير"],
+        ["alt",{web:[["p","انسخ الرسم من شيت الرسومات (Ctrl + C) والصقه في ورقة Report جنب النتايج (Ctrl + V). على الويب الرسم بيتنقل مع الشيت اللي جواه."]],desktop:[["ol",["اختار الرسم في شيت الرسومات وانسخه.","روح لورقة Report واختار الخانة اللي جنب النتايج.","الصق، وبعدها اسحب الرسم لمكانه."]]],source:{t:{ar:"التأكد من إن الرسومات جاهزة للويب",en:"Make sure your charts are web-ready"},url:"https://support.microsoft.com/en-us/excel/make-sure-your-charts-are-web-ready"}}],
+        ["steptext",{do:"العنوان بتاع الرسم في التقرير لازم يقول هو بيعدّ إيه.",why:"الرسم هو أول حاجة القارئ بيشوفها، والنتايج بتشرحه. عنوان مش دقيق بيكسر الثقة في باقي التقرير.",result:"رسم واحد في ورقة Report، بعنوان زي «أكبر 10 قيم في عمود brand بعدد الإعلانات من 970»."}],
+        ["h","الخطوة 5: فقرة الحدود"],
+        ["p","الفقرة دي هي اللي المبتدئين بينسوها واللي بيتسأل عنها في الشغل. مفيش ملف داتا كامل، واللي بيكتب حدوده بيبقى أصدق من اللي بيخبيها."],
+        ["trap",{body:"تقرير بيقول «Giorgio Armani أشهر ماركة» بيدّعي شهرة الملف مش قادر يدعمها: الملف بيعدّ إعلانات في لقطة واحدة، مش مبيعات، ونفس العطر ممكن يظهر أكتر من مرة.",fix:"اكتب اللي الملف بيقيسه: إعلانات مش مبيعات، ولقطة واحدة مش اتجاه مع الوقت."}],
+        ["h","الخطوة 6: طلّع التقرير"],
+        ["alt",{web:[["ol",["File > Save As > Download a Copy، واختار PDF.","لو عايز ورقة واحدة بس، حدّد ورقة Report الأول واطبعها PDF من Print."]]],desktop:[["ol",["File > Export > Create PDF/XPS.","في Options اختار الورقة اللي عايزها بس.","سمّي الملف perfume-report.pdf واضغط Publish."]]],source:{t:{ar:"الحفظ أو التحويل إلى PDF أو XPS",en:"Save or convert to PDF or XPS in Office Desktop apps"},url:"https://support.microsoft.com/en-us/office/collab-files/save-or-convert-to-pdf-or-xps-in-office-desktop-apps"}}],
+        ["steptext",{do:"سمّي الملفين: perfume-report.pdf و perfumes_clean.xlsx، وسيبهم في نفس الفولدر.",why:"الـPDF مش بيتعدّل بالغلط، والمصنف هو الحاجة اللي تقدر تتحقق منها بعد كده.",result:"PDF للتقرير والمصنف جنبه، والاتنين بنفس الاسم."}],
+        ["h","الخطوة 7: راجع قبل ما تسلّم"],
+        ["check",{items:["كل رقم في النتايج مطابق لخلية في الجدول المحوري أو لمعادلة COUNTIF على الداتا.","أكبر ماركة 53 وأكبر نوع 441، والاتنين من 970.","فقرة الحدود بتقول إعلانات مش مبيعات، ولقطة واحدة مش اتجاه.","عنوان الرسم مبيقولش أكتر من العدّاد."]}],
+        ["h","الخطوة 8: سطر في الـLog"],
+        ["steptext",{do:"زوّد في ورقة Log: السؤال، والتلات نتايج، وأسماء الملفين اللي طلّعتهم.",why:"الـLog هو اللي بيفضل معاك لما ترجع للمشروع بعد شهر.",result:"سطر في Log فيه السؤال والتلات أرقام وأسماء الملفات."}],
+        ["h","الخلاصة السريعة"],
+        ["p","التقرير صفحة واحدة: سؤال في جملة، وداتا بمصدرها، وطريقة في سطرين، وتلات نتايج بأرقام ونسب، وفقرة حدود، ورسم بعنوان دقيق، ومحفوظ PDF جنب المصنف. ده الشكل اللي بيتسلّم في الشغل، وهو نفسه اللي بيتحط في البورتفوليو."],
+        ["h","اللي جاي"],
+        ["p","بعد كده المشروع بيبقى بتاعك: نفس الخطوات على داتا تختارها انت، والسؤال هو اللي بيحدد الملف مش العكس."]
+       
+       ],
+       en:[
+        ["note","Some steps differ between Excel for the web and Excel on Windows, and the export step is the biggest difference. Switch with the buttons under the lesson title."],
+        ["recap","Over five lessons you opened the file, cleaned it to 970 rows, calculated on it, grouped it into a PivotTable, and charted it. Today you write the report that ties it together in one sheet someone else can read: the question, the data, the method, the findings and the limits."],
+        ["h","Goal"],
+        ["ul",["Write the question in one sentence before any other writing.","Build a Report sheet with five parts: question, data, method, findings, limits.","Trace every number in the report to a cell or a formula, and check it with COUNTIF.","Put the chart in the report with a title that claims no more than the data.","Export the report as a PDF and keep the workbook beside it."]],
+        ["brief",{title:"Perfume E-Commerce Dataset 2024",desc:"The same perfume file you cleaned in the cleaning lesson, with the pivot table and the chart you built in the two lessons before.",file:"perfumes_clean.xlsx",cols:"The same ten columns. The report uses brand, type and available from the data, and the pivot table with Count of title.",q:"How do you turn five lessons of work into a one-page report someone can check?",expected:"A Report sheet with the question in one sentence, the data, the method, three findings with counts and shares, a limits paragraph, a titled chart, saved as a PDF."}],
+        ["h","What a report is for"],
+        ["p","A report answers a question someone asked, with numbers they can trace. It is not a tour of everything you did. Any sentence that does not answer the question or warn about a limit comes out."],
+        ["h","Step 1: write the question first"],
+        ["steptext",{do:"On a new sheet named Report, in cell A1, type the question in one sentence.",why:"A question you cannot write in one sentence is two questions. Every number under it has to answer that sentence.",result:"A question like: how many listings does each brand and each perfume type hold in this file, and how much of the file do the big ones hold?"}],
+        ["h","Step 2: five parts, in this order"],
+        ["steptext",{do:"Fill the sheet in this order: Question, Data, Method, Findings, Limits.",steps:["Data: the file name, the source (Kaggle, ODC-By 1.0), 970 rows and 10 columns, one snapshot of eBay men's perfume listings.","Method: duplicates removed on brand and title, numbers stored as text converted, then a PivotTable with brand in Rows and Count of title in Values.","Findings: three sentences, each carrying a number.","Limits: what the file cannot tell you."],why:"This order is how a reader checks you: the question, then where the data came from, then what you did to it, then the numbers, then the honest edges."}],
+        ["h","Step 3: the three findings, with numbers"],
+        ["steptext",{do:"Take each finding from the pivot table, not from memory.",steps:["Giorgio Armani holds 53 of the 970 listings, 5.5 percent.","Eau de Toilette holds 441 listings, 45.5 percent, and the top five types together hold 867, 89.4 percent.","108 listings have no availability recorded, 11.1 percent, so any availability number is a number about 862 listings."],why:"A percentage turns a count into a share, and a share is what a reader can act on.",result:"Three findings, each with a count and a share, and each one traceable to a pivot cell or a COUNTIF."}],
+        ["h","Step 4: put the chart in the report"],
+        ["alt",{web:[["p","Copy the chart from the charts sheet (Ctrl + C) and paste it into the Report sheet beside the findings (Ctrl + V). On the web a chart travels with the sheet it sits on."]],desktop:[["ol",["Select the chart on the charts sheet and copy it.","Go to the Report sheet and select the cell beside the findings.","Paste, then drag the chart into place."]]],source:{t:{ar:"التأكد من إن الرسومات جاهزة للويب",en:"Make sure your charts are web-ready"},url:"https://support.microsoft.com/en-us/excel/make-sure-your-charts-are-web-ready"}}],
+        ["steptext",{do:"The chart's title in the report has to say what it counts.",why:"The chart is the first thing a reader sees and the findings explain it. An imprecise title breaks trust in the rest of the report.",result:"One chart on the Report sheet, titled like \"Top 10 values in the brand column by listing count, out of 970\"."}],
+        ["h","Step 5: the limits paragraph"],
+        ["p","This is the paragraph beginners skip and the one that gets asked about at work. No data file is complete, and the person who writes the limits is more believable than the one who hides them."],
+        ["trap",{body:"A report that says \"Giorgio Armani is the most popular brand\" claims a popularity the file cannot support: the file counts listings in one snapshot, not sales, and the same perfume can appear more than once.",fix:"Write what the file measures: listings not sales, and one snapshot not a trend."}],
+        ["h","Step 6: export it"],
+        ["alt",{web:[["ol",["File > Save As > Download a Copy, and choose PDF.","If you want the Report sheet alone, select it first and print it to PDF from Print."]]],desktop:[["ol",["File > Export > Create PDF/XPS.","In Options choose only the sheet you want.","Name it perfume-report.pdf and select Publish."]]],source:{t:{ar:"الحفظ أو التحويل إلى PDF أو XPS",en:"Save or convert to PDF or XPS in Office Desktop apps"},url:"https://support.microsoft.com/en-us/office/collab-files/save-or-convert-to-pdf-or-xps-in-office-desktop-apps"}}],
+        ["steptext",{do:"Name the two files perfume-report.pdf and perfumes_clean.xlsx, and keep them in the same folder.",why:"A PDF does not get edited by accident, and the workbook is the thing you can still check.",result:"A PDF of the report with the workbook beside it, both under the same name."}],
+        ["h","Step 7: check before you hand it over"],
+        ["check",{items:["Every number in the findings matches a pivot cell or a COUNTIF on the data.","The biggest brand is 53 and the biggest type is 441, both out of 970.","The limits paragraph says listings not sales, and one snapshot not a trend.","The chart's title claims no more than the count."]}],
+        ["h","Step 8: a line in the Log"],
+        ["steptext",{do:"Add to the Log sheet: the question, the three findings, and the names of the two files you exported.",why:"The Log is what stays with you when you come back to the project a month later.",result:"A Log line with the question, the three numbers and the file names."}],
+        ["h","Quick recap"],
+        ["p","The report is one page: the question in one sentence, the data with its source, the method in two lines, three findings with counts and shares, a limits paragraph, a chart with a precise title, saved as a PDF beside the workbook. This is the shape that gets handed over at work, and the same shape that goes into a portfolio."],
+        ["h","Next"],
+        ["p","From here the project is yours: the same steps on data you choose, with the question deciding the file rather than the other way round."]
+       
+       ],
+      },
+      quiz:[
+        {q:{ar:"إيه أول حاجة بتتكتب في التقرير؟",en:"What goes into the report first?"},o:{ar:["الرسم","السؤال في جملة واحدة","الجدول المحوري"],en:["The chart","The question in one sentence","The pivot table"]},a:1,e:{ar:"السؤال هو اللي بيحدد كل حاجة بعده، والرسم آخر حاجة.",en:"The question decides everything under it, and the chart comes last."}},
+        {q:{ar:"نسبة 45.5% في التقرير دي نسبة من إيه؟",en:"The 45.5 percent in the report is a share of what?"},o:{ar:["من 100 إعلان","من 970 إعلان بعد التنضيف","من 862 إعلان"],en:["100 listings","The 970 listings after cleaning","The 862 listings"]},a:1,e:{ar:"كل نسبة في التقرير من 970، اللي هو عدد الصفوف بعد التنضيف.",en:"Every share in the report is out of 970, the row count after cleaning."}},
+        {q:{ar:"الملف بيعدّ إعلانات، فالتقرير مايصحّش يقول إيه؟",en:"The file counts listings, so what must the report not claim?"},o:{ar:["كام إعلان لكل ماركة","أنهي ماركة بتبيع أكتر","كام إعلان من غير متاح"],en:["How many listings each brand holds","Which brand sells the most","How many listings have no availability"]},a:1,e:{ar:"المصنف مفيهوش مبيعات، فأي كلام عن البيع ادعاء مش من الداتا.",en:"The workbook holds no sales, so any claim about selling is not in the data."}}
+      ],
+      exercise:{ar:"على نفس المصنف: اكتب تقرير صفحة واحدة من خمسة أجزاء، وحط الرسم بعنوان، وطلّعه PDF.",en:"On the same workbook: write a one-page report in five parts, put the chart in it with a title, and export it as a PDF."},
+      exerciseTasks:[
+        {ar:"اكتب السؤال في جملة واحدة في A1 في ورقة اسمها Report.",en:"Write the question in one sentence in A1 on a sheet named Report."},
+        {ar:"اكتب جزء الداتا: المصدر، وعدد الصفوف والأعمدة، واللقطة.",en:"Write the data part: the source, the row and column count, and the snapshot."},
+        {ar:"اكتب الطريقة في سطرين.",en:"Write the method in two lines."},
+        {ar:"اكتب 3 نتايج، كل واحدة بعدد ونسبة، وخدهم من الجدول المحوري.",en:"Write three findings, each with a count and a share, taken from the pivot table."},
+        {ar:"اكتب فقرة الحدود في سطرين.",en:"Write the limits paragraph in two lines."},
+        {ar:"حط الرسم بعنوان، وطلّع PDF، واكتب أسماء الملفين في Log.",en:"Put the chart in with a title, export the PDF, and write the two file names in the Log."}
+      ],
+      exerciseAnswers:[
+        {ar:"مثال: كام إعلان لكل ماركة ولكل نوع في الملف، والكبار بيمثلوا قد إيه من 970؟",en:"For example: how many listings does each brand and each type hold, and how much of the 970 do the big ones hold?"},
+        {ar:"Kaggle، ODC-By 1.0، 970 صف و10 أعمدة، لقطة واحدة لإعلانات عطور رجالي على eBay.",en:"Kaggle, ODC-By 1.0, 970 rows and 10 columns, one snapshot of eBay men's perfume listings."},
+        {ar:"شيلت التكرار على brand و title، وحوّلت الأرقام المخزّنة كنص، وعملت PivotTable فيها brand في Rows و Count of title في Values.",en:"Duplicates removed on brand and title, numbers stored as text converted, then a PivotTable with brand in Rows and Count of title in Values."},
+        {ar:"Giorgio Armani 53 (5.5%)، Eau de Toilette 441 (45.5%)، و108 إعلان من غير متاح (11.1%).",en:"Giorgio Armani 53 (5.5 percent), Eau de Toilette 441 (45.5 percent), and 108 listings with no availability (11.1 percent)."},
+        {ar:"الملف إعلانات مش مبيعات، ولقطة واحدة مش اتجاه مع الوقت، والأسماء مكتوبة بأكتر من شكل.",en:"The file counts listings not sales, it is one snapshot not a trend, and names are written more than one way."},
+        {ar:"perfume-report.pdf و perfumes_clean.xlsx في نفس الفولدر، وسطر في Log فيه السؤال والتلات أرقام.",en:"perfume-report.pdf and perfumes_clean.xlsx in the same folder, and a Log line with the question and the three numbers."}
+      ],
+      videos:[],
+      sources:[
+        {t:{ar:"حفظ نسخة من مصنف على جهازك",en:"Save a copy of a workbook to your computer"},url:"https://support.microsoft.com/en-us/excel/save-a-copy-of-a-workbook-to-your-computer"},
+        {t:{ar:"إنشاء رسم من البداية للنهاية",en:"Create a chart from start to finish"},url:"https://support.microsoft.com/en-us/office/create-a-chart-from-start-to-finish-0baf399e-dd61-4e18-8a73-b3fd5d5680c2"},
+        {t:{ar:"تصفية البيانات في PivotTable",en:"Filter data in a PivotTable"},url:"https://support.microsoft.com/en-us/excel/get-started/filter-data-in-a-pivottable"},
+        {t:{ar:"التأكد من إن الرسومات جاهزة للويب",en:"Make sure your charts are web-ready"},url:"https://support.microsoft.com/en-us/excel/make-sure-your-charts-are-web-ready"},
+        {t:{ar:"الحفظ أو التحويل إلى PDF أو XPS",en:"Save or convert to PDF or XPS in Office Desktop apps"},url:"https://support.microsoft.com/en-us/office/collab-files/save-or-convert-to-pdf-or-xps-in-office-desktop-apps"},
+        {t:{ar:"حفظ مصنف بصيغة ملف تانية",en:"Save a workbook in another file format"},url:"https://support.microsoft.com/en-us/excel/save-a-workbook-in-another-file-format"}
+      ]}
   ]
 };
