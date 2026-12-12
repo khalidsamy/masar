@@ -50,6 +50,9 @@ export interface Lesson {
   testedOn?: string;
   /** YouTube id of this lesson's own public video, played only on click. */
   embed?: { id: string; note: Loc };
+  /** Set only while a lesson is published ahead of its walkthrough film. The release check
+   *  accepts a live lesson without an embed only when this is true, and the page says so. */
+  videoPending?: boolean;
 }
 
 export interface Dataset {

@@ -711,6 +711,14 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
             }}
           />
         )}
+        {!lesson.embed && lesson.videoPending && (
+          <p className="lvideo-pending">
+            {bi(
+              'شرح الدرس بالفيديو لسه بيتصوّر، وهياخد مكانه هنا أول ما ينزل. الدرس كامل من غيره، والخطوات والتمارين كلها مفتوحة.',
+              'The walkthrough film for this lesson is still being recorded and will sit here when it lands. The lesson is complete without it, and every step and practice item is open.',
+            )}
+          </p>
+        )}
         <div className="lactions">
           <p className="lrep">
             <a href={reportHref}>{bi('بلّغ عن غلط في الدرس', 'Report a mistake in this lesson')}</a>

@@ -39,6 +39,16 @@ const embedFor = (id) => {
   return match ? match[1] : '';
 };
 
+// A lesson may go live ahead of its film only when the lesson itself says so, with
+// videoPending:true. That flag is the whole exception: no flag and no video still fails.
+const videoPendingFor = (id) => {
+  const start = content.indexOf(`id:"${id}",`);
+  if (start < 0) return false;
+  const next = content.indexOf('id:"l', start + 5);
+  const slice = content.slice(start, next < 0 ? undefined : next);
+  return /videoPending:\s*true/.test(slice);
+};
+
 const dates = [...releases.matchAll(/\{\s*id:\s*'(l\d+)',\s*live:\s*(null|'(\d{4}-\d{2}-\d{2})')\s*\}/g)].map(
   (m) => ({ id: m[1], live: m[2] === 'null' ? null : m[3] }),
 );
@@ -54,7 +64,7 @@ for (const lesson of lessons) {
   const { live } = matches[0];
   if (lesson.ready && live === null) problems.push(`${lesson.id}: ready:true in the course but no date in ${RELEASES}`);
   if (!lesson.ready && live !== null) problems.push(`${lesson.id}: date ${live} in ${RELEASES} but ready:false in the course`);
-  if (live !== null && lesson.ready && !embedFor(lesson.id)) {
+  if (live !== null && lesson.ready && !embedFor(lesson.id) && !videoPendingFor(lesson.id)) {
     problems.push(`${lesson.id}: live but the lesson names no walkthrough video`);
   }
 }
