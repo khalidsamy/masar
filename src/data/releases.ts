@@ -27,5 +27,5 @@ export const RELEASES: Release[] = [
   { id: 'l3', live: '2026-12-10' },
   { id: 'l4', live: '2026-12-10' },
   { id: 'l5', live: '2026-12-12' },
-  { id: 'l6', live: null },
+  { id: 'l6', live: '2026-12-12' },
 ];
