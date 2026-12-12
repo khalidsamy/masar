@@ -69,10 +69,10 @@ export default function Plan({ lang, t, prog }: PlanProps) {
 
   /** The practice gate itself lives in lib/watch so the lesson page and this page cannot disagree. */
   const coverage = (lesson: Lesson): number =>
-    lesson.embed ? Math.floor(watchedFraction(loadWatch(lesson.id, lesson.embed.id)) * 100) : 0;
+    lesson.embed ? Math.floor(watchedFraction(loadWatch(lesson.id, lesson.embed.id)) * 100) : lesson.film ? Math.floor(watchedFraction(loadWatch(lesson.id, lesson.film.src)) * 100) : 0;
   const lockedFor = (lesson: Lesson): boolean =>
     isPracticeLocked({
-      videoId: lesson.embed?.id ?? '',
+      videoId: lesson.embed?.id ?? lesson.film?.src ?? '',
       done: Boolean(prog.done[lesson.id]),
       declared: Boolean(prog.decl?.[lesson.id]),
       fraction: coverage(lesson) / 100,
@@ -337,7 +337,7 @@ export default function Plan({ lang, t, prog }: PlanProps) {
             {C.lessons.map((lesson) => {
               const release = RELEASES.find((item) => item.id === lesson.id);
               const liveOn = release?.live ?? null;
-              const videoId = lesson.embed?.id ?? '';
+              const videoId = lesson.embed?.id ?? lesson.film?.src ?? '';
               return (
                 <div className="prow" role="row" key={lesson.id}>
                   <span role="cell" className="pc-l">
@@ -356,7 +356,9 @@ export default function Plan({ lang, t, prog }: PlanProps) {
                     )}
                   </span>
                   <span role="cell">
-                    {videoId ? (
+                    {lesson.film ? (
+                      <span className="ptag on">{bi('متاح', 'Public')}</span>
+                    ) : videoId ? (
                       <a
                         className="ptag on"
                         href={'https://www.youtube.com/watch?v=' + videoId}

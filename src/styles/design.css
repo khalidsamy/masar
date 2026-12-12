@@ -511,6 +511,8 @@ main#app{flex:1; width:100%; max-width:var(--container); margin-inline:auto;
 .lnext{display:flex; gap:var(--space-2); flex-wrap:wrap; align-items:center; margin-block-start:var(--space-8);
   padding-block-start:var(--space-6); border-block-start:var(--border-w) solid var(--border)}
 .lscore{margin-block-start:var(--space-3)}
+.lfilm{display:block; width:100%; height:auto; border-radius:var(--radius-sm); background:#000}
+.lfilm-poster{display:block; width:100%; height:auto; border-radius:var(--radius-sm); margin-block-end:var(--space-2)}
 .lvideo-pending{margin:0 0 var(--space-3); padding:var(--space-3); border:var(--border-w) dashed var(--border-strong);
   border-radius:var(--radius-sm); background:var(--surface-sunken); color:var(--text-secondary);
   font-size:var(--text-sm); line-height:var(--lh-body)}

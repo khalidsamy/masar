@@ -49,6 +49,16 @@ const videoPendingFor = (id) => {
   return /videoPending:\s*true/.test(slice);
 };
 
+// A walkthrough film served from this site satisfies the same rule as an embedded video.
+const filmFor = (id) => {
+  const start = content.indexOf(`id:"${id}",`);
+  if (start < 0) return '';
+  const next = content.indexOf('id:"l', start + 5);
+  const slice = content.slice(start, next < 0 ? undefined : next);
+  const match = slice.match(/film:\{src:"([^"]+)"/);
+  return match ? match[1] : '';
+};
+
 const dates = [...releases.matchAll(/\{\s*id:\s*'(l\d+)',\s*live:\s*(null|'(\d{4}-\d{2}-\d{2})')\s*\}/g)].map(
   (m) => ({ id: m[1], live: m[2] === 'null' ? null : m[3] }),
 );
@@ -64,7 +74,7 @@ for (const lesson of lessons) {
   const { live } = matches[0];
   if (lesson.ready && live === null) problems.push(`${lesson.id}: ready:true in the course but no date in ${RELEASES}`);
   if (!lesson.ready && live !== null) problems.push(`${lesson.id}: date ${live} in ${RELEASES} but ready:false in the course`);
-  if (live !== null && lesson.ready && !embedFor(lesson.id) && !videoPendingFor(lesson.id)) {
+  if (live !== null && lesson.ready && !embedFor(lesson.id) && !filmFor(lesson.id) && !videoPendingFor(lesson.id)) {
     problems.push(`${lesson.id}: live but the lesson names no walkthrough video`);
   }
 }

@@ -68,6 +68,110 @@ function loadYT(): Promise<YTNamespace> {
   return ytApi;
 }
 
+/** A walkthrough film served from this site: poster first, captions as a track, no third party. */
+function LessonFilm({
+  film,
+  lessonId,
+  lang,
+  onWatch,
+}: {
+  film: { src: string; poster: string; captions?: string };
+  lessonId: string;
+  lang: Lang;
+  onWatch: (fraction: number) => void;
+}) {
+  const box = useRef<HTMLVideoElement | null>(null);
+  const report = useRef(onWatch);
+  report.current = onWatch;
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const id = film.src;
+    let state = loadWatch(lessonId, id);
+    report.current(watchedFraction(state));
+    let last: { at: number; wall: number } | null = null;
+    // Only visible playback counts. A jump forward is a seek, and a seek earns nothing, so a
+    // stretch only counts when the position advanced at roughly playback speed. The window is
+    // looser than the YouTube path because a native player reports its position less evenly.
+    const tick = (): void => {
+      const d = el.duration;
+      if (document.hidden || el.paused || !Number.isFinite(d) || d <= 0) {
+        last = null;
+        return;
+      }
+      const at = el.currentTime;
+      const now = Date.now();
+      if (last && at > last.at) {
+        const wall = (now - last.wall) / 1000;
+        if (at - last.at <= wall + 0.6) {
+          const next = addPlayed(state, id, d, last.at, Math.min(at, last.at + wall + 0.2));
+          state = next.state;
+          if (next.changed) {
+            saveWatch(lessonId, state);
+            report.current(watchedFraction(state));
+          }
+        }
+      }
+      last = { at, wall: now };
+    };
+    const reset = (): void => {
+      last = null;
+    };
+    el.addEventListener('timeupdate', tick);
+    el.addEventListener('play', reset);
+    el.addEventListener('seeked', reset);
+    return () => {
+      el.removeEventListener('timeupdate', tick);
+      el.removeEventListener('play', reset);
+      el.removeEventListener('seeked', reset);
+    };
+  }, [film.src, lessonId]);
+  return (
+    <figure className="lvid">
+      <h3 className="lvid-h">{lang === 'ar' ? 'شوف الدرس بالفيديو' : 'Watch the lesson'}</h3>
+      <div className="lvbox">
+        {failed ? (
+          <div className="lvfail">
+            <img className="lfilm-poster" src={film.poster} alt="" />
+            <p>
+              {lang === 'ar'
+                ? 'المتصفح مش قادر يشغّل الفيلم. الصورة اللي فوق أول لقطة منه، والدرس كامل من غيره.'
+                : 'This browser cannot play the film. The picture above is its first frame, and the lesson is complete without it.'}
+            </p>
+          </div>
+        ) : (
+          <video
+            className="lfilm"
+            ref={box}
+            controls
+            playsInline
+            preload="metadata"
+            poster={film.poster}
+            onError={() => setFailed(true)}
+          >
+            <source src={film.src} type="video/mp4" />
+            {film.captions && (
+              <track
+                kind="captions"
+                src={film.captions}
+                srcLang="ar"
+                label={lang === 'ar' ? 'العربية' : 'Arabic'}
+                default
+              />
+            )}
+          </video>
+        )}
+      </div>
+      <figcaption>
+        <span className="lvid-note">
+          {lang === 'ar' ? 'الفيلم من إنتاج مسار وبيشتغل من الموقع نفسه.' : 'The film is Masar’s own and plays from this site.'}
+        </span>
+      </figcaption>
+    </figure>
+  );
+}
+
 function LessonVideo({
   id,
   lessonId,
@@ -319,7 +423,7 @@ function textOf(v: unknown): string | null {
 
 export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
   const bi = (ar: string, en: string): string => (lang === 'ar' ? ar : en);
-  const videoId = lesson.embed?.id ?? '';
+  const videoId = lesson.embed?.id ?? lesson.film?.src ?? '';
   // The fraction is kept with the lesson it belongs to, so a lesson change can never inherit the
   // previous lesson's percentage for a render and open its practice step by mistake.
   const [watch, setWatch] = useState<{ id: string; fraction: number }>({ id: lesson.id, fraction: 0 });
@@ -692,7 +796,9 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
             )}
           </div>
         )}
-        {lesson.embed && (
+        {lesson.film ? (
+          <LessonFilm film={lesson.film} lessonId={lesson.id} lang={lang} onWatch={report} />
+        ) : lesson.embed ? (
           <LessonVideo
             id={lesson.embed.id}
             lessonId={lesson.id}
@@ -708,15 +814,14 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
               });
             }}
           />
-        )}
-        {!lesson.embed && lesson.videoPending && (
+        ) : lesson.videoPending ? (
           <p className="lvideo-pending">
             {bi(
               'شرح الدرس بالفيديو لسه بيتصوّر، وهياخد مكانه هنا أول ما ينزل. الدرس كامل من غيره، والخطوات والتمارين كلها مفتوحة.',
               'The walkthrough film for this lesson is still being recorded and will sit here when it lands. The lesson is complete without it, and every step and practice item is open.',
             )}
           </p>
-        )}
+        ) : null}
         <div className="lactions">
           <p className="lrep">
             <a href={reportHref}>{bi('بلّغ عن غلط في الدرس', 'Report a mistake in this lesson')}</a>

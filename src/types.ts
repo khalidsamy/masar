@@ -52,6 +52,8 @@ export interface Lesson {
   embed?: { id: string; note: Loc };
   /** Set only while a lesson is published ahead of its walkthrough film. The release check
    *  accepts a live lesson without an embed only when this is true, and the page says so. */
+  /** A walkthrough film served from this site rather than YouTube. */
+  film?: { src: string; poster: string; captions?: string };
   videoPending?: boolean;
 }
 
