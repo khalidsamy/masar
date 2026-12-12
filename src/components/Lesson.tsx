@@ -2,7 +2,6 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import type { ReactNode } from 'react';
 import { addTime, saveProg, tr, trList, ytId } from '../lib/store';
 import { navigate, pathForLesson } from '../lib/routes';
-import { countLessonDone, countLessonView } from '../lib/count';
 import { WATCH_TARGET, addPlayed, loadLegacyDeclared, loadTries, loadWatch, isPracticeLocked, mergeWatch, saveTries, saveWatch, watchedFraction } from '../lib/watch';
 import { emptyRecord, loadPractice, summarize, type PracticeRecord } from '../lib/practice';
 import { PRACTICE } from '../data/practice';
@@ -502,7 +501,6 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
     setAnswers({});
     setGraded(false);
     setSection('learn');
-    countLessonView(lesson.id);
     const timer = setInterval(() => setProg((prev) => addTime(prev, 15)), 15000);
     return () => clearInterval(timer);
   }, [lesson.id, setProg]);
@@ -944,7 +942,6 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
                   saveProg(next);
                   return next;
                 });
-                countLessonDone(lesson.id);
                 navigate('/course/');
               }}
             >
