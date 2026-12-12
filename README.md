@@ -56,6 +56,7 @@ Each live lesson has:
 - Each live lesson embeds its own public video under the title (lessons 1 to 4). The poster comes from the video itself, nothing loads from youtube-nocookie.com until the student presses play, and a one-line caption under the video links out to YouTube. The caption says what the video does, not which version of Excel it uses, because the video is the same for both platform modes.
 - Light and dark mode, Arabic and English switch, mobile-first layout.
 - No account: all progress is stored in the browser (`localStorage`).
+- No analytics requests: the anonymous visit and lesson-view counter was removed with its dead Worker (the endpoint had returned 404 since at least 10 Dec), which is what the privacy page has always promised. Nothing on the site read those numbers.
 - Pages are pre-rendered per route, with titles, descriptions and a sitemap.
 - A not-found page of its own: a bad link says the page is not there, and a lesson that is built but not published yet says it is still coming and links to the course (`not_found_handling = "404-page"` in `wrangler.toml`).
 - Optional newsletter sign-up (Buttondown).
@@ -94,7 +95,7 @@ The interface is built on one token block in `src/styles/design.css`: paper grou
 
 - `src/App.tsx`, `src/views/`: routes and pages (home, course, certificate, about, privacy, contact, corrections).
 - `src/components/`: `Lesson`, `Drills`, `Profile`, `ProgressNotice`, `GoalCert` (weekly goal and certificate checklist), `ResumeCard`, `Helper` (AI chat), `Robot`, `Subscribe`, `TopBar`.
-- `src/lib/`: `store` (progress in localStorage), `progcode` (progress code), `review` (review box, skills, progress file), `goal` (weekly goal), `cert` and `certImage`, `videos`, `i18n` and `strings`, `routes`, `count` (anonymous visit and lesson counters).
+- `src/lib/`: `store` (progress in localStorage), `progcode` (progress code), `review` (review box, skills, progress file), `goal` (weekly goal), `cert` and `certImage`, `videos`, `i18n` and `strings`, `routes`.
 - `src/data/content.ts`: lessons, quizzes, videos and sources. `src/data/drills.ts`: drills. `src/data/video-status.json`: build-time video check results.
 - `src/styles/`: design and certificate styles.
 - `public/`: fonts, icons, brand files and the practice datasets in `public/data`.

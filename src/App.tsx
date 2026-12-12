@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { C, loadProg } from './lib/store';
 import { tt } from './lib/i18n';
 import { metaForPath, navigate } from './lib/routes';
-import { countVisit } from './lib/count';
 import { useRoute } from './hooks/useRoute';
 import TopBar from './components/TopBar';
 import Helper from './components/Helper';
@@ -58,11 +57,6 @@ export default function App({ ssrPath }: AppProps) {
   const [prog, setProg] = useState<Progress>(loadProg);
   const [menuOpen, setMenuOpen] = useState(false);
   const t = (key: string): string => tt(key, lang);
-
-  // One anonymous beacon per device-day. No ids, no cookies: see lib/count.ts.
-  useEffect(() => {
-    countVisit();
-  }, []);
 
   useEffect(() => {
     try {
