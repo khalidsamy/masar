@@ -473,7 +473,7 @@ export const COURSE: Course = {
     // spreadsheet run. Its walkthrough film is served from this site (film:), not YouTube, so
     // the release check is satisfied by the film itself.
     { id:"l5", ready:true, mins:30,
-      film:{src:"/media/lesson5.mp4", poster:"/media/lesson5-poster.webp", captions:"/media/lesson5-ar.srt"},
+      film:{src:"/media/lesson5.mp4", poster:"/media/lesson5-poster.webp", captions:"/media/lesson5-ar.vtt"},
       title:{ar:"الرسومات البيانية",en:"Charts"},
       skills:[
         {ar:"أعمل رسم من جدول محوري، وأعرف إنه بيتغيّر مع الجدول مش لوحده.",en:"Build a chart from a pivot table and know it moves with the table, not on its own."},
