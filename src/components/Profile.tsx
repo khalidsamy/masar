@@ -9,6 +9,7 @@ import ProgressNotice from './ProgressNotice';
 import ReviewPlan from './ReviewPlan';
 import { CertReadiness, WeeklyGoal } from './GoalCert';
 import type { Lang, Progress, SetProg } from '../types';
+import { cx, pill2, pill2Fire } from '../lib/ui';
 
 interface ProfileProps {
   lang: Lang;
@@ -169,9 +170,9 @@ export default function Profile({ lang, prog, setProg }: ProfileProps) {
               onChange={(event) => patch({ name: event.target.value })}
             />
             <div className="memeta">
-              <span className="pill2">{t('me_lvl')} {level}</span>
-              <span className="pill2">{xp} {t('me_xp')}</span>
-              {streak > 0 && <span className="pill2 fire">{streak} {t('me_streak')}</span>}
+              <span className={pill2}>{t('me_lvl')} {level}</span>
+              <span className={pill2}>{xp} {t('me_xp')}</span>
+              {streak > 0 && <span className={cx(pill2, pill2Fire)}>{streak} {t('me_streak')}</span>}
             </div>
           </div>
           <div className="mering">
