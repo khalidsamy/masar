@@ -9,7 +9,7 @@ import ProgressNotice from './ProgressNotice';
 import ReviewPlan from './ReviewPlan';
 import { CertReadiness, WeeklyGoal } from './GoalCert';
 import type { Lang, Progress, SetProg } from '../types';
-import { cx, pill2, pill2Fire } from '../lib/ui';
+import { card, cardHeading, cx, pill2, pill2Fire } from '../lib/ui';
 
 interface ProfileProps {
   lang: Lang;
@@ -200,7 +200,7 @@ export default function Profile({ lang, prog, setProg }: ProfileProps) {
           </div>
         </section>
 
-        <section className="pcard avpick" aria-label={bi('لون الأفاتار', 'Avatar colour')}>
+        <section className={cx(card, 'avpick')} aria-label={bi('لون الأفاتار', 'Avatar colour')}>
           <h2 className="ph">{bi('لون الأفاتار', 'Avatar colour')}</h2>
           <div className="avsw" role="group">
             {AV_COLORS.map((color, index) => (
@@ -219,7 +219,7 @@ export default function Profile({ lang, prog, setProg }: ProfileProps) {
           <p className="exp">{bi('بيتحفظ على الجهاز ده بس.', 'Saved on this device only.')}</p>
         </section>
 
-        <section className="pcard certcard" aria-label={t('cert')}>
+        <section className={cx(card, 'certcard')} aria-label={t('cert')}>
           <h2 className="ph">{t('cert')}</h2>
           <div className="cmini" aria-hidden="true">
             <b>{bi('شهادة إتمام', 'Certificate of completion')}</b>
@@ -234,7 +234,7 @@ export default function Profile({ lang, prog, setProg }: ProfileProps) {
       </aside>
 
       <div className="pf-main">
-        <section className="pcard nextcard" aria-labelledby="nxh">
+        <section className={cx(card, 'nextcard')} aria-labelledby="nxh">
           <h2 className="ph" id="nxh">{t('me_next')}</h2>
           {next ? (
             <a className="ccard" href={pathForLesson(next.id)}>
@@ -262,8 +262,8 @@ export default function Profile({ lang, prog, setProg }: ProfileProps) {
 
         <CertReadiness lang={lang} prog={prog} />
 
-        <section className="pcard" aria-labelledby="skh">
-          <h2 className="sh" id="skh">{t('me_skills')}</h2>
+        <section className={cx(card)} aria-labelledby="skh">
+          <h2 className={cardHeading} id="skh">{t('me_skills')}</h2>
           <div className="skls">
             {lessons.map((lesson) => {
               const score = quiz[lesson.id];
@@ -284,8 +284,8 @@ export default function Profile({ lang, prog, setProg }: ProfileProps) {
 
         <ReviewPlan lang={lang} prog={prog} setProg={setProg} />
 
-        <section className="pcard" aria-labelledby="cah">
-          <h2 className="sh" id="cah">{bi('أنا أعرف أعمل إيه', 'What I can do')}</h2>
+        <section className={cx(card)} aria-labelledby="cah">
+          <h2 className={cardHeading} id="cah">{bi('أنا أعرف أعمل إيه', 'What I can do')}</h2>
         <p className="exp">
           {bi(
             `الخطوات اللي الدرس بيشرحها. بتظهر لما تخلّص الدرس وتعدّي الاختبار (${Math.round(PASS_RATIO * 100)}% أو أكتر). دي مش شهادة ومش اختبار مستقل.`,
@@ -315,8 +315,8 @@ export default function Profile({ lang, prog, setProg }: ProfileProps) {
         </div>
         </section>
 
-        <section className="pcard" aria-labelledby="ach">
-          <h2 className="sh" id="ach">{t('me_act')}</h2>
+        <section className={cx(card)} aria-labelledby="ach">
+          <h2 className={cardHeading} id="ach">{t('me_act')}</h2>
           {mins ? <div className="hmg">{cells}</div> : (
             <div className="empty">
               <p className="exp">{t('me_nodata')}</p>
@@ -325,14 +325,14 @@ export default function Profile({ lang, prog, setProg }: ProfileProps) {
           )}
         </section>
 
-        <section className="pcard" aria-labelledby="bgh">
-          <h2 className="sh" id="bgh">{t('me_badges')}</h2>
+        <section className={cx(card)} aria-labelledby="bgh">
+          <h2 className={cardHeading} id="bgh">{t('me_badges')}</h2>
           <div className="bdgs">
             {badges.map(([label, on]) => <span key={label} className={'bdg' + (on ? ' on' : '')}>{label}</span>)}
           </div>
         </section>
 
-  <details className="pcard setcard">
+  <details className={cx(card, 'setcard')}>
             <summary>{bi('إعدادات وحفظ التقدم', 'Settings and progress backup')}</summary>
             <div className="pcode">
           <p className="exp">

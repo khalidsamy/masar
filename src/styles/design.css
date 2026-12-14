@@ -605,7 +605,6 @@ ul.blist{list-style:disc}
   border:var(--border-w) solid var(--border-strong); background:var(--surface-raised); color:var(--text-primary);
   width:100%; max-width:320px; min-height:44px}
 .certwrap{background:var(--surface-raised); border:var(--border-w) solid var(--border); border-radius:var(--radius-md); padding:var(--space-2)}
-.certcard{background:var(--surface-raised); border:var(--border-w) solid var(--border); border-radius:var(--radius-md); padding:var(--space-6)}
 .certcard .btn{width:100%; text-align:center}
 .cmini{border:var(--border-w) solid var(--border-strong); border-radius:var(--radius-md); padding:var(--space-3);
   margin-block-end:var(--space-3); text-align:center; display:grid; gap:var(--space-1); background:var(--surface-sunken)}
@@ -620,10 +619,10 @@ ul.blist{list-style:disc}
   .pf{grid-template-columns:300px minmax(0,1fr); gap:var(--space-6); align-items:start}
   .pf-side{position:sticky; inset-block-start:84px}
 }
-.pcard,.pf .goalbox,.pf .certready,.pf .rvbox,.pf .pnote,.setcard,.certcard,.nextcard .ccard{
+.pf .goalbox,.pf .certready,.pf .pnote,.nextcard .ccard{
   background:var(--surface-raised); border:var(--border-w) solid var(--border); border-radius:var(--radius-md);
   padding:var(--space-6); margin:0}
-.pcard>.sh,.pf .goalbox>.sh,.pf .certready>.sh,.pf .rvbox>.sh{margin:0 0 var(--space-3); font-size:var(--text-h3)}
+.pf .goalbox>.sh,.pf .certready>.sh{margin:0 0 var(--space-3); font-size:var(--text-h3)}
 .ph{margin:0 0 var(--space-2); font-size:var(--text-sm); font-weight:700}
 .mehero{display:flex; flex-direction:column; align-items:center; text-align:center; gap:var(--space-3);
   padding:var(--space-6); border-radius:var(--radius-md); background:var(--video-ground); color:var(--on-deep)}
@@ -828,7 +827,7 @@ ul.blist{list-style:disc}
   .aifab svg{width:24px; height:24px}
   main#app{padding-block-end:84px}
   .pf .mehero{padding:var(--space-4)}
-  .pcard,.setcard,.certcard,.nextcard .ccard{padding:var(--space-4)}
+  .nextcard .ccard{padding:var(--space-4)}
   .lsec{padding:var(--space-4)}
   .platseg{display:flex; width:100%}
   .platseg button{flex:1; padding-inline:var(--space-2)}
@@ -875,9 +874,7 @@ ul.blist{list-style:disc}
   background:var(--surface-raised); color:var(--text-secondary)}
 .ptab.on{background:var(--primary); border-color:var(--primary); color:var(--primary-contrast)}
 .ptab:hover:not(.on){border-color:var(--border-strong); color:var(--text-primary)}
-.pcard{display:flex; flex-wrap:wrap; gap:var(--space-4); align-items:flex-end; justify-content:space-between;
-  background:var(--surface-raised); border:var(--border-w) solid var(--border);
-  border-radius:var(--radius-md); padding:var(--space-4); margin-block-end:var(--space-4)}
+
 .pfield{display:flex; flex-direction:column; gap:var(--space-1);
   font-size:var(--text-sm); color:var(--text-secondary)}
 .pfield input,.pfield select{font:inherit; font-size:var(--text-body); padding:var(--space-2) var(--space-3);

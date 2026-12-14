@@ -14,6 +14,7 @@ import {
 } from '../lib/plan';
 import { RELEASES } from '../data/releases';
 import type { Lang, Lesson, Progress, TFunc } from '../types';
+import { card, cx } from '../lib/ui';
 
 interface PlanProps {
   lang: Lang;
@@ -177,7 +178,7 @@ export default function Plan({ lang, t, prog }: PlanProps) {
 
       {tab === 'study' ? (
         <>
-          <section className="pcard">
+          <section className={card}>
             <label className="pfield">
               <span>{bi('تبدأ يوم', 'Start on')}</span>
               <input
@@ -212,7 +213,7 @@ export default function Plan({ lang, t, prog }: PlanProps) {
             </label>
           </section>
 
-          <section className="pcard psum">
+          <section className={cx(card, 'psum', 'flex-col items-stretch gap-[var(--space-2)] text-[length:var(--text-sm)] text-[color:var(--text-secondary)]')}>
             <div>
               <b>
                 <span className="num-run">{done}/{live.length}</span>
@@ -318,7 +319,7 @@ export default function Plan({ lang, t, prog }: PlanProps) {
         </>
       ) : (
         <>
-          <section className="pcard psum">
+          <section className={cx(card, 'psum', 'flex-col items-stretch gap-[var(--space-2)] text-[length:var(--text-sm)] text-[color:var(--text-secondary)]')}>
             <div>
               <b>
                 <span className="num-run">{live.length}/{C.lessons.length}</span>
