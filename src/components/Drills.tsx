@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { DRILLS } from '../data/drills';
 import { saveProg, tr, trList } from '../lib/store';
 import type { Lang, Progress, SetProg } from '../types';
+import { note } from '../lib/ui';
 
 interface DrillsProps {
   lessonId: string;
@@ -95,7 +96,7 @@ export default function Drills({ lessonId, lang, setProg }: DrillsProps) {
       {/* Built per language, never assembled around a slash: a bare pair with spaces around a slash
           swaps order in a right-to-left line. Revealing a practice answer never counts as solved here
           either, so this counter can never claim more than the student did. */}
-      <p className="note">{bi(`خلصت ${solved} من ${drills.length}`, `Solved ${solved} of ${drills.length}`)}</p>
+      <p className={note}>{bi(`خلصت ${solved} من ${drills.length}`, `Solved ${solved} of ${drills.length}`)}</p>
     </section>
   );
 }

@@ -11,6 +11,7 @@ import { visibleVideos } from '../lib/videos';
 import { hasAlt, loadPlatform, platformHintSeen, savePlatform } from '../lib/platform';
 import type { AltBlock, Platform } from '../lib/platform';
 import type { Block, Lang, Lesson as LessonData, Progress, SetProg } from '../types';
+import { note } from '../lib/ui';
 
 interface LessonProps {
   lesson: LessonData;
@@ -732,7 +733,7 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
     const plain = textOf(value);
     if (kind === 'h') return plain ? <h2 key={index}>{plain}</h2> : null;
     if (kind === 'p') return plain ? <p key={index}>{plain}</p> : null;
-    if (kind === 'note') return plain ? <p key={index} className="note">{plain}</p> : null;
+    if (kind === 'note') return plain ? <p key={index} className={note}>{plain}</p> : null;
     if (kind === 'data') {
       const d = value as { title: string; by?: string; pageUrl?: string; license?: string; licenseUrl?: string; files?: string[]; downloadUrl: string; downloadName: string; note: { ar: string; en: string } };
       return (
@@ -1011,7 +1012,7 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
               })}
             </div>
           ) : (
-            <p className="note">{bi('مفيش فيديوهات متاحة للدرس ده دلوقتي.', 'No videos available for this lesson right now.')}</p>
+            <p className={note}>{bi('مفيش فيديوهات متاحة للدرس ده دلوقتي.', 'No videos available for this lesson right now.')}</p>
           )}
           <div className="lnext">
             <button type="button" className="btn next" onClick={() => setSection('sources')}>

@@ -4,6 +4,7 @@ import { AI, tr, ytId } from '../lib/store';
 import Robot from './Robot';
 import { isVerifiedVideo, visibleVideos } from '../lib/videos';
 import type { AiVideo, Chat, ChatMsg, ChatStore, Lang, Lesson as LessonData } from '../types';
+import { note } from '../lib/ui';
 
 const HKEY = 'm_ai_chats_v1';
 const MAX_CHATS = 20;
@@ -221,7 +222,7 @@ export default function Helper({ lesson, lang }: HelperProps) {
                 </button>
               </div>
               {stepIndex >= steps.length - 1 && (
-                <p className="note">{bi('خلصت كل خطوات الدرس. جرّب الاختبار تحت، أو اسألني في الشات.', 'That is every step. Try the quiz below, or ask me in the chat.')}</p>
+                <p className={note}>{bi('خلصت كل خطوات الدرس. جرّب الاختبار تحت، أو اسألني في الشات.', 'That is every step. Try the quiz below, or ask me in the chat.')}</p>
               )}
             </div>
           ) : (

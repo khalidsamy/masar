@@ -428,9 +428,8 @@ main#app{flex:1; width:100%; max-width:var(--container); margin-inline:auto;
 .lsec>h2:first-child,.lsec>h3:first-child{margin-block-start:0}
 
 /* note / exercise callouts */
-.note,.ex{border-radius:var(--radius-sm); padding:var(--space-4); font-size:var(--text-sm); line-height:var(--lh-sm);
+.ex{border-radius:var(--radius-sm); padding:var(--space-4); font-size:var(--text-sm); line-height:var(--lh-sm);
   max-inline-size:68ch; margin-block:var(--space-4)}
-.note{background:var(--info-soft); border-inline-start:3px solid var(--info)}
 .ex{background:var(--surface-sunken); border:var(--border-w) solid var(--border)}
 .ex b{font-weight:700}
 

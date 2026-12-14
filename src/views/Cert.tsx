@@ -3,6 +3,7 @@ import { C, saveProg, tr } from '../lib/store';
 import { buildCertHTML, certId } from '../lib/cert';
 import { canvasToBlob, renderCertCanvas } from '../lib/certImage';
 import type { Lang, Progress, SetProg, TFunc } from '../types';
+import { note } from '../lib/ui';
 
 interface CertProps {
   lang: Lang;
@@ -77,7 +78,7 @@ export default function Cert({ lang, t, prog, setProg }: CertProps) {
         <h1>{t('cert')}</h1>
         <p className="lmeta">{t('disc')}</p>
       </div>
-        <p className="note">{t('lock')}</p>
+        <p className={note}>{t('lock')}</p>
         <a className="btn" href="/course/">{t('back')}</a>
       </>
     );
