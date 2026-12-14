@@ -175,7 +175,7 @@ export default function Profile({ lang, prog, setProg }: ProfileProps) {
             </div>
           </div>
           <div className="mering">
-            <svg className="pring" viewBox="0 0 80 80" width="80" height="80" aria-hidden="true">
+            <svg viewBox="0 0 80 80" width="80" height="80" aria-hidden="true">
               <circle cx="40" cy="40" r="34" fill="none" stroke="rgba(255,255,255,.25)" strokeWidth="8" />
               <circle
                 cx="40"

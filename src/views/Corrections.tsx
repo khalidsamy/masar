@@ -46,7 +46,7 @@ const EN = {
 export default function Corrections({ lang, t }: CorrectionsProps) {
   const c = lang === 'ar' ? AR : EN;
   return (
-    <article className="lesson about corr">
+    <article className="lesson">
       <h1>{c.title}</h1>
       <p>{c.intro}</p>
       <h2 id="windows">{c.winTitle}</h2>

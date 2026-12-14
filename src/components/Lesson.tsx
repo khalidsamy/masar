@@ -649,12 +649,12 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
       return (
         <div key={index} className="altbox">
           {alt.web.length > 0 && (
-          <div className="alt alt-web" hidden={platform !== 'web'}>
+          <div className="alt" hidden={platform !== 'web'}>
             {alt.web.map((inner, i) => renderBlock(inner, i))}
           </div>
           )}
           {alt.desktop.length > 0 && (
-          <div className="alt alt-desk" hidden={platform !== 'desktop'}>
+          <div className="alt" hidden={platform !== 'desktop'}>
             <p className="altlabel">
               {bi('Excel for Microsoft 365 على Windows — الخطوات من Microsoft Support، والنسخ الأقدم ممكن تختلف. ', 'Excel for Microsoft 365 on Windows — steps from Microsoft Support. Older versions may differ. ')}
               <a href="/corrections/#windows">{bi('إزاي بنكتب خطوات Windows', 'How we write the Windows steps')}</a>
