@@ -501,7 +501,7 @@ main#app{flex:1; width:100%; max-width:var(--container); margin-inline:auto;
   padding:var(--space-2) var(--space-3); border-radius:var(--radius-sm); border:var(--border-w) solid var(--border);
   font-size:var(--text-sm); line-height:var(--lh-sm); color:var(--text-primary)}
 .fb .fbmark{flex:none; width:18px; height:18px; border-radius:var(--radius-full); display:grid; place-items:center;
-  font-size:11px; font-weight:700; color:#fff}
+  font-size:11px; font-weight:700; color:var(--primary-contrast)}
 .fb .fbword{flex:none; font-weight:700}
 .fb.ok{background:var(--success-soft); border-color:var(--border)}
 .fb.ok .fbmark{background:var(--success)} .fb.ok .fbword{color:var(--success)}

@@ -89,7 +89,7 @@ The interface is built on one token block in `src/styles/design.css`: paper grou
 - Space and shape: one spacing scale, four radii, logical properties throughout so Arabic and English share one stylesheet.
 - Components: ruled step rows, hairline panels, segmented switches, ruled tabs, callouts, and a deep teal ground for video and the profile header.
 - No colour, radius or spacing value is written outside the token block.
-- Every text pair is measured rather than assumed: an automated pass over six routes in both themes finds no text below WCAG AA. Muted captions use a darker ink token in light mode, and the profile is drawn entirely on these tokens, with the gold ring and gold pill gone and the XP line on its own solid token over the deep ground.
+- Every text pair is measured rather than assumed: an automated pass over six routes in both themes finds no text below WCAG AA. Muted captions use a darker ink token in light mode, and the profile is drawn entirely on these tokens, with the gold ring and gold pill gone and the XP line on its own solid token over the deep ground. The tick and cross inside a graded answer badge take the contrast token rather than white, so the mark stays legible on the bright success and danger fills in dark mode.
 
 ## Project layout
 
