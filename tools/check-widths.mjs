@@ -178,6 +178,40 @@ const TABS = {
   '/plan/': [{ name: 'publishing tab', click: 1 }],
 };
 
+// The practice step only shows a verdict, a hint and a "show me the answer" panel after the
+// student acts, so the widest strings in the product were never measured at 320px. These views
+// unlock the step, answer one item wrong and ask for a hint.
+const PRACTICE_ACT = `new Promise((resolve) => {
+  const tabs = [...document.querySelectorAll('.ltabs .ltab')];
+  const practice = tabs.find((b) => /تدريب|Practice/.test(b.textContent));
+  if (!practice) return resolve('no practice tab');
+  practice.click();
+  setTimeout(() => {
+    const input = document.querySelector('#sec-practice .drill .pnum input');
+    if (input) {
+      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+      setter.call(input, '999999');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    setTimeout(() => {
+      const check = [...document.querySelectorAll('#sec-practice .drill .btn')].find((b) => /تحقّق|Check/.test(b.textContent));
+      if (check) check.click();
+      setTimeout(() => {
+        const hint = [...document.querySelectorAll('#sec-practice .plink')].find((b) => /تلميح|Hint/.test(b.textContent));
+        if (hint) hint.click();
+        resolve('done');
+      }, 300);
+    }, 300);
+  }, 500);
+})`;
+
+const VIEWS = {
+  '/lesson/1/': [
+    { name: ' (practice, wrong answer and hint)', seed: { m_selfwatch_l1: '1', m_pdone_l1: '1' }, act: PRACTICE_ACT },
+    { name: ' (practice, wrong answer and hint, English)', seed: { m_selfwatch_l1: '1', m_pdone_l1: '1', m_lang: 'en' }, act: PRACTICE_ACT },
+  ],
+};
+
 async function openTab(sessionId, index) {
   await send('Runtime.evaluate', {
     expression: `(() => { const tabs = document.querySelectorAll('[role=tab]'); const tab = tabs[${index}]; if (!tab) return 'no tab'; tab.click(); return 'clicked'; })()`,
@@ -185,7 +219,7 @@ async function openTab(sessionId, index) {
   await new Promise((resolve) => setTimeout(resolve, 400));
 }
 
-async function measure(url, width, tab) {
+async function measure(url, width, tab, extra = {}) {
   const { targetId } = await send('Target.createTarget', { url: 'about:blank' });
   const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
   try {
@@ -209,7 +243,32 @@ async function measure(url, width, tab) {
     await send('Page.navigate', { url }, sessionId);
     await Promise.race([loaded, new Promise((resolve) => setTimeout(resolve, 8000))]);
     await new Promise((resolve) => setTimeout(resolve, 250));
+    // A panel that only exists after the student acts is never measured by loading a page, so a
+    // view can seed device state and then drive the page before anything is measured.
+    if (extra.seed) {
+      const pairs = Object.entries(extra.seed)
+        .map(([key, value]) => `localStorage.setItem(${JSON.stringify(key)}, ${JSON.stringify(value)});`)
+        .join('');
+      await send('Runtime.evaluate', { expression: `(() => { ${pairs} return true; })()` }, sessionId);
+      const reloaded = new Promise((resolve) => {
+        const onMessage = (event) => {
+          const message = JSON.parse(event.data);
+          if (message.method === 'Page.loadEventFired' && message.sessionId === sessionId) {
+            socket.removeEventListener('message', onMessage);
+            resolve();
+          }
+        };
+        socket.addEventListener('message', onMessage);
+      });
+      await send('Page.navigate', { url }, sessionId);
+      await Promise.race([reloaded, new Promise((resolve) => setTimeout(resolve, 8000))]);
+      await new Promise((resolve) => setTimeout(resolve, 250));
+    }
     if (tab) await openTab(sessionId, tab.click);
+    if (extra.act) {
+      await send('Runtime.evaluate', { expression: extra.act, awaitPromise: true, returnByValue: true }, sessionId);
+      await new Promise((resolve) => setTimeout(resolve, 350));
+    }
     const { result } = await send('Runtime.evaluate', {
       returnByValue: true,
       expression: `(() => {
@@ -270,11 +329,15 @@ const failures = [];
 for (const width of WIDTHS) {
   for (const route of pages) {
     const url = `http://127.0.0.1:${port}${route}`;
-    const views = [{ name: '', tab: null }, ...(TABS[route] ?? []).map((tab) => ({ name: ` (${tab.name})`, tab }))];
+    const views = [
+      { name: '', tab: null },
+      ...(TABS[route] ?? []).map((tab) => ({ name: ` (${tab.name})`, tab })),
+      ...(VIEWS[route] ?? []).map((view) => ({ ...view, tab: null })),
+    ];
     for (const view of views) {
       let problems = [];
       try {
-        problems = await measure(url, width, view.tab);
+        problems = await measure(url, width, view.tab, { seed: view.seed, act: view.act });
       } catch (error) {
         problems = [`could not measure: ${error.message}`];
       }
