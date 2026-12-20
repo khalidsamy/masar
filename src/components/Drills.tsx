@@ -14,7 +14,7 @@ const normalize = (value: string): string =>
     .trim()
     .toLowerCase()
     .replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
-    .replace(/\s+/g, ' ')
+    .replace(/\s+/g, '')
     .replace(/[=؛;]/g, '');
 
 export default function Drills({ lessonId, lang, setProg }: DrillsProps) {
@@ -39,9 +39,12 @@ export default function Drills({ lessonId, lang, setProg }: DrillsProps) {
     const nextChecked = { ...checked, [index]: true };
     setChecked(nextChecked);
     const ok = drills.filter((_, position) => nextChecked[position] && isRight(position)).length;
+    const complete = drills.every((_, position) => nextChecked[position]);
     setProg((prev) => {
-      const results = { ...(prev.drills ?? {}), [lessonId]: { ok, n: drills.length } };
-      const next: Progress = { ...prev, drills: results };
+      const old = prev.drills?.[lessonId];
+      // A partial visit never replaces a saved score with a smaller count.
+      const score = !old || complete || ok > old.ok ? { ok, n: drills.length } : old;
+      const next: Progress = { ...prev, drills: { ...(prev.drills ?? {}), [lessonId]: score } };
       saveProg(next);
       return next;
     });

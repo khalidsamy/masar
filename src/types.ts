@@ -81,6 +81,8 @@ export interface Progress {
   drills?: Record<string, { ok: number; n: number }>;
   /** Lessons whose video unlock came from the student's own word rather than measured coverage. */
   decl?: Record<string, true>;
+  /** Practice items to ask again. b: box on the ladder. d: due day, YYYY-MM-DD, device-local. */
+  rv?: Record<string, { b: number; d: string }>;
 }
 
 export interface PracticeWrong {

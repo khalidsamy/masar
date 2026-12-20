@@ -916,6 +916,7 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
               broken={practiceNow.broken}
               legacy={practiceNow.legacy}
               unsavable={practiceNow.unsavable || (practiceStore.id === lesson.id && practiceUnsaved)}
+              setProg={setProg}
               onRecord={setPracticeRecord}
               onUnsaved={() => setPracticeUnsaved(true)}
             />

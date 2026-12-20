@@ -1,15 +1,9 @@
 import { useState } from 'react';
-import type { Lang, PracticeItem, PracticeWrong } from '../types';
-import { tr } from '../lib/store';
-import {
-  ENTRY_MAX,
-  checkNumber,
-  itemState,
-  savePractice,
-  summarize,
-  wrongReason,
-  type PracticeRecord,
-} from '../lib/practice';
+import type { Lang, PracticeItem, Progress, SetProg } from '../types';
+import { saveProg, tr } from '../lib/store';
+import { ENTRY_MAX, grade, itemState, savePractice, summarize, type Grade, type PracticeRecord } from '../lib/practice';
+import { troubled } from '../lib/review';
+import PracticeField from './PracticeField';
 
 interface PracticeProps {
   lessonId: string;
@@ -19,30 +13,19 @@ interface PracticeProps {
   broken: boolean;
   legacy: boolean;
   unsavable: boolean;
+  setProg: SetProg;
   onRecord: (next: PracticeRecord) => void;
   onUnsaved: () => void;
 }
 
-interface Feedback {
-  ok: boolean;
-  why: PracticeWrong | null;
-}
-
 export default function Practice({
-  lessonId,
-  lang,
-  items,
-  record,
-  broken,
-  legacy,
-  unsavable,
-  onRecord,
-  onUnsaved,
+  lessonId, lang, items, record, broken, legacy, unsavable, setProg, onRecord, onUnsaved,
 }: PracticeProps) {
   const bi = (ar: string, en: string): string => (lang === 'ar' ? ar : en);
   const [inputs, setInputs] = useState<Record<string, string>>({});
   const [choices, setChoices] = useState<Record<string, number>>({});
-  const [feedback, setFeedback] = useState<Record<string, Feedback>>({});
+  const [feedback, setFeedback] = useState<Record<string, Grade>>({});
+  const [hinted, setHinted] = useState<Record<string, true>>({});
   const [saveFailed, setSaveFailed] = useState(false);
 
   if (!items.length) return null;
@@ -70,32 +53,40 @@ export default function Practice({
     return saved;
   };
 
-  const submitNumber = (item: PracticeItem): void => {
-    const raw = inputs[item.id] ?? '';
-    if (!raw.trim()) return;
-    const alreadyOk = Boolean(record.items[item.id]?.ok);
-    const ok = alreadyOk || checkNumber(item, raw);
-    write(item.id, { ok, countTry: true });
-    setFeedback((prev) => ({ ...prev, [item.id]: { ok, why: ok ? null : wrongReason(item, raw, null) } }));
+  /** A miss, a hint or a reveal puts the item on tomorrow's list. */
+  const comeBack = (item: PracticeItem): void => {
+    if (item.kind === 'log') return;
+    setProg((prev) => {
+      const next: Progress = { ...prev, rv: troubled(prev.rv, item.id) };
+      saveProg(next);
+      return next;
+    });
   };
 
-  const submitChoice = (item: PracticeItem, index: number): void => {
-    setChoices((prev) => ({ ...prev, [item.id]: index }));
-    const alreadyOk = Boolean(record.items[item.id]?.ok);
-    const ok = alreadyOk || item.answer === index;
-    write(item.id, { ok, countTry: true });
-    setFeedback((prev) => ({ ...prev, [item.id]: { ok, why: ok ? null : wrongReason(item, '', index) } }));
+  const check = (item: PracticeItem): void => {
+    const result = grade(item, inputs[item.id] ?? '', choices[item.id] ?? null);
+    if (!result) return;
+    setFeedback((prev) => ({ ...prev, [item.id]: result }));
+    if (result.format) return;
+    // The verdict is this attempt's, never the sticky record: a solved item re-entered wrong says so.
+    write(item.id, { ok: result.ok, countTry: true });
+    if (!result.ok) comeBack(item);
   };
 
   const submitLog = (item: PracticeItem): void => {
     const raw = (inputs[item.id] ?? '').trim().slice(0, ENTRY_MAX);
     if (!raw) return;
     write(item.id, { countTry: true, entry: raw });
-    setFeedback((prev) => ({ ...prev, [item.id]: { ok: true, why: null } }));
+  };
+
+  const hint = (item: PracticeItem): void => {
+    setHinted((prev) => ({ ...prev, [item.id]: true }));
+    comeBack(item);
   };
 
   const reveal = (item: PracticeItem): void => {
     write(item.id, { revealed: true });
+    comeBack(item);
   };
 
   const summary = summarize(items, record, broken, legacy, unsavable);
@@ -105,8 +96,8 @@ export default function Practice({
     <section className="drills practice">
       <p className="exp">
         {bi(
-          'اعمل كل خطوة في Excel الأول، وبعدين اكتب اللي طلعلك هنا. مش شرط تجاوب صح عشان تكمل، وفيه زرار بيوريك الإجابة في أي وقت.',
-          'Do each step in Excel first, then enter what you got here. You do not have to be right to carry on, and there is a button that shows you the answer at any time.',
+          'اعمل كل خطوة في Excel الأول، وبعدين اكتب اللي طلعلك هنا. مش شرط تجاوب صح عشان تكمل، وفيه تلميح وزرار بيوريك الإجابة في أي وقت. اللي بتغلط فيه أو بتشوف إجابته بيرجعلك بكرة في «تمرين النهارده» على بروفايلي.',
+          "Do each step in Excel first, then enter what you got here. You do not have to be right to carry on, and there is a hint and a button that shows you the answer at any time. Anything you miss or reveal comes back tomorrow in Today's practice on your profile.",
         )}
       </p>
 
@@ -120,35 +111,17 @@ export default function Practice({
           <div className={'drill' + (state === 'solved' ? ' ok' : '')} key={item.id}>
             <b>{index + 1}. {tr(item.q, lang)}</b>
 
-            {item.kind === 'number' && (
-              <div className="pnum">
-                <input
-                  inputMode="numeric"
-                  aria-label={tr(item.q, lang)}
-                  placeholder={bi('اكتب الرقم', 'Type the number')}
-                  value={inputs[item.id] ?? ''}
-                  onChange={(event) => setInputs((prev) => ({ ...prev, [item.id]: event.target.value }))}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter') submitNumber(item);
-                  }}
-                />
-                {item.unit && <span className="punit">{tr(item.unit, lang)}</span>}
-                <button type="button" className="btn small" onClick={() => submitNumber(item)}>
-                  {bi('تحقّق', 'Check')}
-                </button>
-              </div>
+            {item.kind !== 'log' && !revealed && (
+              <PracticeField
+                item={item}
+                lang={lang}
+                value={inputs[item.id] ?? ''}
+                choice={choices[item.id] ?? null}
+                onValue={(value) => setInputs((prev) => ({ ...prev, [item.id]: value }))}
+                onChoice={(index2) => setChoices((prev) => ({ ...prev, [item.id]: index2 }))}
+                onCheck={() => check(item)}
+              />
             )}
-
-            {item.kind === 'choice' && item.options?.map((option, choice) => (
-              <label key={option.ar} className={'opt' + (choices[item.id] === choice ? ' sel' : '')}>
-                <input
-                  type="radio"
-                  name={'p' + item.id}
-                  checked={choices[item.id] === choice}
-                  onChange={() => submitChoice(item, choice)}
-                />{' '}{tr(option, lang)}
-              </label>
-            ))}
 
             {item.kind === 'log' && (
               <div className="pnum">
@@ -174,9 +147,15 @@ export default function Practice({
             {shown && item.kind !== 'log' && !revealed && (
               <p className={'fb ' + (shown.ok ? 'ok' : 'bad')} role="status" aria-live="polite">
                 <span className="fbmark" aria-hidden="true">{shown.ok ? '✓' : '✗'}</span>
-                <b className="fbword">{shown.ok ? bi('صح', 'Correct') : bi('مش صح', 'Not quite')}</b>{' '}
-                {shown.ok ? tr(item.right, lang) : tr(shown.why ? shown.why.why : item.fallback, lang)}{' '}
-                {!shown.ok && <span className="pstep">{bi('راجع', 'Check')}: {tr(item.step, lang)}</span>}
+                <b className="fbword">
+                  {shown.format ? bi('مش رقم', 'Not a number') : shown.ok ? bi('صح', 'Correct') : bi('مش صح', 'Not quite')}
+                </b>{' '}
+                {shown.format
+                  ? bi('اكتب الرقم بس، من غير كلام ولا رموز.', 'Type the number only, with no words or symbols.')
+                  : shown.ok
+                    ? tr(item.right, lang)
+                    : tr(shown.why ? shown.why.why : item.fallback, lang)}{' '}
+                {!shown.ok && !shown.format && <span className="pstep">{bi('راجع', 'Check')}: {tr(item.step, lang)}</span>}
               </p>
             )}
 
@@ -191,16 +170,37 @@ export default function Practice({
               </p>
             )}
 
+            {hinted[item.id] && item.kind !== 'log' && !revealed && (
+              <p className="fb">
+                <b className="fbword">{bi('تلميح', 'Hint')}</b>{' '}
+                <span className="block">{bi('راجع', 'Check')}: {tr(item.step, lang)}</span>
+                <span className="block">{tr(item.fallback, lang)}</span>
+              </p>
+            )}
+
             {!revealed && (
-              <button type="button" className="plink" onClick={() => reveal(item)}>
-                {bi('شوف الإجابة', 'Show me the answer')}
-              </button>
+              <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
+                {item.kind !== 'log' && !hinted[item.id] && (
+                  <button type="button" className="plink" onClick={() => hint(item)}>{bi('تلميح', 'Hint')}</button>
+                )}
+                <button type="button" className="plink" onClick={() => reveal(item)}>
+                  {bi('شوف الإجابة', 'Show me the answer')}
+                </button>
+              </div>
             )}
 
             {revealed && (
               <div className="bbox answers" role="group" aria-label={bi('الإجابة', 'The answer')}>
                 <p className="bbox-k">{bi('الإجابة', 'The answer')}</p>
                 <p>{tr(item.show, lang)}</p>
+                {item.kind !== 'log' && (
+                  <p className="exp">
+                    {bi(
+                      'السؤال ده هيرجعلك بكرة في «تمرين النهارده»، عشان تتأكد إنه ثبت.',
+                      "This one comes back tomorrow in Today's practice, to check it stuck.",
+                    )}
+                  </p>
+                )}
               </div>
             )}
           </div>

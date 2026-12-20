@@ -55,6 +55,26 @@ export function idleDays(progress: Progress, today: Date = new Date()): number |
   return Math.max(0, Math.round((b - a) / 86400000));
 }
 
+/**
+ * Put an item on tomorrow's list after a miss, a hint or a reveal. An item already due today is
+ * left where it is, so a second miss never pushes the return further out.
+ */
+export function troubled(
+  rv: Progress['rv'],
+  id: string,
+  today: Date = new Date(),
+): NonNullable<Progress['rv']> {
+  const base = rv ?? {};
+  const due = todayKey(today);
+  const existing = base[id];
+  if (existing && existing.d <= due) return base;
+  const [y, m, d] = due.split('-').map(Number);
+  const next = new Date(Date.UTC(y ?? 1970, (m ?? 1) - 1, (d ?? 1) + 1));
+  const pad = (n: number): string => String(n).padStart(2, '0');
+  const day = `${next.getUTCFullYear()}-${pad(next.getUTCMonth() + 1)}-${pad(next.getUTCDate())}`;
+  return { ...base, [id]: { b: 0, d: day } };
+}
+
 /** Plain-text progress file. It holds the progress code and never the name. */
 export function progressText(progress: Progress, lang: Lang): string {
   const lessons = C.lessons.filter((l) => l.ready);

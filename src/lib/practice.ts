@@ -165,3 +165,27 @@ export function wrongReason(item: PracticeItem, input: string, choice: number | 
     }) ?? null
   );
 }
+
+/** Days until an item returns, by box. Three right answers, each after its gap, retire it. */
+export const LADDER = [1, 3, 7] as const;
+
+export interface Grade {
+  ok: boolean;
+  /** Not a number at all: nothing is marked and no try is spent. */
+  format: boolean;
+  why: PracticeWrong | null;
+}
+
+/** One marker for lesson and review. Null when nothing was entered. */
+export function grade(item: PracticeItem, raw: string, choice: number | null): Grade | null {
+  if (item.kind === 'log') return null;
+  if (item.kind === 'choice') {
+    if (choice === null) return null;
+    const ok = item.answer === choice;
+    return { ok, format: false, why: ok ? null : wrongReason(item, '', choice) };
+  }
+  if (!raw.trim()) return null;
+  if (normalizeNumber(raw) === null) return { ok: false, format: true, why: null };
+  const ok = checkNumber(item, raw);
+  return { ok, format: false, why: ok ? null : wrongReason(item, raw, null) };
+}

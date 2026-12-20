@@ -79,7 +79,7 @@ export const PRACTICE: Record<string, PracticeItem[]> = {
       wrong: [
         {
           match: '66',
-          why: { ar: '66 رقم تاني في الدرس: عدد الخانات الفاضية في available. متخلطهمش.', en: '66 is a different number in this lesson: the empty cells in available. Keep them apart.' },
+          why: { ar: '66 هو عدد Unbranded و As Shown في عمود brand، وده سؤال تاني في الدرس. متخلطهمش.', en: '66 is the Unbranded and As Shown count in brand, a different question in this lesson. Keep them apart.' },
         },
         {
           match: '100',
@@ -136,6 +136,10 @@ export const PRACTICE: Record<string, PracticeItem[]> = {
         {
           match: '111',
           why: { ar: '111 هي الخانات الفاضية في available، مش قيم البراند.', en: '111 is the empty cells in available, not brand values.' },
+        },
+        {
+          match: '69',
+          why: { ar: 'إنت حسبت كمان 3 مكتوبين as showed. السؤال بيعد Unbranded و as show و as shown بس، يعني 66.', en: 'You also counted the 3 spelled as showed. The question counts Unbranded, as show and as shown only, which is 66.' },
         },
       ],
       fallback: {
