@@ -1,4 +1,5 @@
 import { C } from './store';
+import { PRACTICE } from '../data/practice';
 import type { Progress } from '../types';
 
 const PREFIX = 'MASAR1.';
@@ -6,6 +7,7 @@ const MAX_CODE = 20000;
 const MAX_DAY_SECONDS = 86400;
 
 type Score = { ok: number; n: number };
+type Rv = NonNullable<Progress['rv']>;
 
 interface Payload {
   v: 1;
@@ -14,6 +16,7 @@ interface Payload {
   q: Record<string, Score>;
   drills: Record<string, Score>;
   decl: string[];
+  rv: Rv;
 }
 
 function toBase64(text: string): string {
@@ -38,6 +41,7 @@ export function exportCode(progress: Progress): string {
     q: progress.q ?? {},
     drills: progress.drills ?? {},
     decl: Object.keys(progress.decl ?? {}).filter((id) => progress.decl?.[id]),
+    rv: progress.rv ?? {},
   };
   return PREFIX + toBase64(JSON.stringify(payload));
 }
@@ -57,6 +61,23 @@ function cleanScores(input: unknown, ids: Set<string>): Record<string, Score> {
 }
 
 /** Parse a code. Returns null when it is not a valid Masar progress code. */
+const ITEM_IDS = new Set(Object.values(PRACTICE).flat().map((item) => item.id));
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+/** The review schedule, kept only for items that exist and days that look like days. */
+function cleanRv(input: unknown): Rv {
+  const out: Rv = {};
+  if (!input || typeof input !== 'object') return out;
+  for (const [id, row] of Object.entries(input as Record<string, unknown>)) {
+    if (!ITEM_IDS.has(id) || !row || typeof row !== 'object') continue;
+    const { b, d } = row as Record<string, unknown>;
+    if (typeof b === 'number' && Number.isInteger(b) && b >= 0 && b <= 9 && typeof d === 'string' && DAY.test(d)) {
+      out[id] = { b, d };
+    }
+  }
+  return out;
+}
+
 export function parseCode(raw: string): Progress | null {
   const code = raw.replace(/\s+/g, '');
   if (!code.startsWith(PREFIX) || code.length > MAX_CODE) return null;
@@ -80,7 +101,7 @@ export function parseCode(raw: string): Progress | null {
         if (/^\d{4}-\d{2}-\d{2}$/.test(day) && isCount(secs) && secs <= MAX_DAY_SECONDS) act[day] = secs;
       }
     }
-    return { done, decl, name: '', act, q: cleanScores(obj.q, ids), drills: cleanScores(obj.drills, ids) };
+    return { done, decl, name: '', act, q: cleanScores(obj.q, ids), drills: cleanScores(obj.drills, ids), rv: cleanRv(obj.rv) };
   } catch {
     return null;
   }
@@ -102,6 +123,16 @@ function mergeScores(a: Record<string, Score> = {}, b: Record<string, Score> = {
   return out;
 }
 
+/** Earlier due date wins, so merging two devices never quietly postpones an item. */
+function mergeRv(a: Rv = {}, b: Rv = {}): Rv {
+  const out: Rv = { ...a };
+  for (const [id, row] of Object.entries(b)) {
+    const mine = out[id];
+    if (!mine || row.d < mine.d || (row.d === mine.d && row.b < mine.b)) out[id] = row;
+  }
+  return out;
+}
+
 /** Merge two progress records: per lesson the furthest wins; per day the larger time wins. Keeps the local name. */
 export function mergeProgress(local: Progress, incoming: Progress): Progress {
   const done: Record<string, true> = { ...local.done };
@@ -115,6 +146,7 @@ export function mergeProgress(local: Progress, incoming: Progress): Progress {
     act,
     q: mergeScores(local.q, incoming.q),
     drills: mergeScores(local.drills, incoming.drills),
+    rv: mergeRv(local.rv, incoming.rv),
   };
 }
 
