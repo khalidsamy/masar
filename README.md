@@ -9,7 +9,7 @@ The lessons are written in Egyptian Arabic with English technical terms, and eve
 
 ## What is live
 
-**Lessons (4 live, 2 planned)**
+**Lessons (6 live)**
 
 | # | Lesson | Status |
 |---|--------|--------|
@@ -17,10 +17,10 @@ The lessons are written in Egyptian Arabic with English technical terms, and eve
 | 2 | Clean the data | Live |
 | 3 | Core formulas | Live |
 | 4 | Pivot Tables | Live |
-| 5 | Charts | Planned |
-| 6 | Final project report | Planned |
+| 5 | Charts | Live |
+| 6 | Final project report | Live |
 
-Lessons 5 and 6 are written but not published. Both stay off the site until the lesson has been run in Excel against its own numbers and reviewed, and the home page marks them as coming soon.
+Every lesson page goes live together with its walkthrough video and never before it. Lesson 5 plays a film served from this site rather than YouTube, with an Arabic caption track.
 
 Each live lesson has:
 - Step-by-step explanation in Arabic and English, based on Microsoft Support documentation (links inside each lesson).
@@ -79,7 +79,7 @@ npm run preview    # serve the production build locally
 
 ## Deploy
 
-The `masar` Worker serves `./dist` (see `wrangler.toml`). Normal deploy is a push to `main`, which triggers a Cloudflare build; then check the live bundle hash. The build can fail now and then, and an empty commit retriggers it. Manual deploy of `./dist` with Wrangler also works.
+The `masar` Worker serves `./dist` (see `wrangler.toml`). Normal deploy is a push to `main`, which triggers a Cloudflare build; then check the live bundle hash. The build can fail now and then, and an empty commit retriggers it. Manual deploy of `./dist` with Wrangler also works. `public/_headers` sets the security headers and gives everything under `/assets` a one-year immutable cache, because Vite fingerprints those filenames; the HTML keeps `must-revalidate` because it names the current hashes.
 
 ## Design system
 
