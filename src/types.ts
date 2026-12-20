@@ -83,6 +83,8 @@ export interface Progress {
   decl?: Record<string, true>;
   /** Practice items to ask again. b: box on the ladder. d: due day, YYYY-MM-DD, device-local. */
   rv?: Record<string, { b: number; d: string }>;
+  /** Highest XP this student has reached, so a broken streak never takes a level back. */
+  xpBest?: number;
 }
 
 export interface PracticeWrong {

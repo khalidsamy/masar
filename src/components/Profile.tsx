@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { exportCode, hasProgress, mergeProgress, parseCode } from '../lib/progcode';
 import { C, quizAcc, saveProg, streakDays, todayKey, totalMins, tr } from '../lib/store';
@@ -47,9 +47,20 @@ export default function Profile({ lang, prog, setProg }: ProfileProps) {
   const quiz = prog.q ?? {};
   let quizRight = 0;
   for (const key of Object.keys(quiz)) quizRight += quiz[key]?.ok ?? 0;
-  const xp = done * 100 + quizRight * 10 + streak * 5;
+  const rawXp = done * 100 + quizRight * 10 + streak * 5;
+  // A broken streak must not take a level back, so XP keeps the highest value it has reached.
+  const xp = Math.max(rawXp, prog.xpBest ?? 0);
   const level = 1 + Math.floor(xp / 300);
   const inLevel = xp % 300;
+
+  useEffect(() => {
+    if (xp <= (prog.xpBest ?? 0)) return;
+    setProg((prev) => {
+      const next: Progress = { ...prev, xpBest: Math.max(prev.xpBest ?? 0, xp) };
+      saveProg(next);
+      return next;
+    });
+  }, [xp, prog.xpBest, setProg]);
   const next = lessons.find((l) => !prog.done[l.id]);
   const name = (prog.name || '').trim();
   const weak = weakestLessons(prog, 2);
@@ -244,7 +255,7 @@ export default function Profile({ lang, prog, setProg }: ProfileProps) {
         <section className="mestats">
           <div className="mstat"><Icon d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2zM4 19V5" /><b><span className="num-run">{done}/{lessons.length}</span></b><small>{t('me_lessons')}</small></div>
           <div className="mstat"><Icon d="M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z" /><b>{mins}</b><small>{t('me_mins')}</small></div>
-          <div className="mstat"><Icon d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z" /><b>{accuracy === null ? '—' : accuracy + '%'}</b><small>{t('me_acc')}</small></div>
+          <div className="mstat"><Icon d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z" /><b>{accuracy === null ? t('me_none') : accuracy + '%'}</b><small>{t('me_acc')}</small></div>
           <div className="mstat"><Icon d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 2 1 2 0-3 0-5 2-8z" /><b>{streak}</b><small>{t('me_streak')}</small></div>
         </section>
 

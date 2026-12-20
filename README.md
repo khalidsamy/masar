@@ -33,6 +33,7 @@ Each live lesson has:
 
 **Student profile (`/me`)**
 - XP, level, day streak, a 12-week activity map and badges.
+- XP keeps the highest value it has reached, so a broken streak never takes a level back. A stored progress record is read field by field: a half-written or hand-edited record cannot blank the profile or throw.
 - "Where to review": the lessons with the lowest saved scores, plus a gentle nudge after 3 idle days.
 - Progress code: copy it, paste it to restore, or download it as a `.txt` file. The code never contains the student's name.
 - Profile layout: width capped at 980px, a sticky identity column on desktop (avatar with 6 local colours, level, certificate ring, certificate card), a "Next step" card first, then stats, goal, readiness, skills, review, abilities, activity, badges and a collapsed settings and backup card. One column on phones. No data change.

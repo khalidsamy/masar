@@ -23,11 +23,29 @@ export function esc(value: unknown): string {
 
 const PROGRESS_KEY = 'm_prog';
 
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+
 export function loadProg(): Progress {
   try {
     const raw = localStorage.getItem(PROGRESS_KEY);
     const parsed: unknown = raw ? JSON.parse(raw) : null;
-    if (parsed && typeof parsed === 'object' && 'done' in parsed) return parsed as Progress;
+    // A hand-edited or half-written record must not blank the profile or throw later, so each
+    // part is kept only when it has the shape the rest of the app expects.
+    if (isRecord(parsed) && isRecord(parsed.done)) {
+      const p = parsed as unknown as Progress;
+      return {
+        done: p.done,
+        name: typeof p.name === 'string' ? p.name : '',
+        ...(isRecord(p.act) ? { act: p.act as Progress['act'] } : {}),
+        ...(isRecord(p.q) ? { q: p.q as Progress['q'] } : {}),
+        ...(isRecord(p.drills) ? { drills: p.drills as Progress['drills'] } : {}),
+        ...(isRecord(p.decl) ? { decl: p.decl as Progress['decl'] } : {}),
+        ...(isRecord(p.rv) ? { rv: p.rv as Progress['rv'] } : {}),
+        ...(typeof p.certDate === 'string' ? { certDate: p.certDate } : {}),
+        ...(typeof p.xpBest === 'number' && Number.isFinite(p.xpBest) ? { xpBest: p.xpBest } : {}),
+      };
+    }
   } catch {
     /* corrupt or unavailable storage: start fresh */
   }
