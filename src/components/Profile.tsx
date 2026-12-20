@@ -4,8 +4,9 @@ import { exportCode, hasProgress, mergeProgress, parseCode } from '../lib/progco
 import { C, quizAcc, saveProg, streakDays, todayKey, totalMins, tr } from '../lib/store';
 import { tt } from '../lib/i18n';
 import { pathForLesson } from '../lib/routes';
-import { downloadProgress, hasScores, idleDays, IDLE_DAYS, skillsUnlocked, weakestLessons, PASS_RATIO } from '../lib/review';
+import { downloadProgress, skillsUnlocked, PASS_RATIO } from '../lib/review';
 import ProgressNotice from './ProgressNotice';
+import ReviewPlan from './ReviewPlan';
 import { CertReadiness, WeeklyGoal } from './GoalCert';
 import type { Lang, Progress, SetProg } from '../types';
 
@@ -63,8 +64,6 @@ export default function Profile({ lang, prog, setProg }: ProfileProps) {
   }, [xp, prog.xpBest, setProg]);
   const next = lessons.find((l) => !prog.done[l.id]);
   const name = (prog.name || '').trim();
-  const weak = weakestLessons(prog, 2);
-  const idle = idleDays(prog);
   const initial = name ? name.slice(0, 1).toUpperCase() : 'م';
   const circumference = 2 * Math.PI * 34;
 
@@ -154,7 +153,6 @@ export default function Profile({ lang, prog, setProg }: ProfileProps) {
     [t('me_cert'), lessons.length > 0 && done === lessons.length],
   ];
 
-  const firstId = lessons[0]?.id;
   return (
     <div className="pf">
       <aside className="pf-side">
@@ -283,38 +281,7 @@ export default function Profile({ lang, prog, setProg }: ProfileProps) {
           </div>
         </section>
 
-        <section className="rvbox pcard" aria-labelledby="rvh">
-          <h2 className="sh" id="rvh">{bi('راجع الأول', 'Where to review')}</h2>
-          {!hasScores(prog) ? (
-            <div className="empty">
-              <p className="exp">{bi('لسه مفيش نتايج محفوظة. خد اختبار الدرس الأول وهتظهر هنا الدروس اللي محتاجة مراجعة.', 'No saved scores yet. Take the Lesson 1 quiz and the lessons that need review will show here.')}</p>
-              {firstId && <a className="btn alt" href={pathForLesson(firstId)}>{bi('افتح الدرس الأول', 'Open Lesson 1')}</a>}
-            </div>
-          ) : (
-            <>
-              {idle !== null && idle >= IDLE_DAYS && (
-                <p className="rvnudge">
-                  {bi(
-                    `بقالك ${idle} أيام من غير مذاكرة. ابدأ بمراجعة خفيفة وانت راجع.`,
-                    `It has been ${idle} days since you last studied. Start with a short review.`,
-                  )}
-                </p>
-              )}
-              {weak.length > 0 ? (
-                <div className="rvlist">
-                  {weak.map(({ lesson, pct }) => (
-                    <a className="ccard" key={lesson.id} href={pathForLesson(lesson.id)}>
-                      <div><b>{tr(lesson.title, lang)}</b><small>{bi('نتيجتك', 'Your score')}: <span className="num-run">{pct}%</span></small></div>
-                      <span className="btn">{bi('راجع الدرس', 'Review lesson')}</span>
-                    </a>
-                  ))}
-                </div>
-              ) : (
-                <p className="exp">{bi('كل نتايجك المحفوظة كاملة. كمّل الدرس اللي بعده.', 'All your saved scores are full marks. Carry on to the next lesson.')}</p>
-              )}
-            </>
-          )}
-        </section>
+        <ReviewPlan lang={lang} prog={prog} setProg={setProg} />
 
         <section className="pcard" aria-labelledby="cah">
           <h2 className="sh" id="cah">{bi('أنا أعرف أعمل إيه', 'What I can do')}</h2>

@@ -1,6 +1,8 @@
 import { C, todayKey } from './store';
 import { exportCode } from './progcode';
-import type { Lang, Lesson, Progress } from '../types';
+import { LADDER } from './practice';
+import { PRACTICE } from '../data/practice';
+import type { Lang, Lesson, PracticeItem, Progress } from '../types';
 
 /** A quiz counts as passed at 75% or better (3 of 4). */
 export const PASS_RATIO = 0.75;
@@ -73,6 +75,108 @@ export function troubled(
   const pad = (n: number): string => String(n).padStart(2, '0');
   const day = `${next.getUTCFullYear()}-${pad(next.getUTCMonth() + 1)}-${pad(next.getUTCDate())}`;
   return { ...base, [id]: { b: 0, d: day } };
+}
+
+/** One practice item waiting on the review list, with the lesson it belongs to. */
+export interface DueItem {
+  item: PracticeItem;
+  lesson: Lesson;
+  /** Due day, YYYY-MM-DD, device-local. */
+  due: string;
+  /** Box on the ladder: how many right answers it has earned so far. */
+  box: number;
+}
+
+const DAY_MS = 86400000;
+const DAY_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+/** UTC midnight of a YYYY-MM-DD string, or null when it is not one. */
+function dayNumber(key: string): number | null {
+  const m = DAY_RE.exec(key);
+  if (!m) return null;
+  return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+}
+
+function plusDays(key: string, days: number): string {
+  const base = dayNumber(key) ?? dayNumber('1970-01-01') ?? 0;
+  const next = new Date(base + days * DAY_MS);
+  const pad = (n: number): string => String(n).padStart(2, '0');
+  return `${next.getUTCFullYear()}-${pad(next.getUTCMonth() + 1)}-${pad(next.getUTCDate())}`;
+}
+
+/** Whole days from today to a YYYY-MM-DD day. Negative when the day has passed, 0 when unreadable. */
+export function daysUntil(d: string, today: Date = new Date()): number {
+  const target = dayNumber(d);
+  const now = dayNumber(todayKey(today));
+  if (target === null || now === null) return 0;
+  return Math.round((target - now) / DAY_MS);
+}
+
+/** The practice items a lesson owns. They live in one map keyed by lesson id, not on the lesson. */
+function practiceOf(lesson: Lesson): PracticeItem[] {
+  return PRACTICE[lesson.id] ?? [];
+}
+
+/**
+ * Today's list: every item in prog.rv that is due today or earlier and still exists in a ready
+ * lesson, earliest due first (ties keep lesson order). Ids with no practice item are skipped.
+ */
+export function buildPlan(
+  prog: Progress,
+  today: Date = new Date(),
+): { due: DueItem[]; weak: ReviewItem | null; next: Lesson | null; idle: number | null } {
+  const todayDay = todayKey(today);
+  const rv = prog.rv ?? {};
+
+  const known = new Map<string, { item: PracticeItem; lesson: Lesson; order: number }>();
+  C.lessons.forEach((lesson, order) => {
+    if (!lesson.ready) return;
+    for (const item of practiceOf(lesson)) {
+      if (!known.has(item.id)) known.set(item.id, { item, lesson, order });
+    }
+  });
+
+  const rows: Array<DueItem & { order: number }> = [];
+  for (const id of Object.keys(rv)) {
+    const row = rv[id];
+    const hit = known.get(id);
+    if (!row || !hit) continue;
+    // An unreadable day counts as due now, so a damaged row is asked again rather than lost.
+    const valid = dayNumber(row.d) !== null;
+    if (valid && row.d > todayDay) continue;
+    const box = Number.isFinite(row.b) ? Math.max(0, Math.floor(row.b)) : 0;
+    rows.push({ item: hit.item, lesson: hit.lesson, due: valid ? row.d : todayDay, box, order: hit.order });
+  }
+  rows.sort((a, b) => (a.due < b.due ? -1 : a.due > b.due ? 1 : a.order - b.order));
+  const due: DueItem[] = rows.map(({ item, lesson, due: day, box }) => ({ item, lesson, due: day, box }));
+  const weak = weakestLessons(prog, 1)[0] ?? null;
+  const next = C.lessons.find((lesson) => lesson.ready && !prog.done[lesson.id]) ?? null;
+  return { due, weak, next, idle: idleDays(prog, today) };
+}
+
+/**
+ * Record an answer. Right: up one box and out by that box's gap; the third right answer retires
+ * the item by removing it. Wrong: back to box 0, due tomorrow. Returns a new object.
+ */
+export function settle(
+  rv: Progress['rv'],
+  id: string,
+  right: boolean,
+  today: Date = new Date(),
+): NonNullable<Progress['rv']> {
+  const base = rv ?? {};
+  const day = todayKey(today);
+  if (!right) return { ...base, [id]: { b: 0, d: plusDays(day, LADDER[0]) } };
+  const existing = base[id];
+  // A right answer on an item that was never scheduled has nothing to advance or retire.
+  if (!existing) return { ...base };
+  const box = Number.isFinite(existing.b) ? Math.max(0, Math.floor(existing.b)) : 0;
+  const nextBox = box + 1;
+  if (nextBox >= LADDER.length) {
+    const { [id]: _retired, ...rest } = base;
+    return rest;
+  }
+  return { ...base, [id]: { b: nextBox, d: plusDays(day, LADDER[nextBox] ?? LADDER[LADDER.length - 1] ?? 1) } };
 }
 
 /** Plain-text progress file. It holds the progress code and never the name. */
