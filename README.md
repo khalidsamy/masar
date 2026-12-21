@@ -80,7 +80,7 @@ npm run preview    # serve the production build locally
 
 ## Deploy
 
-The `masar` Worker serves `./dist` (see `wrangler.toml`). Normal deploy is a push to `main`, which triggers a Cloudflare build; then check the live bundle hash. The build can fail now and then, and an empty commit retriggers it. Manual deploy of `./dist` with Wrangler also works. `public/_headers` sets the security headers and gives everything under `/assets` a one-year immutable cache, because Vite fingerprints those filenames; the HTML keeps `must-revalidate` because it names the current hashes.
+The `masar` Worker serves `./dist` (see `wrangler.toml`). Normal deploy is a push to `main`, which triggers a Cloudflare build; then check the live bundle hash. The build can fail now and then, and an empty commit retriggers it. Manual deploy of `./dist` with Wrangler also works. `public/_headers` sets the security headers and gives everything under `/assets` a one-year immutable cache, because Vite fingerprints those filenames; fonts get the same treatment because a font never changes under its own name, and brand marks, video posters and the lesson film get a month. The HTML keeps `must-revalidate` because it names the current hashes.
 
 ## Design system
 

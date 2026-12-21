@@ -11,3 +11,16 @@
 # the whole bundle. The HTML stays must-revalidate because it names the hashes.
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+
+# Fonts never change under their name: a new weight or a new face gets a new file. The page
+# pulls about 260 KB of them, so revalidating them on every visit costs more than the JavaScript.
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Brand marks, video posters and the lesson film change only when someone replaces them, so they
+# get a month rather than a year: long enough to stop the repeat traffic, short enough that a
+# replacement shows up without renaming files.
+/brand/*
+  Cache-Control: public, max-age=2592000
+/media/*
+  Cache-Control: public, max-age=2592000
