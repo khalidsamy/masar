@@ -3,6 +3,8 @@
 A free Arabic course that teaches Excel and data analysis step by step. No sign-up, no payment, no account.
 
 - **Site:** https://masar.masarlearn.workers.dev/
+
+Every indexed page carries schema.org data in its head: the home and course pages describe the course and its lessons, and each lesson page is a LearningResource that names the course it belongs to. It states only what the site already says: free, Arabic with an English version, and the lesson list. No ratings, no prices, no accreditation.
 - **AI helper (Worker):** https://masar-ai.masarlearn.workers.dev/
 
 The lessons are written in Egyptian Arabic with English technical terms, and every lesson is mirrored in English.

@@ -13,7 +13,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ORIGIN = 'https://masar.masarlearn.workers.dev';
 
 const ssr = await import(pathToFileURL(path.join(root, 'dist-ssr', 'entry-server.js')).href);
-const { render, ROUTES, canonicalPath } = ssr;
+const { render, ROUTES, canonicalPath, jsonLdFor } = ssr;
 if (typeof render !== 'function' || !Array.isArray(ROUTES)) {
   throw new Error('SSR bundle is missing render() or ROUTES');
 }
@@ -39,6 +39,12 @@ function pageFor(meta) {
   html = replaceContent(html, /(<meta property="og:url" content=")[^"]*(")/, url);
   html = replaceContent(html, /(<meta name="twitter:title" content=")[^"]*(")/, meta.title.ar);
   html = replaceContent(html, /(<meta name="twitter:description" content=")[^"]*(")/, meta.desc.ar);
+  const ld = jsonLdFor(meta, ORIGIN);
+  if (ld) {
+    // The JSON is escaped so a value can never close the script tag early.
+    const json = JSON.stringify(ld).replace(/</g, '\\u003c');
+    html = html.replace('</head>', `    <script type="application/ld+json">${json}</script>\n  </head>`);
+  }
   if (!meta.index) {
     html = html.replace('</head>', '    <meta name="robots" content="noindex" />\n  </head>');
   }

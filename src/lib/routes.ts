@@ -176,6 +176,61 @@ export const ROUTES: RouteMeta[] = [
 ];
 
 /** Look up the route meta for a path, accepting both /lesson/1 and /lesson/l1. */
+/** The course name, shared by the structured data on every page. */
+const COURSE_NAME = { ar: 'مسار: أساسيات تحليل البيانات بـ Excel', en: 'Masar: data analysis basics with Excel' };
+
+/**
+ * schema.org data for one route, or null where it would say nothing true or useful.
+ * Only facts the site itself states: the course is free, it is in Arabic with an English
+ * version, and these are its lessons. No ratings, no prices, no accreditation.
+ */
+export function jsonLdFor(meta: RouteMeta, origin: string): Record<string, unknown> | null {
+  if (!meta.index) return null;
+  const url = origin + canonicalPath(meta.path);
+  const provider = { '@type': 'EducationalOrganization', name: 'Masar', alternateName: 'مسار', url: origin + '/' };
+  const course = {
+    '@type': 'Course',
+    name: COURSE_NAME.ar,
+    alternateName: COURSE_NAME.en,
+    description: meta.desc.ar,
+    url,
+    inLanguage: ['ar', 'en'],
+    isAccessibleForFree: true,
+    provider,
+  };
+  if (meta.view === 'lesson' && meta.lessonId) {
+    const lesson = COURSE.lessons.find((item) => item.id === meta.lessonId);
+    return {
+      '@context': 'https://schema.org',
+      '@type': 'LearningResource',
+      name: lesson ? lesson.title.ar : meta.title.ar.replace(/ \| مسار$/, ''),
+      description: meta.desc.ar,
+      url,
+      inLanguage: ['ar', 'en'],
+      isAccessibleForFree: true,
+      learningResourceType: 'Lesson',
+      educationalLevel: 'Beginner',
+      provider,
+      isPartOf: { '@type': 'Course', name: COURSE_NAME.ar, url: origin + '/course/' },
+    };
+  }
+  if (meta.path === '/' || meta.path === '/course/') {
+    const lessons = COURSE.lessons.filter((lesson) => lesson.ready);
+    return {
+      '@context': 'https://schema.org',
+      ...course,
+      hasPart: lessons.map((lesson) => ({
+        '@type': 'LearningResource',
+        name: lesson.title.ar,
+        url: origin + pathForLesson(lesson.id),
+        learningResourceType: 'Lesson',
+        isAccessibleForFree: true,
+      })),
+    };
+  }
+  return null;
+}
+
 export function metaForPath(path: string): RouteMeta | undefined {
   const clean = norm(path.split('?')[0] ?? '/');
   const direct = ROUTES.find((route) => norm(route.path) === clean);
