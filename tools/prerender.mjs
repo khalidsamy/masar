@@ -14,6 +14,7 @@ const ORIGIN = 'https://masar.masarlearn.workers.dev';
 
 const ssr = await import(pathToFileURL(path.join(root, 'dist-ssr', 'entry-server.js')).href);
 const { render, ROUTES, canonicalPath, jsonLdFor } = ssr;
+if (typeof ssr.preload === 'function') await ssr.preload();
 if (typeof render !== 'function' || !Array.isArray(ROUTES)) {
   throw new Error('SSR bundle is missing render() or ROUTES');
 }

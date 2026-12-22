@@ -5,6 +5,7 @@ import Robot from './Robot';
 import { isVerifiedVideo, visibleVideos } from '../lib/videos';
 import type { AiVideo, Chat, ChatMsg, ChatStore, Lang, Lesson as LessonData } from '../types';
 import { note } from '../lib/ui';
+import { bodyFor } from '../data/lessonBody';
 
 const HKEY = 'm_ai_chats_v1';
 const MAX_CHATS = 20;
@@ -29,7 +30,7 @@ interface TutorStep {
 
 /** Turn a lesson body into one step per heading, with the text that follows it. */
 function buildSteps(lesson: LessonData | undefined, lang: Lang): TutorStep[] {
-  const blocks = lesson?.body?.[lang] ?? [];
+  const blocks = (bodyFor(lesson?.id) ?? lesson?.body)?.[lang] ?? [];
   const steps: TutorStep[] = [];
   for (const block of blocks) {
     const [kind, value] = block;

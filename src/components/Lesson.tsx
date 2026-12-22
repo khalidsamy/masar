@@ -5,6 +5,7 @@ import { navigate, pathForLesson } from '../lib/routes';
 import { WATCH_TARGET, addPlayed, loadLegacyDeclared, loadTries, loadWatch, isPracticeLocked, mergeWatch, saveTries, saveWatch, watchedFraction } from '../lib/watch';
 import { emptyRecord, loadPractice, summarize, type PracticeRecord } from '../lib/practice';
 import { PRACTICE } from '../data/practice';
+import { bodyFor, loadLessonBody } from '../data/lessonBody';
 import Practice from './Practice';
 import Drills from './Drills';
 import { visibleVideos } from '../lib/videos';
@@ -551,7 +552,20 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
         ' المتصفح عندك مش بيحفظ تقدم الفيديو، فلو عملت تحديث للصفحة هتحتاج تتفرج تاني.',
         ' This browser is not saving your video progress, so a page reload means watching again.',
       );
-  const blocks = lesson.body?.[lang] ?? [];
+  // The lesson body is its own chunk; it is primed before mount on its own page,
+  // and this effect covers the cases where it is not (client-side navigation).
+  const [, setBodyTick] = useState(0);
+  useEffect(() => {
+    if (bodyFor(lesson.id)) return;
+    let live = true;
+    loadLessonBody(lesson.id).then(() => {
+      if (live) setBodyTick((n) => n + 1);
+    });
+    return () => {
+      live = false;
+    };
+  }, [lesson.id]);
+  const blocks = (bodyFor(lesson.id) ?? lesson.body)?.[lang] ?? [];
   const lessonUrl = typeof window === 'undefined' ? '' : window.location.origin + pathForLesson(lesson.id);
   const reportHref =
     'mailto:masarfordata@gmail.com?subject=' +

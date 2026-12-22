@@ -67,7 +67,8 @@ Each live lesson has:
 ## Tech
 
 - React 19, TypeScript, Vite 8, Tailwind CSS 4.
-- `vite-plugin-singlefile` plus a prerender step that writes one static HTML file per route.
+- A prerender step that writes one static HTML file per route, with the real markup inside it, so a lesson reads without JavaScript.
+- Each lesson body lives in its own module under `src/data/lessons/` and loads only on that lesson's page. `src/data/lessonBody.ts` holds the loaders and a small cache; the prerender step fills the cache first so the server render stays synchronous, and `src/main.tsx` waits for the current lesson's chunk before it mounts, so the prerendered text never blinks away. Everything else in `content.ts` (titles, skills, quizzes, videos, sources) stays in the main bundle.
 - Hosting: a Cloudflare Worker named `masar` that serves `./dist` as static assets (`wrangler.toml`), on the free plan.
 - AI helper: a separate Cloudflare Worker named `masar-ai` on Workers AI. Its source is not in this repository.
 
@@ -99,7 +100,7 @@ The interface is built on one token block in `src/styles/design.css`: paper grou
 - `src/App.tsx`, `src/views/`: routes and pages (home, course, certificate, about, privacy, contact, corrections).
 - `src/components/`: `Lesson`, `Drills`, `Profile`, `ProgressNotice`, `GoalCert` (weekly goal and certificate checklist), `ResumeCard`, `Helper` (AI chat), `Robot`, `Subscribe`, `TopBar`.
 - `src/lib/`: `store` (progress in localStorage), `progcode` (progress code), `review` (review box, skills, progress file), `goal` (weekly goal), `cert` and `certImage`, `videos`, `i18n` and `strings`, `routes`.
-- `src/data/content.ts`: lessons, quizzes, videos and sources. `src/data/drills.ts`: drills. `src/data/video-status.json`: build-time video check results.
+- `src/data/content.ts`: lessons, quizzes, videos and sources. `src/data/lessons/l0.ts` to `l6.ts`: one lesson body each, loaded on demand. `src/data/lessonBody.ts`: the loaders and cache for those bodies. `src/data/drills.ts`: drills. `src/data/video-status.json`: build-time video check results.
 - `src/styles/`: design and certificate styles.
 - `public/`: fonts, icons, brand files and the practice datasets in `public/data`.
 - `tools/`: `check-videos.mjs`, `prerender.mjs`, `shots.sh`.
