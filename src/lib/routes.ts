@@ -52,8 +52,8 @@ const STATIC_ROUTES: RouteMeta[] = [
     view: 'course',
     title: { ar: 'منهج أساسيات تحليل البيانات بـ Excel | مسار', en: 'Data analysis basics with Excel, the course | Masar' },
     desc: {
-      ar: 'منهج أساسيات تحليل البيانات بـ Excel (للويب وعلى Windows) في 4 دروس عملية: تفتح ملف CSV كبير وتفهمه، تنضّف القيم الناقصة، وتستخدم المعادلات الأساسية، وتلخّص الداتا بـ PivotTable على داتا حقيقية.',
-      en: 'The data analysis basics course on Excel (web and Windows) in 4 practical lessons: open and understand a large CSV, clean missing values, use the core formulas, and summarize the data with PivotTables on real data.',
+      ar: 'منهج أساسيات تحليل البيانات بـ Excel (للويب وعلى Windows) في 6 دروس عملية: تفتح ملف CSV كبير وتفهمه، تنضّف القيم الناقصة، وتستخدم المعادلات الأساسية، وتلخّص الداتا بـ PivotTable، وترسم الرسومات البيانية، وتقفل بمشروع نهائي على داتا حقيقية.',
+      en: 'The data analysis basics course on Excel (web and Windows) in 6 practical lessons: open and understand a large CSV, clean missing values, use the core formulas, summarize the data with PivotTables, chart it, and close with a final project report on real data.',
     },
     index: true,
   },
