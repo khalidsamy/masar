@@ -214,7 +214,8 @@ export function jsonLdFor(meta: RouteMeta, origin: string): Record<string, unkno
       isPartOf: { '@type': 'Course', name: COURSE_NAME.ar, url: origin + '/course/' },
     };
   }
-  if (meta.path === '/' || meta.path === '/course/') {
+  const canon = canonicalPath(meta.path);
+  if (canon === '/' || canon === '/course/') {
     const lessons = COURSE.lessons.filter((lesson) => lesson.ready);
     return {
       '@context': 'https://schema.org',
