@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import App from './App';
 import { installCopyCleanup } from './lib/bidi';
 import { loadLessonBody } from './data/lessonBody';
+import { loaderForPath, preloadViews } from './views/loaders';
 import './styles/design.css';
 import './styles/cert.css';
 
@@ -24,11 +25,24 @@ async function boot(): Promise<void> {
       // keep working even when one chunk is missing.
     }
   }
+  // The page's own view, so the prerendered markup is replaced by the same markup rather than by
+  // an empty boundary.
+  const loadView = loaderForPath(window.location.pathname);
+  if (loadView) {
+    try {
+      await loadView();
+    } catch {
+      /* the page still mounts; the boundary fills in when the chunk arrives */
+    }
+  }
   createRoot(root!).render(
     <StrictMode>
       <App />
     </StrictMode>,
   );
+  // The rest of the site is fetched on the first tap, not before: a visitor who only reads one
+  // page never pays for the others, and a visitor who navigates does not wait.
+  window.addEventListener('pointerdown', () => void preloadViews(), { once: true });
 }
 
 void boot();

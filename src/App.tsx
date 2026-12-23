@@ -1,23 +1,26 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { C, loadProg } from './lib/store';
 import { tt } from './lib/i18n';
 import { NAV_EVENT, altPath, basePath, isEnPath, langForPath, metaForPath, navigate, withLang } from './lib/routes';
 import { useRoute } from './hooks/useRoute';
 import TopBar from './components/TopBar';
-import Helper from './components/Helper';
-import Lesson from './components/Lesson';
-import Profile from './components/Profile';
-import Plan from './views/Plan';
-import Home from './views/Home';
-import Course from './views/Course';
-import Cert from './views/Cert';
-import Privacy from './views/Privacy';
-import About from './views/About';
-import Corrections from './views/Corrections';
-import Contact from './views/Contact';
-import Subscribed from './views/Subscribed';
-import Search from './views/Search';
-import NotFound from './views/NotFound';
+import { viewLoaders } from './views/loaders';
+
+// One chunk per page: a visitor downloads the page they are on, not the whole site.
+const Helper = lazy(viewLoaders.helper);
+const Lesson = lazy(viewLoaders.lesson);
+const Profile = lazy(viewLoaders.profile);
+const Plan = lazy(viewLoaders.plan);
+const Home = lazy(viewLoaders.home);
+const Course = lazy(viewLoaders.course);
+const Cert = lazy(viewLoaders.cert);
+const Privacy = lazy(viewLoaders.privacy);
+const About = lazy(viewLoaders.about);
+const Corrections = lazy(viewLoaders.corrections);
+const Contact = lazy(viewLoaders.contact);
+const Subscribed = lazy(viewLoaders.subscribed);
+const Search = lazy(viewLoaders.search);
+const NotFound = lazy(viewLoaders.notFound);
 import type { Lang, Progress, Theme } from './types';
 
 const readStored = (key: string, fallback: string): string => {
@@ -223,6 +226,7 @@ export default function App({ ssrPath }: AppProps) {
       />
       <p className="sr" role="status" aria-live="polite" aria-atomic="true">{announcement}</p>
       <main id="app" ref={mainRef} tabIndex={-1}>
+        <Suspense fallback={null}>
         {lesson ? <Lesson lesson={lesson} lang={lang} prog={prog} setProg={setProg} />
           : !known ? <NotFound lang={lang} t={t} path={base} />
           : base === '/course' ? <Course lang={lang} t={t} prog={prog} />
@@ -236,8 +240,11 @@ export default function App({ ssrPath }: AppProps) {
           : base === '/subscribed' ? <Subscribed t={t} />
           : base === '/search' ? <Search lang={lang} t={t} />
           : <Home lang={lang} t={t} prog={prog} />}
+        </Suspense>
       </main>
-      <Helper lesson={lesson} lang={lang} />
+      <Suspense fallback={null}>
+        <Helper lesson={lesson} lang={lang} />
+      </Suspense>
       <footer id="foot">
         <div>{t('copyr')}</div>
         <div className="fl">
