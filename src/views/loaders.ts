@@ -1,3 +1,6 @@
+import { lazy } from 'react';
+import type { ComponentType } from 'react';
+
 /**
  * Every page lives in its own chunk.
  *
@@ -23,38 +26,61 @@ export const viewLoaders = {
   helper: () => import('../components/Helper'),
 };
 
+/**
+ * The view for the page a visitor landed on is resolved before React mounts and handed over
+ * here, so the first render is the real page: a lazy component suspends once even when its
+ * module is already downloaded, and that suspension is a layout shift under the reader.
+ */
+const resolved = new Map<string, ComponentType<Record<string, unknown>>>();
+
+export function resolveView(name: string, Component: ComponentType<Record<string, unknown>>): void {
+  resolved.set(name, Component);
+}
+
+const lazyViews = Object.fromEntries(
+  Object.entries(viewLoaders).map(([name, load]) => [
+    name,
+    lazy(load as unknown as () => Promise<{ default: ComponentType<Record<string, unknown>> }>),
+  ]),
+) as Record<string, ComponentType<Record<string, unknown>>>;
+
+/** The component for a view: the resolved module when the page has one, the lazy wrapper otherwise. */
+export function viewFor(name: string): ComponentType<Record<string, unknown>> {
+  return resolved.get(name) ?? lazyViews[name] ?? lazyViews.notFound!;
+}
+
 /** Every view, for the prerender pass (which renders every route in one process). */
 export const preloadViews = (): Promise<unknown[]> =>
   Promise.all(Object.values(viewLoaders).map((load) => load()));
 
-/** The single view a path needs, so the page mounts with its real markup and no fallback. */
-export function loaderForPath(path: string): (() => Promise<unknown>) | null {
+/** The view a path needs, by name, so the page mounts with its real markup and no fallback. */
+export function viewNameForPath(path: string): keyof typeof viewLoaders {
   const base = path.replace(/\/+$/, '') || '/';
-  if (/^(\/en)?\/lesson\//.test(base)) return viewLoaders.lesson;
+  if (/^(\/en)?\/lesson\//.test(base)) return 'lesson';
   switch (base.replace(/^\/en/, '') || '/') {
     case '/':
-      return viewLoaders.home;
+      return 'home';
     case '/course':
-      return viewLoaders.course;
+      return 'course';
     case '/plan':
-      return viewLoaders.plan;
+      return 'plan';
     case '/cert':
-      return viewLoaders.cert;
+      return 'cert';
     case '/privacy':
-      return viewLoaders.privacy;
+      return 'privacy';
     case '/about':
-      return viewLoaders.about;
+      return 'about';
     case '/corrections':
-      return viewLoaders.corrections;
+      return 'corrections';
     case '/contact':
-      return viewLoaders.contact;
+      return 'contact';
     case '/subscribed':
-      return viewLoaders.subscribed;
+      return 'subscribed';
     case '/search':
-      return viewLoaders.search;
+      return 'search';
     case '/me':
-      return viewLoaders.profile;
+      return 'profile';
     default:
-      return viewLoaders.notFound;
+      return 'notFound';
   }
 }

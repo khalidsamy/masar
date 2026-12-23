@@ -1,26 +1,14 @@
-import { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { C, loadProg } from './lib/store';
 import { tt } from './lib/i18n';
 import { NAV_EVENT, altPath, basePath, isEnPath, langForPath, metaForPath, navigate, withLang } from './lib/routes';
 import { useRoute } from './hooks/useRoute';
 import TopBar from './components/TopBar';
-import { viewLoaders } from './views/loaders';
+import { viewFor } from './views/loaders';
 
-// One chunk per page: a visitor downloads the page they are on, not the whole site.
-const Helper = lazy(viewLoaders.helper);
-const Lesson = lazy(viewLoaders.lesson);
-const Profile = lazy(viewLoaders.profile);
-const Plan = lazy(viewLoaders.plan);
-const Home = lazy(viewLoaders.home);
-const Course = lazy(viewLoaders.course);
-const Cert = lazy(viewLoaders.cert);
-const Privacy = lazy(viewLoaders.privacy);
-const About = lazy(viewLoaders.about);
-const Corrections = lazy(viewLoaders.corrections);
-const Contact = lazy(viewLoaders.contact);
-const Subscribed = lazy(viewLoaders.subscribed);
-const Search = lazy(viewLoaders.search);
-const NotFound = lazy(viewLoaders.notFound);
+// One chunk per page: a visitor downloads the page they are on, not the whole site. These are
+// looked up on every render rather than once at import time, because the page a visitor landed
+// on is handed over between the module loading and the first render.
 import type { Lang, Progress, Theme } from './types';
 
 const readStored = (key: string, fallback: string): string => {
@@ -196,6 +184,21 @@ export default function App({ ssrPath }: AppProps) {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [menuOpen]);
+
+  const Helper = viewFor('helper');
+  const Lesson = viewFor('lesson');
+  const Profile = viewFor('profile');
+  const Plan = viewFor('plan');
+  const Home = viewFor('home');
+  const Course = viewFor('course');
+  const Cert = viewFor('cert');
+  const Privacy = viewFor('privacy');
+  const About = viewFor('about');
+  const Corrections = viewFor('corrections');
+  const Contact = viewFor('contact');
+  const Subscribed = viewFor('subscribed');
+  const Search = viewFor('search');
+  const NotFound = viewFor('notFound');
 
   const match = base.match(/^\/lesson\/(\w+)/);
   const lesson = match

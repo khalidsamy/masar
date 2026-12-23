@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import App from './App';
 import { installCopyCleanup } from './lib/bidi';
 import { loadLessonBody } from './data/lessonBody';
-import { loaderForPath, preloadViews } from './views/loaders';
+import { resolveView, preloadViews, viewLoaders, viewNameForPath } from './views/loaders';
 import './styles/design.css';
 import './styles/cert.css';
 
@@ -25,15 +25,15 @@ async function boot(): Promise<void> {
       // keep working even when one chunk is missing.
     }
   }
-  // The page's own view, so the prerendered markup is replaced by the same markup rather than by
-  // an empty boundary.
-  const loadView = loaderForPath(window.location.pathname);
-  if (loadView) {
-    try {
-      await loadView();
-    } catch {
-      /* the page still mounts; the boundary fills in when the chunk arrives */
-    }
+  // The page's own view is loaded and handed to React before the first render, so the first
+  // render is the real page rather than a suspended boundary that shifts the layout under the
+  // reader. Every other view arrives when it is first opened.
+  const name = viewNameForPath(window.location.pathname);
+  try {
+    const module = await viewLoaders[name]();
+    resolveView(name, module.default as never);
+  } catch {
+    /* the page still mounts; the boundary fills in when the chunk arrives */
   }
   createRoot(root!).render(
     <StrictMode>
