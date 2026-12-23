@@ -232,6 +232,30 @@ function LessonVideo({
     let savedFraction = state?.f ?? 0;
     let gone = false;
     report.current(watchedFraction(state));
+    /**
+     * YouTube's API can refuse to build a player: a blocked script, a widget that never loads, a
+     * player that answers nothing. Whatever the cause, a student pressing play must end up with a
+     * video, so after a few seconds with no frame in the box the lesson falls back to a plain
+     * embed. That embed cannot be measured, so the practice opens on the student's word and the
+     * record says so, which is the same honest escape the failure box offers.
+     */
+    let fellBack = false;
+    const fallback = (): void => {
+      if (gone || fellBack) return;
+      fellBack = true;
+      window.clearInterval(readyTimer);
+      window.clearInterval(timer);
+      if (!element.isConnected) return;
+      element.textContent = '';
+      const frame = document.createElement('iframe');
+      frame.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) + '?rel=0&playsinline=1';
+      frame.title = lang === 'ar' ? 'فيديو الدرس' : 'The lesson video';
+      frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+      frame.allowFullscreen = true;
+      frame.loading = 'lazy';
+      element.appendChild(frame);
+      onSelfDeclared();
+    };
     const giveUp = (): void => {
       ytApi = null;
       if (!counted) {
@@ -247,6 +271,11 @@ function LessonVideo({
     void loadYT()
       .then((YT) => {
         if (gone) return;
+        // The API replaced the box with its own frame when it worked; an empty, still-connected
+        // box a few seconds later means it did not.
+        window.setTimeout(() => {
+          if (!gone && !ready && !fellBack && element.isConnected && element.children.length === 0) fallback();
+        }, 5000);
         player = new YT.Player(element, {
           videoId: id,
           host: 'https://www.youtube-nocookie.com',
@@ -347,7 +376,9 @@ function LessonVideo({
         });
       })
       .catch(() => {
-        if (!gone) giveUp();
+        // The API itself would not load. The video still has to play, and the fallback already
+        // opened the practice on the student's word, so there is no failure box to show.
+        fallback();
       });
     return () => {
       gone = true;

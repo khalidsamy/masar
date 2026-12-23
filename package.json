@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node tools/check-videos.mjs --soft && node tools/check-bidi.mjs && node tools/check-releases.mjs && tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node tools/prerender.mjs && node tools/build-search.mjs && node tools/check-widths.mjs && node tools/check-lang.mjs && node tools/check-offline.mjs && node tools/check-a11y.mjs && node tools/check-search.mjs",
+    "build": "node tools/check-videos.mjs --soft && node tools/check-bidi.mjs && node tools/check-releases.mjs && tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node tools/prerender.mjs && node tools/build-search.mjs && node tools/check-widths.mjs && node tools/check-lang.mjs && node tools/check-offline.mjs && node tools/check-a11y.mjs && node tools/check-search.mjs && node tools/check-player.mjs",
     "preview": "vite preview",
     "lint": "eslint .",
     "check:videos": "node tools/check-videos.mjs",
@@ -16,7 +16,8 @@
     "check:offline": "node tools/check-offline.mjs",
     "check:a11y": "node tools/check-a11y.mjs",
     "check:search": "node tools/check-search.mjs",
-    "index:search": "node tools/build-search.mjs"
+    "index:search": "node tools/build-search.mjs",
+    "check:player": "node tools/check-player.mjs"
   },
   "dependencies": {
     "clsx": "^2.1.1",
