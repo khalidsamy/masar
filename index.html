@@ -11,6 +11,33 @@
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="apple-mobile-web-app-title" content="مسار" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
+    <script>
+      /* A worker shipped earlier in the day and a device that loaded it keeps it until it is
+         removed: it answered requests for the lesson film and the page assets. Nothing registers
+         a worker any more, so any worker a visitor still has is removed here once, with its
+         caches, and the page reloads into a build that talks to the network only. */
+      (function () {
+        try {
+          if (!('serviceWorker' in navigator)) return;
+          if (sessionStorage.getItem('m_sw_cleared') === '1') return;
+          navigator.serviceWorker.getRegistrations().then(function (regs) {
+            if (!regs.length) {
+              sessionStorage.setItem('m_sw_cleared', '1');
+              return;
+            }
+            Promise.all(regs.map(function (reg) { return reg.unregister(); }))
+              .then(function () { return caches.keys(); })
+              .then(function (keys) { return Promise.all(keys.map(function (key) { return caches.delete(key); })); })
+              .then(function () {
+                sessionStorage.setItem('m_sw_cleared', '1');
+                location.reload();
+              });
+          });
+        } catch (e) {
+          /* a browser that will not cooperate simply keeps working as it is */
+        }
+      })();
+    </script>
     <script>try{var d=document.documentElement,l=localStorage.getItem('m_lang'),t=localStorage.getItem('m_theme');if(l==='en'){d.lang='en';d.dir='ltr'}if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';d.dataset.theme=t}catch(e){}</script>
     <title>تعلّم Excel وتحليل البيانات بالعربي مجانًا | مسار</title>
     <meta name="description" content="دروس Excel وتحليل البيانات بالعربي، خطوة بخطوة ومجانًا، على داتا حقيقية من eBay، مع تمارين واختبارات وشهادة إتمام ذاتية من مسار، غير معتمدة من أي جهة." />
