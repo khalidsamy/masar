@@ -148,6 +148,18 @@ await type('معادلات');
 const arabic = await evaluate(`[...document.querySelectorAll('.srow')].map((a) => a.getAttribute('href')).join(' ')`);
 check('Arabic word finds a result', arabic.length > 0, true);
 
+// 2b. How a student actually says the tools: the transliterations and the Arabic names.
+const said = {};
+for (const query of ['بيڤوت', 'بيفوت', 'شارت', 'فلتر', 'تنضيف']) {
+  await go('/search/', 900);
+  await type(query);
+  said[query] = await evaluate(`[...document.querySelectorAll('.srow')].map((a) => a.getAttribute('href')).join(' ')`);
+  check(`"${query}" finds a lesson`, said[query].length > 0, true);
+}
+check('بيڤوت finds the Pivot lesson', /\/lesson\/4\//.test(said['بيڤوت'] ?? ''), true);
+check('بيفوت finds the Pivot lesson', /\/lesson\/4\//.test(said['بيفوت'] ?? ''), true);
+check('شارت finds the charts lesson', /\/lesson\/5\//.test(said['شارت'] ?? ''), true);
+
 // 3. Nonsense says so instead of showing nothing.
 await go('/search/', 900);
 await type('zzzqqq');

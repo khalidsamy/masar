@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Lang, TFunc } from '../types';
 import { pathForLesson, withLang } from '../lib/routes';
+import { SYNONYM_GROUPS } from '../data/searchSynonyms';
 
 /**
  * Search over the lesson text.
@@ -40,6 +41,8 @@ interface Hit {
   snippet: string;
   href: string;
   score: number;
+  /** How many query words matched the lesson's own words rather than a synonym of them. */
+  direct: number;
 }
 
 const FOLD: Record<string, string> = {
@@ -55,6 +58,8 @@ const FOLD: Record<string, string> = {
   'ﻷ': 'لا',
   'ﻹ': 'لا',
   'ﻵ': 'لا',
+  // Egyptian writing of the English names: بيڤوت, ڤيديو.
+  'ڤ': 'ف',
 };
 
 /** Arabic-Indic and Persian digits, so a student typing ٥ finds 5. */
@@ -97,6 +102,23 @@ function fold(text: string): { text: string; map: number[] } {
   }
   return { text: out, map };
 }
+
+/**
+ * Every word in a synonym line is another way of typing the others. Built once, folded the same
+ * way the query is, so a student's spelling meets the lesson's.
+ */
+const SYNONYMS: Map<string, string[]> = (() => {
+  const map = new Map<string, Set<string>>();
+  for (const group of SYNONYM_GROUPS) {
+    const folded = group.map((word) => fold(word).text).filter((word) => word.length > 0);
+    for (const word of folded) {
+      const set = map.get(word) ?? new Set<string>();
+      for (const other of folded) if (other !== word) set.add(other);
+      map.set(word, set);
+    }
+  }
+  return new Map(Array.from(map, ([word, set]) => [word, Array.from(set)]));
+})();
 
 /** Query tokens: folded, punctuation removed, one character allowed. */
 function tokensOf(query: string): string[] {
@@ -171,12 +193,27 @@ function search(index: Index, query: string, lang: Lang, limit = 20): { hits: Hi
       const heading = fold(section.h).text;
       const body = fold(section.x).text;
       let score = 0;
+      let direct = 0;
       for (const token of tokens) {
-        const inTitle = title.includes(token);
-        const inHeading = heading.includes(token);
-        const inBody = body.includes(token);
-        if (!inTitle && !inHeading && !inBody) return;
-        score += (inTitle ? 6 : 0) + (inHeading ? 3 : 0) + (inBody ? 1 : 0);
+        const alternatives = [token, ...(SYNONYMS.get(token) ?? [])];
+        let matched = false;
+        let countedDirect = false;
+        for (const word of alternatives) {
+          const inTitle = title.includes(word);
+          const inHeading = heading.includes(word);
+          const inBody = body.includes(word);
+          if (!inTitle && !inHeading && !inBody) continue;
+          matched = true;
+          if (word === token) {
+            countedDirect = true;
+            score += (inTitle ? 6 : 0) + (inHeading ? 3 : 0) + (inBody ? 1 : 0);
+          } else {
+            // A synonym finds the lesson, but it never counts like the word that is written there.
+            score += (inTitle ? 2 : 0) + (inHeading ? 1 : 0) + (inBody ? 0.5 : 0);
+          }
+        }
+        if (!matched) return;
+        if (countedDirect) direct += 1;
       }
       const key = `${doc.l}-${doc.lang}`;
       const previous = best.get(key);
@@ -192,13 +229,19 @@ function search(index: Index, query: string, lang: Lang, limit = 20): { hits: Hi
         // is looking at are in the page the link names.
         href: withLang(pathForLesson(doc.l), doc.lang),
         score,
+        direct,
       });
     });
   }
 
   // The page's own language first, then the best match, then the lesson order.
   const all = Array.from(best.values()).sort(
-    (a, b) => (a.lang === lang ? 0 : 1) - (b.lang === lang ? 0 : 1) || b.score - a.score || a.number - b.number,
+    (a, b) =>
+      (a.lang === lang ? 0 : 1) - (b.lang === lang ? 0 : 1) ||
+      // A lesson that uses the student's own word comes before one that only has a synonym.
+      b.direct - a.direct ||
+      b.score - a.score ||
+      a.number - b.number,
   );
   return { hits: all.slice(0, limit), total: all.length };
 }
