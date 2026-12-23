@@ -24,3 +24,15 @@
   Cache-Control: public, max-age=2592000
 /media/*
   Cache-Control: public, max-age=2592000
+
+# The worker and the manifest decide what everyone else is served, so the browser must ask
+# every time rather than keep a copy that cannot be replaced.
+/sw.js
+  Cache-Control: no-cache
+
+/manifest.webmanifest
+  Cache-Control: public, max-age=3600
+
+# The offline page is what a student sees when nothing else is available, so it is kept.
+/offline.html
+  Cache-Control: public, max-age=3600

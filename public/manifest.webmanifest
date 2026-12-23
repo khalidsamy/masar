@@ -1,0 +1,23 @@
+{
+  "name": "مسار — Masar",
+  "short_name": "مسار",
+  "description": "دروس Excel وتحليل البيانات بالعربي، مجانًا وبدون حساب. Free Arabic Excel and data analysis lessons, no account needed.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#ffffff",
+  "theme_color": "#0b6b5f",
+  "categories": ["education"],
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "الدورة", "short_name": "الدورة", "url": "/course/" },
+    { "name": "بروفايلي", "short_name": "بروفايلي", "url": "/me/" }
+  ]
+}
