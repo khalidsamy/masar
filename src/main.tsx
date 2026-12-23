@@ -20,9 +20,8 @@ async function boot(): Promise<void> {
       await loadLessonBody(id);
     } catch {
       // The lesson body is a separate chunk. If it will not load (an old build, a dropped
-      // connection) the prerendered lesson stays on screen and keeps working as plain HTML,
-      // instead of React replacing a readable lesson with an empty one.
-      return;
+      // connection) the page still mounts: the player, the tabs and the navigation have to
+      // keep working even when one chunk is missing.
     }
   }
   createRoot(root!).render(
