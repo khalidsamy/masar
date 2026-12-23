@@ -12,32 +12,56 @@
  *   the device, so a lesson that changed shows the new one as soon as there is a connection.
  * - A hashed file under /assets/ is served from the device first: Vite gives a changed file a
  *   new name, so a file under that name can never go stale.
- * - Everything else that belongs to the site (fonts, brand marks, the lesson film, the icons)
- *   is served from the device and refreshed in the background, because those names do not
- *   change when the file does.
+ * - Fonts, styles, brand marks, icons and the offline page are served from the device and
+ *   refreshed in the background, because those names do not change when the file does.
  * - A cache that is full, or a phone that refuses to store anything, must never break a page
  *   that loaded fine: storing is always best effort and the network answer is always returned.
+ * - A stored page is preferred over a stored shell, so a student who visited the home page
+ *   yesterday gets yesterday's copy and not the one frozen at install time.
  * - Nothing from another origin is touched: the AI helper, the newsletter form, YouTube and
  *   Kaggle links behave exactly as they do without a service worker. Neither is the practice
  *   data under /data/, so a 220 KB CSV is not stored on a phone unless the student asks for it.
+ *
+ * The caches:
+ * - `masar-pages`  the documents the student opened, capped, newest first.
+ * - `masar-static` fonts, styles, brand marks, icons, the manifest and the offline page. Small,
+ *   stable and never trimmed, because a saved lesson is unreadable without its font and CSS.
+ * - `masar-assets` hashed JavaScript chunks, posters and the lesson film, capped.
  */
-const SHELL = 'masar-shell';
 const PAGES = 'masar-pages';
+const STATIC = 'masar-static';
 const ASSETS = 'masar-assets';
-const OWN_CACHES = [SHELL, PAGES, ASSETS];
+const OWN_CACHES = [PAGES, STATIC, ASSETS];
 const OFFLINE_URL = '/offline.html';
 const MAX_PAGES = 40;
-const MAX_ASSETS = 80;
+const MAX_ASSETS = 200;
 
-/** Stored at install, in a cache that is never trimmed: the first offline visit lands here. */
-const SHELL_URLS = [OFFLINE_URL, '/', '/course/', '/manifest.webmanifest', '/favicon.svg', '/brand/mark-light.svg', '/brand/mark-dark.svg'];
+/** Stored at install: the first offline visit has to land somewhere real. */
+const STATIC_URLS = [OFFLINE_URL, '/manifest.webmanifest', '/favicon.svg', '/favicon.ico', '/apple-touch-icon.png', '/brand/mark-light.svg', '/brand/mark-dark.svg'];
+
+/** A response the browser will accept for a navigation: a redirect cannot be replayed offline. */
+async function clean(url) {
+  const response = await fetch(url, { cache: 'no-cache' });
+  if (!response.ok) return null;
+  const body = await response.arrayBuffer();
+  return new Response(body, { status: response.status, statusText: response.statusText, headers: response.headers });
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     (async () => {
-      const cache = await caches.open(SHELL);
+      const cache = await caches.open(STATIC);
       // One missing file must not stop the worker from installing.
-      await Promise.all(SHELL_URLS.map((url) => cache.add(url).catch(() => undefined)));
+      await Promise.all(
+        STATIC_URLS.map(async (url) => {
+          try {
+            const response = await clean(url);
+            if (response) await cache.put(url, response);
+          } catch {
+            /* a file that will not store is fetched again on the first visit that needs it */
+          }
+        }),
+      );
       await self.skipWaiting();
     })(),
   );
@@ -76,6 +100,14 @@ async function trim(cache, max) {
   }
 }
 
+/** The stored copy of a request, looking in the page cache before the shell caches. */
+async function stored(request) {
+  const pages = await caches.open(PAGES);
+  const page = await pages.match(request);
+  if (page) return page;
+  return (await caches.match(request)) ?? undefined;
+}
+
 async function networkFirst(request) {
   try {
     const response = await fetch(request);
@@ -84,8 +116,8 @@ async function networkFirst(request) {
     }
     return response;
   } catch {
-    const stored = await caches.match(request);
-    if (stored) return stored;
+    const page = await stored(request);
+    if (page) return page;
     const offline = await caches.match(OFFLINE_URL);
     if (offline) return offline;
     return new Response('', { status: 504, statusText: 'offline' });
@@ -93,8 +125,8 @@ async function networkFirst(request) {
 }
 
 async function cacheFirst(request) {
-  const stored = await caches.match(request);
-  if (stored) return stored;
+  const hit = await stored(request);
+  if (hit) return hit;
   const response = await fetch(request);
   if (response && response.ok && response.status === 200 && response.type === 'basic') {
     await trim(await remember(ASSETS, request, response.clone()), MAX_ASSETS);
@@ -103,18 +135,18 @@ async function cacheFirst(request) {
 }
 
 async function staleWhileRevalidate(request, event) {
-  const stored = await caches.match(request);
+  const hit = await stored(request);
   const network = fetch(request)
     .then(async (response) => {
       if (response && response.ok && response.status === 200 && response.type === 'basic') {
-        await trim(await remember(ASSETS, request, response.clone()), MAX_ASSETS);
+        await remember(STATIC, request, response.clone());
       }
       return response;
     })
     .catch(() => undefined);
-  if (stored) {
+  if (hit) {
     event.waitUntil(network);
-    return stored;
+    return hit;
   }
   const fresh = await network;
   return fresh ?? new Response('', { status: 504, statusText: 'offline' });
@@ -144,10 +176,10 @@ self.addEventListener('fetch', (event) => {
 });
 
 /**
- * The page tells the worker about the page it is on once the worker is in control, because the
- * first page of a visit is fetched before any worker exists. Storing the document, its scripts
- * and its stylesheet (and the fonts that stylesheet names) is what makes the very first lesson
- * of a visit readable offline.
+ * The page hands over what it is reading, because the first page of a visit is fetched before
+ * any worker exists and a lesson body arrives as a separate chunk. The message names the page
+ * and the files it used; the worker stores them, and takes the fonts out of any stylesheet it
+ * sees, since a lesson with no Arabic font is not readable.
  */
 self.addEventListener('message', (event) => {
   const data = event.data;
@@ -156,29 +188,37 @@ self.addEventListener('message', (event) => {
     (async () => {
       const pages = await caches.open(PAGES);
       try {
-        await pages.add(data.url);
+        const response = await clean(data.url);
+        if (response) {
+          await pages.put(data.url, response);
+          await trim(pages, MAX_PAGES);
+        }
       } catch {
         /* the page may be a client-side route with no document of its own */
       }
+
       const urls = Array.isArray(data.assets) ? data.assets.filter((url) => typeof url === 'string') : [];
       for (const url of urls) {
         try {
-          const response = await fetch(url, { cache: 'reload' });
+          // Already stored means already readable offline: do not spend a phone's data again.
+          if (await caches.match(url)) continue;
+          const response = await fetch(url);
           if (!response.ok || response.status !== 200) continue;
           const type = response.headers.get('content-type') ?? '';
-          const body = await response.clone().text();
-          await trim(await remember(ASSETS, new Request(url), response), MAX_ASSETS);
-          // A stylesheet names the fonts it needs: keep those too, or the lesson reads in a
-          // fallback face the first time the connection is gone.
-          if (type.includes('text/css')) {
+          const isFont = url.startsWith('/fonts/') || type.includes('font');
+          const isStyle = url.endsWith('.css') || type.includes('text/css');
+          const body = isStyle ? await response.clone().text() : '';
+          await remember(isFont || isStyle ? STATIC : ASSETS, new Request(url), response);
+          if (isStyle) {
             const found = body.match(/url\(\s*['"]?(\/[^'")]+)['"]?\s*\)/g) ?? [];
             for (const match of found) {
               const font = match.replace(/^url\(\s*['"]?/, '').replace(/['"]?\s*\)$/, '');
               if (!font.startsWith('/')) continue;
               try {
+                if (await caches.match(font)) continue;
                 const fontResponse = await fetch(font);
                 if (fontResponse.ok && fontResponse.status === 200) {
-                  await remember(ASSETS, new Request(font), fontResponse);
+                  await remember(STATIC, new Request(font), fontResponse);
                 }
               } catch {
                 /* a font that will not load is not worth failing the page for */
@@ -186,9 +226,10 @@ self.addEventListener('message', (event) => {
             }
           }
         } catch {
-          /* one asset failing must not stop the rest */
+          /* one file failing must not stop the rest */
         }
       }
+      await trim(await caches.open(ASSETS), MAX_ASSETS);
     })(),
   );
 });

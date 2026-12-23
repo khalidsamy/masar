@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node tools/check-videos.mjs --soft && node tools/check-bidi.mjs && node tools/check-releases.mjs && tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node tools/prerender.mjs && node tools/check-widths.mjs && node tools/check-lang.mjs && node tools/check-offline.mjs",
+    "build": "node tools/check-videos.mjs --soft && node tools/check-bidi.mjs && node tools/check-releases.mjs && tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node tools/prerender.mjs && node tools/check-widths.mjs && node tools/check-lang.mjs && node tools/check-offline.mjs && node tools/check-a11y.mjs",
     "preview": "vite preview",
     "lint": "eslint .",
     "check:videos": "node tools/check-videos.mjs",
@@ -13,7 +13,8 @@
     "check:releases": "node tools/check-releases.mjs",
     "check:widths": "node tools/check-widths.mjs",
     "check:lang": "node tools/check-lang.mjs",
-    "check:offline": "node tools/check-offline.mjs"
+    "check:offline": "node tools/check-offline.mjs",
+    "check:a11y": "node tools/check-a11y.mjs"
   },
   "dependencies": {
     "clsx": "^2.1.1",
@@ -26,6 +27,7 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
+    "axe-core": "^4.14.1",
     "tailwindcss": "^4.3.5",
     "typescript": "~7.0.2",
     "vite": "^8.4.0"

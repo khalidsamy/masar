@@ -52,7 +52,7 @@ export default function TopBar({ lang, t, path, inCourse, menuOpen, onToggleMenu
           href={altHref}
           hrefLang={lang === 'ar' ? 'en' : 'ar'}
           lang={lang === 'ar' ? 'en' : 'ar'}
-          aria-label={lang === 'ar' ? 'Switch to English' : 'التبديل إلى العربية'}
+          aria-label={lang === 'ar' ? 'EN: switch to the English site' : 'عربي: التبديل إلى النسخة العربية'}
         >{lang === 'ar' ? 'EN' : 'عربي'}</a>
         <button
           className="chip"

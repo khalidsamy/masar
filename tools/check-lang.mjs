@@ -161,7 +161,20 @@ await go('/en/lesson/3/');
 check('direct EN lesson lang', await evaluate('document.documentElement.lang'), 'en');
 check('direct EN lesson body', await evaluate(`document.body.innerText.length > 2000`), true);
 
-// 6. The Arabic site is untouched: an Arabic page stays Arabic and links into Arabic.
+// 6. Keyboard and screen-reader behaviour on a route change: the first Tab reaches the skip
+//    link, and a click on a lesson moves the focus to the new page and announces its title.
+await go('/en/course/');
+await evaluate('document.body.focus()');
+await send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 }, sessionId);
+await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 }, sessionId);
+await wait(200);
+check('first Tab reaches the skip link', await evaluate(`document.activeElement && document.activeElement.classList.contains('skip')`), true);
+await evaluate(`document.querySelector('a[href^="/en/lesson/1"]').click()`);
+await wait(1200);
+check('focus moves to the new page', await evaluate(`document.activeElement && document.activeElement.id === 'app'`), true);
+check('the new page is announced', await evaluate(`(document.querySelector('[role="status"][aria-live]')?.textContent ?? '').length > 3`), true);
+
+// 7. The Arabic site is untouched: an Arabic page stays Arabic and links into Arabic.
 await go('/course/');
 check('AR page lang', await evaluate('document.documentElement.lang'), 'ar');
 check('AR nav link', await evaluate(`document.querySelector('nav a[href="/course/"]') !== null`), true);

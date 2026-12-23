@@ -131,26 +131,23 @@ const check = (name, actual, expected) => {
   if (actual !== expected) failures.push(`${name}: expected ${expected}, got ${actual}`);
 };
 
-// 1. The worker installs and takes control of the page.
-await go('/', 1500);
-const controlled = await evaluate(`navigator.serviceWorker.ready.then((r) => Boolean(r.active)).catch(() => false)`);
-check('service worker active', controlled, true);
-await wait(1500);
+// 1. The very first page of the visit is a lesson, opened before any worker exists. The worker
+//    installs, takes control, and the page hands itself over: this is the page a student loses
+//    signal on, so it is the one that has to survive.
+await go('/lesson/2/', 3500);
+check('service worker active', await evaluate(`navigator.serviceWorker.ready.then((r) => Boolean(r.active)).catch(() => false)`), true);
+check('lesson readable online', await evaluate('document.body.innerText.length > 2000'), true);
+await wait(2500);
 
-// 2. A lesson read while online.
-await go('/lesson/1/', 2500);
-const onlineLesson = await evaluate('document.body.innerText.length');
-check('lesson readable online', onlineLesson > 2000, true);
-await wait(1500);
-
-// 3. Cut the network for real (the server stops answering, so the worker's own fetches fail too)
-//    and read the same lesson again: it must come from the device.
+// 2. Cut the network for real (the server stops answering, so the worker's own fetches fail too).
 server.closeAllConnections?.();
 await new Promise((resolve) => server.close(resolve));
-await go('/lesson/1/', 2500);
-const offlineLesson = await evaluate('document.body.innerText.length');
-check('lesson readable offline', offlineLesson > 2000, true);
-check('offline lesson is the lesson, not the offline page', await evaluate(`document.title.includes('مسار') && !document.body.innerText.includes('مفيش اتصال')`), true);
+
+// 3. The lesson that was opened first is still there, from the device.
+await go('/lesson/2/', 2500);
+check('first lesson readable offline', await evaluate('document.body.innerText.length > 2000'), true);
+check('offline lesson is the lesson, not the offline page', await evaluate(`document.body.innerText.includes('Pivot') || document.body.innerText.includes('نضّف')`), true);
+check('offline lesson keeps its stylesheet', await evaluate(`getComputedStyle(document.body).backgroundColor !== 'rgba(0, 0, 0, 0)'`), true);
 
 // 4. A page that was never opened says there is no connection instead of failing silently.
 await go('/lesson/4/', 2500);

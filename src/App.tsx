@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { C, loadProg } from './lib/store';
 import { tt } from './lib/i18n';
 import { NAV_EVENT, altPath, basePath, isEnPath, langForPath, metaForPath, navigate, withLang } from './lib/routes';
 import { useRoute } from './hooks/useRoute';
+import { cacheCurrentPage } from './lib/offline';
 import TopBar from './components/TopBar';
 import Helper from './components/Helper';
 import Lesson from './components/Lesson';
@@ -58,6 +59,9 @@ export default function App({ ssrPath }: AppProps) {
   });
   const [prog, setProg] = useState<Progress>(loadProg);
   const [menuOpen, setMenuOpen] = useState(false);
+  const mainRef = useRef<HTMLElement | null>(null);
+  const firstPage = useRef(true);
+  const [announcement, setAnnouncement] = useState('');
   const t = (key: string): string => tt(key, lang);
 
   // A visitor who picked English last time lands on the English page. Once per page load, and
@@ -129,7 +133,24 @@ export default function App({ ssrPath }: AppProps) {
   useEffect(() => {
     window.scrollTo(0, 0);
     setMenuOpen(false);
+    // A lesson opened by a click never makes a document request of its own, so the worker is
+    // told about it once the lesson body has arrived.
+    const timer = window.setTimeout(() => cacheCurrentPage(), 1200);
+    return () => window.clearTimeout(timer);
   }, [path]);
+
+  // A client-side navigation is invisible to a screen reader unless something moves and says
+  // where it moved to: the new page's title is announced and the focus lands at the top of it.
+  // The first page load is left alone, because the browser has already put the reader there.
+  useEffect(() => {
+    if (firstPage.current) {
+      firstPage.current = false;
+      return;
+    }
+    const meta = metaForPath(path);
+    setAnnouncement(meta ? meta.title[lang] : lang === 'ar' ? 'الصفحة مش موجودة' : 'Page not found');
+    mainRef.current?.focus();
+  }, [path, lang]);
 
   // Client-side navigation for internal links: real paths stay shareable,
   // and the app does not do a full page load on every tap.
@@ -185,6 +206,10 @@ export default function App({ ssrPath }: AppProps) {
 
   return (
     <>
+      {/* The first thing a keyboard reaches, before the header and its links. */}
+      <a className="skip" href="#app">
+        {lang === 'ar' ? 'تخطَّ إلى المحتوى' : 'Skip to content'}
+      </a>
       <TopBar
         lang={lang}
         t={t}
@@ -200,7 +225,8 @@ export default function App({ ssrPath }: AppProps) {
           store('m_theme', next);
         }}
       />
-      <main id="app">
+      <p className="sr" role="status" aria-live="polite" aria-atomic="true">{announcement}</p>
+      <main id="app" ref={mainRef} tabIndex={-1}>
         {lesson ? <Lesson lesson={lesson} lang={lang} prog={prog} setProg={setProg} />
           : !known ? <NotFound lang={lang} t={t} path={base} />
           : base === '/course' ? <Course lang={lang} t={t} prog={prog} />

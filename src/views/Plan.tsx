@@ -232,11 +232,13 @@ export default function Plan({ lang, t, prog }: PlanProps) {
           </section>
 
           <div className="pcal" role="grid" aria-label={bi('أيام الخطة', 'Plan days')}>
-            {WEEKDAYS.map((day) => (
-              <div className="pcal-h" key={day.en} role="columnheader">
-                {lang === 'ar' ? day.ar : day.en}
-              </div>
-            ))}
+            <div className="pcal-hr" role="row">
+              {WEEKDAYS.map((day) => (
+                <div className="pcal-h" key={day.en} role="columnheader">
+                  {lang === 'ar' ? day.ar : day.en}
+                </div>
+              ))}
+            </div>
             {weeks.map((week) => (
               <div className="pcal-w" key={week[0]} role="row">
                 {week.map((date) => {
@@ -260,7 +262,13 @@ export default function Plan({ lang, t, prog }: PlanProps) {
                       <span className="pcal-n">{Number(date.slice(8, 10))}</span>
                       {lesson && (
                         <>
-                          <a className="pcal-l" href={pathForLesson(lesson.id)} aria-label={tr(lesson.title, lang)}>
+                          {/* The cell shows the lesson number on a narrow screen and the title on a
+                              wide one, so the name carries both and stays right at either width. */}
+                          <a
+                            className="pcal-l"
+                            href={pathForLesson(lesson.id)}
+                            aria-label={`${lesson.id.replace('l', '')}. ${tr(lesson.title, lang)}`}
+                          >
                             {isDone && <span aria-hidden="true">✓ </span>}
                             <span className="pcal-k" aria-hidden="true">{lesson.id.replace('l', '')}</span>
                             <span className="pcal-t">{tr(lesson.title, lang)}</span>
