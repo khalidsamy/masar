@@ -165,6 +165,26 @@ main#app:focus{outline:none}
 .menuBtn{display:none}
 .curtain{display:none}
 
+
+/* ---------- search ---------- */
+.searchv{max-width:760px}
+.searchv h1{font-size:var(--text-h2,1.6rem); margin-block-end:var(--space-2)}
+.sbox{display:flex; gap:var(--space-2); align-items:center; margin-block:var(--space-4)}
+.sbox input{flex:1; min-width:0; padding:var(--space-3); font:inherit; color:var(--text-primary);
+  background:var(--surface-raised); border:var(--border-w) solid var(--border-strong); border-radius:var(--radius-sm)}
+.sbox input:focus-visible{outline:var(--outline-w) solid var(--focus-ring); outline-offset:1px}
+.shint{color:var(--text-muted); font-size:var(--text-caption); margin:0}
+.sstatus{color:var(--text-secondary); font-size:var(--text-sm); margin-block:var(--space-3) 0; min-height:1.4em}
+.sempty{color:var(--text-muted); font-size:var(--text-sm)}
+.slist{list-style:none; padding:0; margin:var(--space-3) 0 0; border-block-start:var(--border-w) solid var(--border)}
+.slist li{border-block-end:var(--border-w) solid var(--border)}
+.srow{display:block; padding-block:var(--space-3); text-decoration:none; color:var(--text-primary)}
+.srow:hover .shead, .srow:focus-visible .shead{text-decoration:underline; text-underline-offset:2px}
+.smeta{display:block; color:var(--text-muted); font-size:var(--text-caption)}
+.shead{display:block; margin-block:2px; font-weight:600}
+.ssnip{display:block; color:var(--text-secondary); font-size:var(--text-sm); overflow-wrap:anywhere}
+.schip{min-width:36px; padding-inline:var(--space-2)}
+
 /* ---------- 5. buttons ---------- */
 .btn{display:inline-flex; align-items:center; justify-content:center; gap:var(--space-2);
   min-height:44px; padding:var(--space-3) var(--space-4); border-radius:var(--radius-sm);

@@ -47,6 +47,12 @@ export default function TopBar({ lang, t, path, inCourse, menuOpen, onToggleMenu
           <span>{current}</span>
           {caret}
         </button>
+        <a className="chip schip" href="/search/" aria-label={lang === 'ar' ? 'ابحث في الدروس' : 'Search the lessons'}>
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+            <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="2" />
+            <path d="M16 16l4.5 4.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          </svg>
+        </a>
         <a
           className="chip"
           href={altHref}
@@ -66,6 +72,7 @@ export default function TopBar({ lang, t, path, inCourse, menuOpen, onToggleMenu
         <a href="/course/" className={path === '/course' || inCourse ? 'on' : ''}>{t('nav_course')}</a>
         <a href="/me/" className={path === '/me' ? 'on' : ''}>{t('nav_me')}</a>
         <a href="/plan/" className={path === '/plan' ? 'on' : ''}>{t('nav_plan')}</a>
+        <a href="/search/" className={path === '/search' ? 'on' : ''}>{lang === 'ar' ? 'ابحث في الدروس' : 'Search the lessons'}</a>
       </div>
     </header>
   );

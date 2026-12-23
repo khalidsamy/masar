@@ -12,7 +12,8 @@ export type View =
   | 'about'
   | 'corrections'
   | 'contact'
-  | 'subscribed';
+  | 'subscribed'
+  | 'search';
 
 export interface RouteMeta {
   path: string;
@@ -172,6 +173,16 @@ const STATIC_ROUTES: BaseRoute[] = [
     desc: {
       ar: 'شهادة إتمام ذاتية من مسار بعد ما تخلّص دروس الدورة المتاحة، تطبعها أو تحفظها PDF. الشهادة غير معتمدة من أي جهة.',
       en: 'A self-issued Masar completion certificate once you finish the available lessons, to print or save as a PDF. The certificate is not accredited by any body.',
+    },
+    index: false,
+  },
+  {
+    path: '/search',
+    view: 'search',
+    title: { ar: 'ابحث في دروس مسار | مسار', en: 'Search the Masar lessons | Masar' },
+    desc: {
+      ar: 'ابحث في كل دروس مسار بالعربي والإنجليزي: اكتب اسم الأداة أو الكلمة اللي بتدوّر عليها وروح على الجزء اللي بيتكلم عنها.',
+      en: 'Search every Masar lesson in Arabic and English: type the tool or the word you are looking for and jump to the part that covers it.',
     },
     index: false,
   },

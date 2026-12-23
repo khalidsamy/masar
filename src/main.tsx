@@ -3,7 +3,6 @@ import { createRoot } from 'react-dom/client';
 import App from './App';
 import { installCopyCleanup } from './lib/bidi';
 import { loadLessonBody } from './data/lessonBody';
-import { cacheCurrentPage } from './lib/offline';
 import './styles/design.css';
 import './styles/cert.css';
 
@@ -33,27 +32,20 @@ async function boot(): Promise<void> {
   );
 }
 
-const booted = boot();
+void boot();
 
 /**
  * The offline copy and the home-screen install. Registered after the page has loaded, and only
  * in a production build, so local development never fights a cached page. A browser without
  * service workers simply keeps working as before.
  */
-if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    void navigator.serviceWorker
-      .register('/sw.js')
-      .then(async (registration) => {
-        // The page the student landed on was fetched before any worker existed, so it is handed
-        // over once a worker is active: that first lesson is the one they lose signal on. The
-        // lesson body chunk is waited for first, or the copy saved would be a lesson with no text.
-        const ready = await navigator.serviceWorker.ready;
-        await booted;
-        cacheCurrentPage(ready.active ?? registration.active);
-      })
-      .catch(() => {
-        /* offline support is an extra, never a requirement for reading a lesson */
-      });
-  });
-}
+/**
+ * No service worker is registered right now.
+ *
+ * A student reported that pressing play on a lesson did nothing. The worker that shipped
+ * earlier answered same-origin requests, and the lesson film under /media/ is one of them, so
+ * it is the one thing in this build that could sit between the player and its video. Until
+ * playback is proven unaffected on a real device, nothing registers a worker: no caching, no
+ * interception, every request goes to the network. public/sw.js stays in the repository,
+ * corrected so it never touches media, for the day it is switched back on.
+ */

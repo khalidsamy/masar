@@ -3,7 +3,6 @@ import { C, loadProg } from './lib/store';
 import { tt } from './lib/i18n';
 import { NAV_EVENT, altPath, basePath, isEnPath, langForPath, metaForPath, navigate, withLang } from './lib/routes';
 import { useRoute } from './hooks/useRoute';
-import { cacheCurrentPage } from './lib/offline';
 import TopBar from './components/TopBar';
 import Helper from './components/Helper';
 import Lesson from './components/Lesson';
@@ -17,6 +16,7 @@ import About from './views/About';
 import Corrections from './views/Corrections';
 import Contact from './views/Contact';
 import Subscribed from './views/Subscribed';
+import Search from './views/Search';
 import NotFound from './views/NotFound';
 import type { Lang, Progress, Theme } from './types';
 
@@ -133,10 +133,6 @@ export default function App({ ssrPath }: AppProps) {
   useEffect(() => {
     window.scrollTo(0, 0);
     setMenuOpen(false);
-    // A lesson opened by a click never makes a document request of its own, so the worker is
-    // told about it once the lesson body has arrived.
-    const timer = window.setTimeout(() => cacheCurrentPage(), 1200);
-    return () => window.clearTimeout(timer);
   }, [path]);
 
   // A client-side navigation is invisible to a screen reader unless something moves and says
@@ -238,6 +234,7 @@ export default function App({ ssrPath }: AppProps) {
           : base === '/corrections' ? <Corrections lang={lang} t={t} />
           : base === '/contact' ? <Contact t={t} />
           : base === '/subscribed' ? <Subscribed t={t} />
+          : base === '/search' ? <Search lang={lang} t={t} />
           : <Home lang={lang} t={t} prog={prog} />}
       </main>
       <Helper lesson={lesson} lang={lang} />

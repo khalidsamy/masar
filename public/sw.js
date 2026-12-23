@@ -160,7 +160,9 @@ self.addEventListener('fetch', (event) => {
   if (request.headers.has('range')) return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.startsWith('/data/')) return;
+  // Video and audio never go through a worker: a media element needs a byte stream it can
+  // seek in, and a cached copy cannot give it that. The lesson film is served by the network.
+  if (url.pathname.startsWith('/data/') || url.pathname.startsWith('/media/')) return;
 
   if (request.mode === 'navigate') {
     event.respondWith(networkFirst(request));
@@ -168,6 +170,10 @@ self.addEventListener('fetch', (event) => {
   }
   if (url.pathname.startsWith('/assets/')) {
     event.respondWith(cacheFirst(request));
+    return;
+  }
+  if (url.pathname === '/search-index.json') {
+    event.respondWith(staleWhileRevalidate(request, event));
     return;
   }
   if (/^\/(fonts|brand|media)\//.test(url.pathname) || /^\/(favicon|icon-\d+|apple-touch-icon|manifest\.webmanifest|offline\.html)/.test(url.pathname)) {
