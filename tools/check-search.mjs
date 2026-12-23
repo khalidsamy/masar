@@ -159,6 +159,8 @@ for (const query of ['بيڤوت', 'بيفوت', 'شارت', 'فلتر', 'تنض
 check('بيڤوت finds the Pivot lesson', /\/lesson\/4\//.test(said['بيڤوت'] ?? ''), true);
 check('بيفوت finds the Pivot lesson', /\/lesson\/4\//.test(said['بيفوت'] ?? ''), true);
 check('شارت finds the charts lesson', /\/lesson\/5\//.test(said['شارت'] ?? ''), true);
+check('تنضيف puts the cleaning lesson first', (said['تنضيف'] ?? '').startsWith('/lesson/2/'), true);
+check('فلتر finds the filter steps', (said['فلتر'] ?? '').length > 0, true);
 
 // 3. Nonsense says so instead of showing nothing.
 await go('/search/', 900);
