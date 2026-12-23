@@ -65,6 +65,7 @@ Each live lesson has:
 - Keyboard and screen reader: the first Tab reaches a skip link, a client-side navigation moves the focus to the new page and announces its title in a live region, links inside running text are underlined rather than told apart by colour alone, and the plan's calendar is a real grid with a header row. `tools/check-a11y.mjs` runs axe-core over every prerendered page in both languages and both themes and fails the build on anything it calls serious or critical.
 - No analytics requests: the anonymous visit and lesson-view counter was removed with its dead Worker (the endpoint had returned 404 since at least 10 Dec), which is what the privacy page has always promised. Nothing on the site read those numbers.
 - Pages are pre-rendered per route in both languages, with titles, descriptions, hreflang pairs and a sitemap that lists both.
+- Search (`/search/` and `/en/search/`, `noindex`): a build-time index of every lesson section in both languages (`tools/build-search.mjs`, fetched only by the search page), folded in the browser so Arabic is matched the way a student types it (alef forms, ى and ة, Arabic-Indic digits, punctuation and diacritics), one result per lesson with the snippet around the match, the query kept in `?q=`, and `/` to reach the field. A hit in the other language opens the lesson in that language. `tools/check-search.mjs` types into the page in both languages and fails the build when the right lesson stops coming back.
 - A not-found page of its own: a bad link says the page is not there, and a lesson that is built but not published yet says it is still coming and links to the course (`not_found_handling = "404-page"` in `wrangler.toml`).
 - Optional newsletter sign-up (Buttondown).
 
@@ -107,7 +108,7 @@ The interface is built on one token block in `src/styles/design.css`: paper grou
 - `src/data/content.ts`: lessons, quizzes, videos and sources. `src/data/lessons/l0.ts` to `l6.ts`: one lesson body each, loaded on demand. `src/data/lessonBody.ts`: the loaders and cache for those bodies. `src/data/drills.ts`: drills. `src/data/video-status.json`: build-time video check results.
 - `src/styles/`: design and certificate styles.
 - `public/`: fonts, icons, brand files and the practice datasets in `public/data`.
-- `tools/`: `check-videos.mjs`, `prerender.mjs`, `check-widths.mjs`, `check-lang.mjs`, `check-offline.mjs`, `check-a11y.mjs`, `shots.sh`.
+- `tools/`: `check-videos.mjs`, `prerender.mjs`, `build-search.mjs`, `check-widths.mjs`, `check-lang.mjs`, `check-offline.mjs`, `check-a11y.mjs`, `check-search.mjs`, `check-player.mjs`, `shots.sh`.
 - `legacy-vanilla/`: the old plain JavaScript version, kept for reference.
 - `AGENTS.md`: content rules for contributors.
 

@@ -24,7 +24,7 @@ export default function TopBar({ lang, t, path, inCourse, menuOpen, onToggleMenu
 
   return (
     <header className="top">
-      <a className="brand" href="/">
+      <a className="brand" href="/" aria-label={lang === 'ar' ? 'مسار: الصفحة الرئيسية' : 'Masar: home'}>
         <span className="mark" aria-hidden="true">
           <img className="mk mk-l" src="/brand/mark-light.svg" alt="" width={34} height={34} />
           <img className="mk mk-d" src="/brand/mark-dark.svg" alt="" width={34} height={34} />

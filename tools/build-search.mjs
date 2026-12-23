@@ -68,12 +68,13 @@ function sectionsOf(html) {
   // The top of a lesson page is the back link, the title and the player chrome, not teaching
   // text: it would only ever match "lesson" and push a real section down the list.
   const chrome = /^(←\s*(كل الدروس|All lessons))/.test(intro);
-  if (!chrome && intro.length > 40) sections.push({ h: '', x: intro.slice(0, 500) });
+  if (!chrome && intro.length > 40) sections.push({ h: '', x: intro });
   for (const part of parts.slice(1)) {
     const heading = strip(part.split('</h2>')[0] ?? '');
     const body = strip(part.split('</h2>').slice(1).join(' '));
     if (!body && !heading) continue;
-    sections.push({ h: heading.slice(0, 160), x: body.slice(0, 500) });
+    // The whole section is searchable; only the snippet shown to the student is capped.
+    sections.push({ h: heading.slice(0, 160), x: body });
   }
   return sections;
 }
@@ -88,12 +89,15 @@ for (const dir of lessons.sort((a, b) => Number(a) - Number(b))) {
     try {
       html = await readFile(file, 'utf8');
     } catch {
+      // A live lesson with no prerendered page is a broken build, not something to skip.
+      if (prefix === '') throw new Error(`search index: no prerendered page at ${file}`);
       continue;
     }
     const title = strip(html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)?.[1] ?? '');
-    // The text is stored as written; the search folds it once when the index loads, so the
-    // file a student downloads stays small.
-    docs.push({ l: `l${dir}`, n: Number(dir), lang, t: title, s: sectionsOf(html) });
+    const sections = sectionsOf(html);
+    if (sections.length === 0) throw new Error(`search index: no sections found in ${file}`);
+    // The text is stored as written; the search folds it in the browser.
+    docs.push({ l: `l${dir}`, n: Number(dir), lang, t: title, s: sections });
   }
 }
 
