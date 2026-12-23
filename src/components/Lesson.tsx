@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { addTime, saveProg, tr, trList, ytId } from '../lib/store';
-import { navigate, pathForLesson } from '../lib/routes';
+import { navigate, pathForLesson, withLang } from '../lib/routes';
 import { WATCH_TARGET, addPlayed, loadLegacyDeclared, loadTries, loadWatch, isPracticeLocked, mergeWatch, saveTries, saveWatch, watchedFraction } from '../lib/watch';
 import { emptyRecord, loadPractice, summarize, type PracticeRecord } from '../lib/practice';
 import { PRACTICE } from '../data/practice';
@@ -1071,7 +1071,7 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
                   saveProg(next);
                   return next;
                 });
-                navigate('/course/');
+                navigate(withLang('/course/', lang));
               }}
             >
               {prog.done[lesson.id] ? '✓ ' : ''}{bi('خلصت الدرس', 'Mark as done')}

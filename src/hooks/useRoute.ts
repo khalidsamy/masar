@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { NAV_EVENT, hashToPath, norm } from '../lib/routes';
+import { NAV_EVENT, hashToPath, isEnPath, norm, withLang } from '../lib/routes';
 
 const clean = norm;
 
@@ -17,8 +17,10 @@ export function useRoute(ssrPath = '/'): string {
   useEffect(() => {
     const fromHash = hashToPath(window.location.hash);
     if (fromHash) {
-      window.history.replaceState(null, '', fromHash);
-      setPath(norm(fromHash));
+      // An old hash link opened on an English page stays in English.
+      const target = isEnPath(window.location.pathname) ? withLang(fromHash, 'en') : fromHash;
+      window.history.replaceState(null, '', target);
+      setPath(norm(target));
     }
     const onNav = (): void => setPath(clean(window.location.pathname));
     window.addEventListener('popstate', onNav);

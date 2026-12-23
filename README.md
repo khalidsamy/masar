@@ -57,17 +57,18 @@ Each live lesson has:
 **Everything else**
 - Excel for the web or Excel on Windows: a switch under the lesson title (default: web, remembered on this device in its own key). Steps that differ show in both versions in the page HTML. Windows steps are labelled "Excel for Microsoft 365 on Windows, sourced from Microsoft Support, not tested by Masar" and link the Microsoft page they come from. That source link shows in both modes. Mac is not covered.
 - Each live lesson has its own video under the title. Lessons 1 to 4 embed their public YouTube copy: the poster comes from the video itself, nothing loads from youtube-nocookie.com until the student presses play, and a one-line caption under the video links out to YouTube. Lesson 5 is served from this site instead, with its own poster and an Arabic WebVTT caption track, so the player shows Arabic cues and no YouTube is involved. The caption line says what the video does, not which version of Excel it uses, because the video is the same for both platform modes.
-- Light and dark mode, Arabic and English switch, mobile-first layout.
+- Light and dark mode, mobile-first layout.
+- Two addresses per page: Arabic at `/course/` and English at `/en/course/`. Both are prerendered in their own language with their own title, description and schema.org data, and each names the other with `hreflang` (Arabic as `x-default`). The language chip in the header is a real link to the twin page, so it works without JavaScript and a search engine can follow it; the visitor's last choice is remembered and brings them back to the English site.
 - No account: all progress is stored in the browser (`localStorage`).
 - No analytics requests: the anonymous visit and lesson-view counter was removed with its dead Worker (the endpoint had returned 404 since at least 10 Dec), which is what the privacy page has always promised. Nothing on the site read those numbers.
-- Pages are pre-rendered per route, with titles, descriptions and a sitemap.
+- Pages are pre-rendered per route in both languages, with titles, descriptions, hreflang pairs and a sitemap that lists both.
 - A not-found page of its own: a bad link says the page is not there, and a lesson that is built but not published yet says it is still coming and links to the course (`not_found_handling = "404-page"` in `wrangler.toml`).
 - Optional newsletter sign-up (Buttondown).
 
 ## Tech
 
 - React 19, TypeScript, Vite 8, Tailwind CSS 4.
-- A prerender step that writes one static HTML file per route, with the real markup inside it, so a lesson reads without JavaScript.
+- A prerender step that writes one static HTML file per route in each language, with the real markup inside it, so a lesson reads without JavaScript. The English page is built from the same components with the English strings and its internal links rewritten into `/en`, so nothing in it points back into the Arabic tree except the language switch.
 - Each lesson body lives in its own module under `src/data/lessons/` and loads only on that lesson's page. `src/data/lessonBody.ts` holds the loaders and a small cache; the prerender step fills the cache first so the server render stays synchronous, and `src/main.tsx` waits for the current lesson's chunk before it mounts, so the prerendered text never blinks away. Everything else in `content.ts` (titles, skills, quizzes, videos, sources) stays in the main bundle.
 - Hosting: a Cloudflare Worker named `masar` that serves `./dist` as static assets (`wrangler.toml`), on the free plan.
 - AI helper: a separate Cloudflare Worker named `masar-ai` on Workers AI. Its source is not in this repository.
@@ -103,14 +104,14 @@ The interface is built on one token block in `src/styles/design.css`: paper grou
 - `src/data/content.ts`: lessons, quizzes, videos and sources. `src/data/lessons/l0.ts` to `l6.ts`: one lesson body each, loaded on demand. `src/data/lessonBody.ts`: the loaders and cache for those bodies. `src/data/drills.ts`: drills. `src/data/video-status.json`: build-time video check results.
 - `src/styles/`: design and certificate styles.
 - `public/`: fonts, icons, brand files and the practice datasets in `public/data`.
-- `tools/`: `check-videos.mjs`, `prerender.mjs`, `shots.sh`.
+- `tools/`: `check-videos.mjs`, `prerender.mjs`, `check-widths.mjs`, `check-lang.mjs`, `shots.sh`.
 - `legacy-vanilla/`: the old plain JavaScript version, kept for reference.
 - `AGENTS.md`: content rules for contributors.
 
 ## Content rules
 
 - Say only what is verified. Every video and every Microsoft source must exist and match its title.
-- Layout follows the content area instead of a hand-picked pixel width. Multi-column blocks use `repeat(auto-fit, minmax(min(100%, N), 1fr))` rather than a breakpoint per update, so a screen reflows where the space actually runs out. `tools/check-widths.mjs` runs at the end of `npm run build`: it drives a real headless Chrome at 1280, 1024, 768, 440, 390, 360 and 320 over every prerendered screen and fails the build on a sideways scroll, on any element that sticks out past the viewport, or on text clipped inside a box that is too small. Content inside a closed `<details>`, a hidden ancestor, a deliberately scrolling strip, or the 1px screen-reader-only class is skipped, because none of those is a layout bug. A view can also seed device state and drive the page before measuring, because a panel that only exists after the student acts is never reached by loading a page: the practice step is measured with a wrong answer and a hint showing, in both languages, at every width. `npm run check:widths` runs it on its own.
+- Layout follows the content area instead of a hand-picked pixel width. Multi-column blocks use `repeat(auto-fit, minmax(min(100%, N), 1fr))` rather than a breakpoint per update, so a screen reflows where the space actually runs out. `tools/check-widths.mjs` runs at the end of `npm run build`: it drives a real headless Chrome at 1280, 1024, 768, 440, 390, 360 and 320 over every prerendered screen and fails the build on a sideways scroll, on any element that sticks out past the viewport, or on text clipped inside a box that is too small. Content inside a closed `<details>`, a hidden ancestor, a deliberately scrolling strip, or the 1px screen-reader-only class is skipped, because none of those is a layout bug. A view can also seed device state and drive the page before measuring, because a panel that only exists after the student acts is never reached by loading a page: the practice step is measured with a wrong answer and a hint showing, in both languages, at every width. `npm run check:lang` opens the built site in the same headless Chrome and drives the language switch both ways, then checks that every link on an English page stays in the English tree and that an English lesson loads in English on a direct URL; it runs at the end of `npm run build` too. `npm run check:widths` runs the width pass on its own; `--only=/en` checks the English pages alone and `--skip-en` the Arabic ones, which keeps a check of one language inside a couple of minutes.
 
 - A formula or a comparison operator that sits inside an Arabic sentence is wrapped in a left-to-right isolate in the source, so the formula keeps its order and `>` and `<` are not mirrored. The isolate characters are invisible but they travel with a copy, so a copy listener strips them from the clipboard and a formula pasted into Excel stays a formula. English strings never carry them. The build fails on a new string that breaks either rule (`npm run check:bidi`).
 - A lesson's walkthrough video goes on the site only once it is Public on the channel, never while it is still Unlisted.

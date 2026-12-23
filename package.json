@@ -5,13 +5,14 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node tools/check-videos.mjs --soft && node tools/check-bidi.mjs && node tools/check-releases.mjs && tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node tools/prerender.mjs && node tools/check-widths.mjs",
+    "build": "node tools/check-videos.mjs --soft && node tools/check-bidi.mjs && node tools/check-releases.mjs && tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node tools/prerender.mjs && node tools/check-widths.mjs && node tools/check-lang.mjs",
     "preview": "vite preview",
     "lint": "eslint .",
     "check:videos": "node tools/check-videos.mjs",
     "check:bidi": "node tools/check-bidi.mjs",
     "check:releases": "node tools/check-releases.mjs",
-    "check:widths": "node tools/check-widths.mjs"
+    "check:widths": "node tools/check-widths.mjs",
+    "check:lang": "node tools/check-lang.mjs"
   },
   "dependencies": {
     "clsx": "^2.1.1",

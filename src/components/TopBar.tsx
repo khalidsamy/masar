@@ -7,7 +7,8 @@ interface TopBarProps {
   inCourse: boolean;
   menuOpen: boolean;
   onToggleMenu: () => void;
-  onToggleLang: () => void;
+  /** The same page in the other language: a real link, so it is crawlable and works without JS. */
+  altHref: string;
   onToggleTheme: () => void;
   theme: Theme;
 }
@@ -18,7 +19,7 @@ const caret = (
   </svg>
 );
 
-export default function TopBar({ lang, t, path, inCourse, menuOpen, onToggleMenu, onToggleLang, onToggleTheme, theme }: TopBarProps) {
+export default function TopBar({ lang, t, path, inCourse, menuOpen, onToggleMenu, altHref, onToggleTheme, theme }: TopBarProps) {
   const current = path === '/plan' ? t('nav_plan') : path === '/me' ? t('nav_me') : inCourse ? t('nav_course') : t('nav_home');
 
   return (
@@ -46,12 +47,13 @@ export default function TopBar({ lang, t, path, inCourse, menuOpen, onToggleMenu
           <span>{current}</span>
           {caret}
         </button>
-        <button
+        <a
           className="chip"
-          onClick={onToggleLang}
-          aria-label={lang === 'ar' ? 'Switch to English' : 'التبديل إلى العربية'}
+          href={altHref}
+          hrefLang={lang === 'ar' ? 'en' : 'ar'}
           lang={lang === 'ar' ? 'en' : 'ar'}
-        >{lang === 'ar' ? 'EN' : 'عربي'}</button>
+          aria-label={lang === 'ar' ? 'Switch to English' : 'التبديل إلى العربية'}
+        >{lang === 'ar' ? 'EN' : 'عربي'}</a>
         <button
           className="chip"
           aria-label={lang === 'ar' ? 'تبديل الوضع الليلي' : 'Toggle dark mode'}

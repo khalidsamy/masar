@@ -23,7 +23,14 @@ export interface RouteMeta {
   desc: Record<Lang, string>;
   /** Indexed pages go in the sitemap; personal/confirmation pages get noindex. */
   index: boolean;
+  /** Language this URL serves. English lives under /en, one page per Arabic page. */
+  lang: Lang;
+  /** The same page in the other language: the hreflang pair and what the EN switch follows. */
+  alt: string;
 }
+
+/** A route before it is given a language: the Arabic paths are the source of truth. */
+type BaseRoute = Omit<RouteMeta, 'lang' | 'alt'>;
 
 /** Public path for a lesson content id: l1 -> /lesson/1. */
 export function pathForLesson(id: string): string {
@@ -36,7 +43,48 @@ export const norm = (path: string): string => path.replace(/\/+$/, '') || '/';
 /** Public URL path: Workers serves folder pages at '/x/', so every non-root path ends in a slash. */
 export const canonicalPath = (path: string): string => (norm(path) === '/' ? '/' : norm(path) + '/');
 
-const STATIC_ROUTES: RouteMeta[] = [
+/**
+ * English pages are the same routes under /en: /course/ -> /en/course/. They are prerendered
+ * with English markup, so a search engine and a student without JavaScript both get English,
+ * and every page names the other language with hreflang.
+ */
+export const EN_ROOT = '/en';
+
+/** True for '/en' and anything under it. */
+export function isEnPath(path: string): boolean {
+  const clean = norm(path);
+  return clean === EN_ROOT || clean.startsWith(EN_ROOT + '/');
+}
+
+/** The Arabic path behind a path: '/en/course' -> '/course'. */
+export function basePath(path: string): string {
+  const clean = norm(path);
+  if (!isEnPath(clean)) return clean;
+  return clean.slice(EN_ROOT.length) || '/';
+}
+
+/** The English URL for a page: '/course/' -> '/en/course/'. */
+export function enPath(path: string): string {
+  const canon = canonicalPath(basePath(path));
+  return canon === '/' ? EN_ROOT + '/' : EN_ROOT + canon;
+}
+
+/** The same page in the other language. */
+export function altPath(path: string): string {
+  return isEnPath(path) ? canonicalPath(basePath(path)) : enPath(path);
+}
+
+/** Put a path in one language: the English tree is prefixed, the Arabic one is not. */
+export function withLang(path: string, lang: Lang): string {
+  return lang === 'en' ? enPath(path) : canonicalPath(basePath(path));
+}
+
+/** The language a URL serves. The URL wins over the saved preference. */
+export function langForPath(path: string): Lang {
+  return isEnPath(path) ? 'en' : 'ar';
+}
+
+const STATIC_ROUTES: BaseRoute[] = [
   {
     path: '/',
     view: 'home',
@@ -155,7 +203,7 @@ const LESSON_DESC: Record<string, Record<Lang, string>> = {
   },
 };
 
-const LESSON_ROUTES: RouteMeta[] = COURSE.lessons
+const LESSON_ROUTES: BaseRoute[] = COURSE.lessons
   .filter((lesson) => lesson.ready)
   .map((lesson) => ({
     path: pathForLesson(lesson.id),
@@ -169,11 +217,28 @@ const LESSON_ROUTES: RouteMeta[] = COURSE.lessons
     index: true,
   }));
 
-export const ROUTES: RouteMeta[] = [
+/** The Arabic routes in site order: home, course, the lessons, then the rest. */
+const BASE_ROUTES: BaseRoute[] = [
   ...STATIC_ROUTES.slice(0, 2),
   ...LESSON_ROUTES,
   ...STATIC_ROUTES.slice(2),
 ];
+
+const arabicRoutes: RouteMeta[] = BASE_ROUTES.map((route) => ({
+  ...route,
+  lang: 'ar' as const,
+  alt: enPath(route.path),
+}));
+
+const englishRoutes: RouteMeta[] = BASE_ROUTES.map((route) => ({
+  ...route,
+  path: enPath(route.path),
+  lang: 'en' as const,
+  alt: canonicalPath(route.path),
+}));
+
+/** Every page in both languages: what the prerender step writes and the sitemap lists. */
+export const ROUTES: RouteMeta[] = [...arabicRoutes, ...englishRoutes];
 
 /** Look up the route meta for a path, accepting both /lesson/1 and /lesson/l1. */
 /** The course name, shared by the structured data on every page. */
@@ -186,15 +251,16 @@ const COURSE_NAME = { ar: 'مسار: أساسيات تحليل البيانات 
  */
 export function jsonLdFor(meta: RouteMeta, origin: string): Record<string, unknown> | null {
   if (!meta.index) return null;
+  const L: Lang = meta.lang === 'en' ? 'en' : 'ar';
   const url = origin + canonicalPath(meta.path);
   const provider = { '@type': 'EducationalOrganization', name: 'Masar', alternateName: 'مسار', url: origin + '/' };
   const course = {
     '@type': 'Course',
-    name: COURSE_NAME.ar,
-    alternateName: COURSE_NAME.en,
-    description: meta.desc.ar,
+    name: COURSE_NAME[L],
+    alternateName: L === 'en' ? COURSE_NAME.ar : COURSE_NAME.en,
+    description: meta.desc[L],
     url,
-    inLanguage: ['ar', 'en'],
+    inLanguage: L,
     isAccessibleForFree: true,
     provider,
   };
@@ -203,27 +269,31 @@ export function jsonLdFor(meta: RouteMeta, origin: string): Record<string, unkno
     return {
       '@context': 'https://schema.org',
       '@type': 'LearningResource',
-      name: lesson ? lesson.title.ar : meta.title.ar.replace(/ \| مسار$/, ''),
-      description: meta.desc.ar,
+      name: lesson ? lesson.title[L] : meta.title[L].replace(L === 'en' ? / \| Masar$/ : / \| مسار$/, ''),
+      description: meta.desc[L],
       url,
-      inLanguage: ['ar', 'en'],
+      inLanguage: L,
       isAccessibleForFree: true,
       learningResourceType: 'Lesson',
       educationalLevel: 'Beginner',
       provider,
-      isPartOf: { '@type': 'Course', name: COURSE_NAME.ar, url: origin + '/course/' },
+      isPartOf: {
+        '@type': 'Course',
+        name: COURSE_NAME[L],
+        url: origin + (L === 'en' ? enPath('/course/') : '/course/'),
+      },
     };
   }
-  const canon = canonicalPath(meta.path);
-  if (canon === '/' || canon === '/course/') {
+  const canon = basePath(meta.path);
+  if (canon === '/' || canon === '/course') {
     const lessons = COURSE.lessons.filter((lesson) => lesson.ready);
     return {
       '@context': 'https://schema.org',
       ...course,
       hasPart: lessons.map((lesson) => ({
         '@type': 'LearningResource',
-        name: lesson.title.ar,
-        url: origin + pathForLesson(lesson.id),
+        name: lesson.title[L],
+        url: origin + (L === 'en' ? enPath(pathForLesson(lesson.id)) : pathForLesson(lesson.id)),
         learningResourceType: 'Lesson',
         isAccessibleForFree: true,
       })),
@@ -234,16 +304,25 @@ export function jsonLdFor(meta: RouteMeta, origin: string): Record<string, unkno
 
 export function metaForPath(path: string): RouteMeta | undefined {
   const clean = norm(path.split('?')[0] ?? '/');
-  const direct = ROUTES.find((route) => norm(route.path) === clean);
-  if (direct) return direct;
-  const lessonMatch = clean.match(/^\/lesson\/(\w+)$/);
-  if (lessonMatch) {
-    const wanted = lessonMatch[1];
-    return ROUTES.find(
-      (route) => route.view === 'lesson' && (route.lessonId === wanted || route.lessonId === 'l' + wanted),
-    );
-  }
-  return undefined;
+  const wantsEn = isEnPath(clean);
+  const base = basePath(clean);
+  const direct = ROUTES.find((route) => route.lang === 'ar' && norm(route.path) === base);
+  const arabic =
+    direct ??
+    (() => {
+      const lessonMatch = base.match(/^\/lesson\/(\w+)$/);
+      if (!lessonMatch) return undefined;
+      const wanted = lessonMatch[1];
+      return ROUTES.find(
+        (route) =>
+          route.lang === 'ar' &&
+          route.view === 'lesson' &&
+          (route.lessonId === wanted || route.lessonId === 'l' + wanted),
+      );
+    })();
+  if (!arabic) return undefined;
+  if (!wantsEn) return arabic;
+  return ROUTES.find((route) => route.lang === 'en' && route.alt === arabic.path) ?? arabic;
 }
 
 /**

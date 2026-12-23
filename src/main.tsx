@@ -13,7 +13,7 @@ if (!root) throw new Error('#root element is missing from index.html');
 
 /** A lesson page waits for its own body chunk so the prerendered text stays on screen. */
 async function boot() {
-  const slug = window.location.pathname.match(/^\/lesson\/(\w+)/)?.[1];
+  const slug = window.location.pathname.match(/^(?:\/en)?\/lesson\/(\w+)/)?.[1];
   if (slug) {
     const id = slug.startsWith('l') ? slug : 'l' + slug;
     try {

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { C, loadProg } from './lib/store';
 import { tt } from './lib/i18n';
-import { metaForPath, navigate } from './lib/routes';
+import { NAV_EVENT, altPath, basePath, isEnPath, langForPath, metaForPath, navigate, withLang } from './lib/routes';
 import { useRoute } from './hooks/useRoute';
 import TopBar from './components/TopBar';
 import Helper from './components/Helper';
@@ -49,7 +49,9 @@ interface AppProps {
 
 export default function App({ ssrPath }: AppProps) {
   const path = useRoute(ssrPath ?? '/');
-  const [lang, setLang] = useState<Lang>(() => (readStored('m_lang', 'ar') === 'en' ? 'en' : 'ar'));
+  // The URL decides the language: /en/... is the English page, everything else is Arabic.
+  const lang: Lang = langForPath(path);
+  const base = basePath(path);
   const [theme, setTheme] = useState<Theme>(() => {
     const saved = readStored('m_theme', '');
     return saved === 'dark' || saved === 'light' ? saved : systemTheme();
@@ -58,13 +60,16 @@ export default function App({ ssrPath }: AppProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const t = (key: string): string => tt(key, lang);
 
+  // A visitor who picked English last time lands on the English page. Once per page load, and
+  // only at the root, so a shared Arabic link is never rewritten under someone's feet.
   useEffect(() => {
-    try {
-      localStorage.setItem('m_lang', lang);
-    } catch {
-      /* storage blocked: language still works for this visit */
-    }
-  }, [lang]);
+    if (typeof window === 'undefined') return;
+    if (readStored('m_lang', 'ar') !== 'en') return;
+    if (basePath(window.location.pathname) !== '/') return;
+    if (isEnPath(window.location.pathname)) return;
+    window.history.replaceState(null, '', altPath('/') + window.location.search + window.location.hash);
+    window.dispatchEvent(new Event(NAV_EVENT));
+  }, []);
 
   // Follow the device only while the visitor has not picked a theme themselves.
   useEffect(() => {
@@ -87,6 +92,40 @@ export default function App({ ssrPath }: AppProps) {
     document.title = meta ? meta.title[lang] : lang === 'ar' ? 'الصفحة مش موجودة | مسار' : 'Page not found | Masar';
   }, [lang, theme, path]);
 
+  // An English page keeps every internal link inside the English tree, including the ones React
+  // mounts later (a lesson body arriving on its own, a panel that opens after a click), so a
+  // copied or middle-clicked link stays English. A new node is localized as it is added.
+  useEffect(() => {
+    if (typeof document === 'undefined' || lang !== 'en') return;
+    const changed: Array<[HTMLAnchorElement, string]> = [];
+    const localize = (root: ParentNode): void => {
+      root.querySelectorAll<HTMLAnchorElement>('a[href^="/"]:not([hreflang])').forEach((anchor) => {
+        const href = anchor.getAttribute('href') ?? '';
+        if (isEnPath(href)) return;
+        if (/^\/(assets|brand|fonts|media|data)\//.test(href)) return;
+        changed.push([anchor, href]);
+        anchor.setAttribute('href', withLang(href, 'en'));
+      });
+    };
+    localize(document);
+    const observer = new MutationObserver((records) => {
+      for (const record of records) {
+        record.addedNodes.forEach((node) => {
+          if (node instanceof HTMLElement) localize(node);
+        });
+      }
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+    return () => {
+      observer.disconnect();
+      // Only put back a link that still holds what this pass wrote: React may have given the
+      // same element a new href in the meantime, and that one must not be overwritten.
+      for (const [anchor, href] of changed) {
+        if (anchor.getAttribute('href') === withLang(href, 'en')) anchor.setAttribute('href', href);
+      }
+    };
+  }, [lang]);
+
   useEffect(() => {
     window.scrollTo(0, 0);
     setMenuOpen(false);
@@ -102,9 +141,28 @@ export default function App({ ssrPath }: AppProps) {
       const anchor = target?.closest?.('a[href^="/"]');
       if (!anchor || anchor.getAttribute('target') || anchor.hasAttribute('download')) return;
       const href = anchor.getAttribute('href') ?? '';
-      if (href.startsWith('/data/') || href.startsWith('/brand/') || href.startsWith('/fonts/')) return;
+      if (/^\/(data|brand|fonts|media|assets)\//.test(href)) return;
+      // The language switch names the twin page outright. Follow it as written and remember
+      // the choice, instead of putting the current language back on top of it.
+      const switchLang = anchor.getAttribute('hreflang');
+      if (switchLang) {
+        event.preventDefault();
+        try {
+          localStorage.setItem('m_lang', switchLang);
+        } catch {
+          /* storage blocked: the page still switches for this visit */
+        }
+        navigate(href);
+        return;
+      }
       event.preventDefault();
-      navigate(href.split('#')[0]?.split('?')[0] || '/');
+      const clean = href.split('?')[0] ?? '';
+      const [to, hash] = clean.split('#');
+      navigate(withLang(to || '/', lang));
+      if (hash) {
+        // Keep an in-page jump working: the route renders first, then we move to the section.
+        window.setTimeout(() => document.getElementById(hash)?.scrollIntoView(), 0);
+      }
     };
     document.addEventListener('click', onClick);
     return () => document.removeEventListener('click', onClick);
@@ -119,7 +177,7 @@ export default function App({ ssrPath }: AppProps) {
     return () => window.removeEventListener('keydown', onKey);
   }, [menuOpen]);
 
-  const match = path.match(/^\/lesson\/(\w+)/);
+  const match = base.match(/^\/lesson\/(\w+)/);
   const lesson = match
     ? C.lessons.find((item) => (item.id === match[1] || item.id === 'l' + match[1]) && item.ready)
     : undefined;
@@ -130,11 +188,11 @@ export default function App({ ssrPath }: AppProps) {
       <TopBar
         lang={lang}
         t={t}
-        path={path}
+        path={base}
         inCourse={Boolean(lesson)}
         menuOpen={menuOpen}
         onToggleMenu={() => setMenuOpen((open) => !open)}
-        onToggleLang={() => setLang(lang === 'ar' ? 'en' : 'ar')}
+        altHref={altPath(path)}
         theme={theme}
         onToggleTheme={() => {
           const next: Theme = theme === 'light' ? 'dark' : 'light';
@@ -144,16 +202,16 @@ export default function App({ ssrPath }: AppProps) {
       />
       <main id="app">
         {lesson ? <Lesson lesson={lesson} lang={lang} prog={prog} setProg={setProg} />
-          : !known ? <NotFound lang={lang} t={t} path={path} />
-          : path === '/course' ? <Course lang={lang} t={t} prog={prog} />
-          : path === '/me' ? <Profile lang={lang} t={t} prog={prog} setProg={setProg} />
-          : path === '/plan' ? <Plan lang={lang} t={t} prog={prog} />
-          : path === '/cert' ? <Cert lang={lang} t={t} prog={prog} setProg={setProg} />
-          : path === '/privacy' ? <Privacy lang={lang} t={t} />
-          : path === '/about' ? <About lang={lang} t={t} />
-          : path === '/corrections' ? <Corrections lang={lang} t={t} />
-          : path === '/contact' ? <Contact t={t} />
-          : path === '/subscribed' ? <Subscribed t={t} />
+          : !known ? <NotFound lang={lang} t={t} path={base} />
+          : base === '/course' ? <Course lang={lang} t={t} prog={prog} />
+          : base === '/me' ? <Profile lang={lang} t={t} prog={prog} setProg={setProg} />
+          : base === '/plan' ? <Plan lang={lang} t={t} prog={prog} />
+          : base === '/cert' ? <Cert lang={lang} t={t} prog={prog} setProg={setProg} />
+          : base === '/privacy' ? <Privacy lang={lang} t={t} />
+          : base === '/about' ? <About lang={lang} t={t} />
+          : base === '/corrections' ? <Corrections lang={lang} t={t} />
+          : base === '/contact' ? <Contact t={t} />
+          : base === '/subscribed' ? <Subscribed t={t} />
           : <Home lang={lang} t={t} prog={prog} />}
       </main>
       <Helper lesson={lesson} lang={lang} />

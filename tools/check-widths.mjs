@@ -208,7 +208,9 @@ const PRACTICE_ACT = `new Promise((resolve) => {
 const VIEWS = {
   '/lesson/1/': [
     { name: ' (practice, wrong answer and hint)', seed: { m_selfwatch_l1: '1', m_pdone_l1: '1' }, act: PRACTICE_ACT },
-    { name: ' (practice, wrong answer and hint, English)', seed: { m_selfwatch_l1: '1', m_pdone_l1: '1', m_lang: 'en' }, act: PRACTICE_ACT },
+  ],
+  '/en/lesson/1/': [
+    { name: ' (practice, wrong answer and hint)', seed: { m_selfwatch_l1: '1', m_pdone_l1: '1' }, act: PRACTICE_ACT },
   ],
 };
 
@@ -324,7 +326,13 @@ async function measure(url, width, tab, extra = {}) {
   }
 }
 
-const pages = await routes();
+// The site is now twice as many pages, so a check of one language at a time is useful
+// while working: --only=/en checks the English pages, --skip-en checks the Arabic ones.
+const ONLY = process.argv.find((arg) => arg.startsWith('--only='))?.slice('--only='.length) ?? null;
+const SKIP_EN = process.argv.includes('--skip-en');
+const pages = (await routes()).filter(
+  (route) => (!ONLY || route.startsWith(ONLY)) && (!SKIP_EN || !route.startsWith('/en')),
+);
 const failures = [];
 for (const width of WIDTHS) {
   for (const route of pages) {
