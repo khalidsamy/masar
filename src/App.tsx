@@ -196,7 +196,6 @@ export default function App({ ssrPath }: AppProps) {
   const About = viewFor('about');
   const Corrections = viewFor('corrections');
   const Contact = viewFor('contact');
-  const Subscribed = viewFor('subscribed');
   const Search = viewFor('search');
   const NotFound = viewFor('notFound');
 
@@ -240,7 +239,6 @@ export default function App({ ssrPath }: AppProps) {
           : base === '/about' ? <About lang={lang} t={t} />
           : base === '/corrections' ? <Corrections lang={lang} t={t} />
           : base === '/contact' ? <Contact t={t} />
-          : base === '/subscribed' ? <Subscribed t={t} />
           : base === '/search' ? <Search lang={lang} t={t} />
           : <Home lang={lang} t={t} prog={prog} />}
         </Suspense>

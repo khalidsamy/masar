@@ -12,7 +12,6 @@ export type View =
   | 'about'
   | 'corrections'
   | 'contact'
-  | 'subscribed'
   | 'search';
 
 export interface RouteMeta {
@@ -186,16 +185,6 @@ const STATIC_ROUTES: BaseRoute[] = [
     },
     index: false,
   },
-  {
-    path: '/subscribed',
-    view: 'subscribed',
-    title: { ar: 'تم الاشتراك | مسار', en: 'Subscribed | Masar' },
-    desc: {
-      ar: 'تم اشتراكك في نشرة مسار: يوصلك بريد لما درس جديد ينزل. من غير حساب، وممكن تلغي الاشتراك في أي وقت من لينك البريد.',
-      en: 'You are subscribed to the Masar newsletter: an email reaches you when a new lesson lands. No account, and you can unsubscribe any time from the email link.',
-    },
-    index: false,
-  },
 ];
 
 /** Hand-written Arabic descriptions per published lesson (120-155 chars each). */
@@ -351,7 +340,7 @@ export function hashToPath(hash: string): string | null {
     const id = seg.slice(2);
     return ready(id) ? pathForLesson('l' + id.replace(/^l/, '')) : '/course/';
   }
-  const known = ['course', 'me', 'plan', 'cert', 'privacy', 'about', 'corrections', 'contact', 'subscribed'];
+  const known = ['course', 'me', 'plan', 'cert', 'privacy', 'about', 'corrections', 'contact'];
   const first = seg.split('/')[0] ?? '';
   return known.includes(first) ? '/' + first + '/' : null;
 }

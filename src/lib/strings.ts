@@ -47,7 +47,7 @@ crs_h:{ar:'الدورة المتاحة',en:'Available course'},crs_more:{ar:'د�
  w1t:{ar:'مصادر رسمية',en:'Official sources'},w1d:{ar:'بنراجع الشرح على صفحات Microsoft Support وبنحط لينكها في آخر كل درس.',en:'Explanations are checked against Microsoft Support pages, linked at the end of every lesson.'},
  w2t:{ar:'مساعد ذكي جوه الدرس',en:'AI helper inside the lesson'},w2d:{ar:'اسأل عن اللي مش فاهمه وتاخد إجابة بسيطة خلال ثواني. ممكن يغلط، فراجع الدرس.',en:'Ask what you do not understand and get a simple answer in seconds. It can be wrong, so check the lesson.'},
  w3t:{ar:'خصوصيتك محفوظة',en:'Your privacy'},w3d:{ar:'مفيش تسجيل. تقدمك بيتحفظ على جهازك بس.',en:'No sign up. Your progress stays on your device.'},
- w4t:{ar:'بيتحدث كل يوم',en:'Updated daily'},w4d:{ar:'درس جديد صغير كل يوم يناسب وقتك.',en:'A new, small lesson every day that fits your schedule.'},
+ w4t:{ar:'دروس جديدة كل أسبوع',en:'New lessons every week'},w4d:{ar:'درسين و٣ فيديوهات قصيرة كل أسبوع.',en:'Two lessons and three short videos a week.'},
  data_h:{ar:'داتا للتمرين (المصدر الأصلي: Kaggle)',en:'Practice datasets (original source: Kaggle)'},data_n:{ar:'داتا الدورة منشورة هنا على الموقع تحت رخصة ODC-By، وتحمّلها بضغطة من غير حساب. المصدر الأصلي على Kaggle.',en:'The course data is hosted here under the ODC-By license, one click and no account. The original source is on Kaggle.'},
  faq_h:{ar:'أسئلة شائعة',en:'FAQ'},
  q1:{ar:'هل المنصة مجانية فعلًا؟',en:'Is it really free?'},a1:{ar:'أيوه. من غير حساب ومن غير دفع.',en:'Yes. No account and no payment.'},
@@ -60,11 +60,8 @@ crs_h:{ar:'الدورة المتاحة',en:'Available course'},crs_more:{ar:'د�
  aicpl:{ar:'انسخ لينك الفيديو',en:'Copy video link'},ainew:{ar:'شات جديد',en:'New chat'},aihist:{ar:'المحادثات',en:'Chats'},ainohist:{ar:'مفيش محادثات محفوظة لسه',en:'No saved chats yet'},aidel:{ar:'امسح المحادثة',en:'Delete chat'},aidelc:{ar:'تمسح المحادثة دي؟ مش هترجع تاني.',en:'Delete this chat? This cannot be undone.'},
  lsn_open:{ar:'افتح الدورة',en:'Open course'},
  lock:{ar:"خلّص الدروس المتاحة الأول",en:"Finish the available lessons first"},
- sub_h:{ar:"درس جديد كل يوم في إيميلك",en:"One lesson a day in your inbox"},
- sub_d:{ar:"ابعت إيميلك ونبعتلك الدرس الجديد أول ما ينزل، من غير ما تعمل حساب.",en:"Leave your email and we send each new lesson as it lands, with no account."},
- sub_ph:{ar:"إيميلك",en:"your email"},
- sub_b:{ar:"اشترك",en:"Subscribe"},
- sub_f:{ar:"هنبعتلك إيميل تأكيد الأول، وتقدر تلغي في أي وقت من اللينك اللي في آخر أي إيميل.",en:"We send a confirmation email first. You can unsubscribe any time from the link in every email."},
- sub_ok_h:{ar:"شوف إيميلك",en:"Check your inbox"},
- sub_ok_d:{ar:"بعتنالك إيميل تأكيد على العنوان اللي كتبته. افتحه ودوس على اللينك، وبعدها الدروس هتوصلك أول بأول.",en:"We sent a confirmation email to the address you entered. Open it and click the link, and lessons will start arriving."}
+ sub_h:{ar:"الجديد بينزل على يوتيوب وفي صفحة الدورة",en:"New lessons land on YouTube and on the course page"},
+ sub_d:{ar:"مفيش نشرة بريدية، فمفيش إيميل بتكتبه هنا. صفحة الدورة بتتحدث أول ما الدرس ينزل، والفيديوهات بتطلع على قناة مسار.",en:"There is no newsletter, so nothing here asks for your email. The course page is updated the moment a lesson lands, and the videos go up on the Masar channel."},
+ sub_c:{ar:"صفحة الدورة",en:"Course page"},
+ sub_y:{ar:"قناة مسار على يوتيوب",en:"Masar on YouTube"}
 };
