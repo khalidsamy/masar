@@ -118,18 +118,21 @@ socket.addEventListener('message', (event) => {
     return;
   }
   if (message.method === 'Fetch.requestPaused') {
-    const { requestId } = message.params;
+    const { requestId, request } = message.params;
     intercepted += 1;
+    // The browser asks permission before the real request. A preflight must succeed even when the
+    // answer under test is a failure, or the page never gets to send anything.
+    const isPreflight = request?.method === 'OPTIONS';
     void send('Fetch.fulfillRequest', {
       requestId,
-      responseCode: mock.status,
+      responseCode: isPreflight ? 204 : mock.status,
       responseHeaders: [
         { name: 'Content-Type', value: 'application/json' },
         { name: 'Access-Control-Allow-Origin', value: '*' },
         { name: 'Access-Control-Allow-Headers', value: 'content-type' },
         { name: 'Access-Control-Allow-Methods', value: 'POST, OPTIONS' },
       ],
-      body: Buffer.from(mock.body, 'utf8').toString('base64'),
+      body: Buffer.from(isPreflight ? '' : mock.body, 'utf8').toString('base64'),
     }, sessionId).catch(() => {});
   }
 });
@@ -231,6 +234,21 @@ check('a prefixed Arabic word finds its part', (await evaluate(lastSection)).len
 await fresh('/en/lesson/1/');
 await ask('how many rows are there');
 check('a plural English word finds its part', (await evaluate(lastSection)).length > 0, true);
+
+// 3c. The word a student says, not the word the lesson writes: أفلتر must find the Filter step,
+// not the Sort step that mentions the filter arrow.
+mock = { status: 200, body: JSON.stringify({ answer: 'ok', videos: [] }) };
+await fresh('/lesson/1/');
+await ask('إزاي أفلتر على نوع معين؟');
+const filterPart = await evaluate(lastSection);
+check('a said word finds the right step', /filter|فلتر/i.test(filterPart), true);
+check('a said word does not land on sort', /sort|ترتيب/i.test(filterPart), false);
+
+// 3d. One passing mention is not an answer: Creed appears only inside the Sort step's result line.
+mock = { status: 200, body: JSON.stringify({ answer: 'ok', videos: [] }) };
+await fresh('/en/lesson/1/');
+await ask('Creed');
+check('one passing mention is not a pointer', await evaluate(lastSection), '');
 
 // 4. A question the lesson says nothing about is not answered with a wrong part of the page.
 mock = { status: 429, body: '{"error":"daily_limit"}' };

@@ -1,5 +1,6 @@
 import type { Block } from '../types';
 import { fold, queryTerms } from './text';
+import { SYNONYM_GROUPS } from '../data/searchSynonyms';
 
 /**
  * The lesson body, cut where its headings cut it.
@@ -104,6 +105,35 @@ export interface SectionHit {
 }
 
 /**
+ * Every word in a synonym line is another way of typing the others: a student says أفلتر and the
+ * lesson's heading says Filter. Built once, folded the same way a query is.
+ */
+const SYNONYMS: Map<string, string[]> = (() => {
+  const map = new Map<string, Set<string>>();
+  for (const group of SYNONYM_GROUPS) {
+    const folded = group.map((word) => fold(word).text).filter((word) => word.length > 0);
+    for (const word of folded) {
+      const set = map.get(word) ?? new Set<string>();
+      for (const other of folded) if (other !== word) set.add(other);
+      map.set(word, set);
+    }
+  }
+  return new Map(Array.from(map, ([word, set]) => [word, Array.from(set)]));
+})();
+
+/** The other words a student may use for this one, folded, including through its own variants. */
+function synonymsOf(term: string): string[] {
+  const out = new Set<string>();
+  for (const form of variants(term)) {
+    for (const other of SYNONYMS.get(form) ?? []) {
+      // A two-word synonym is compared against one word at a time, so it can never match here.
+      if (!other.includes(' ')) out.add(other);
+    }
+  }
+  return Array.from(out);
+}
+
+/**
  * A word and the forms a student may have written it in. Arabic glues its articles and its
  * conjunctions to the word (و, ال), and a verb like أثبّت shares its letters with ثبت, so a word is
  * compared by its variants rather than by its exact spelling. Whole words only: صف must not match
@@ -159,10 +189,10 @@ function hits(set: Set<string>, term: string): boolean {
 
 /**
  * The part of this lesson that best covers what the student asked, or null when nothing in the
- * lesson is close enough to be worth pointing at. A word in a heading counts for more than the same
- * word in a paragraph, and one passing mention is not a match: either the heading answers the
- * question, or at least two of its words appear in the text. A section with no text of its own is
- * never offered, because pointing at it would promise an answer the page does not have.
+ * lesson is close enough to be worth pointing at. The heading answering the question always wins;
+ * failing that, at least two of the question's words must appear in the text; one passing mention
+ * is never enough. A section with no text of its own is never offered, because pointing at it would
+ * promise an answer the page does not have.
  */
 export function bestSection(sections: Section[], query: string): SectionHit | null {
   const terms = queryTerms(query);
@@ -175,13 +205,28 @@ export function bestSection(sections: Section[], query: string): SectionHit | nu
     const lineWords = section.plain.map(words);
     // One score per word of the question, wherever in the section it is: a word repeated in three
     // paragraphs is still one answer to one word.
+    // A heading that answers the question beats any amount of passing mentions (a heading is at
+    // least 3, body words together are at most 2), and one word that happens to appear in a
+    // paragraph is not an answer at all (1 is below the threshold).
     let score = 0;
-    for (const term of terms) {
-      if (hits(titleWords, term)) score += 3;
-      else if (lineWords.some((set) => hits(set, term))) score += 2;
+    let bodyHits = 0;
+    for (let position = 0; position < terms.length; position += 1) {
+      const term = terms[position]!;
+      const others = synonymsOf(term);
+      if (hits(titleWords, term) || others.some((other) => hits(titleWords, other))) {
+        // The word a question opens with is usually the thing being asked about, so it weighs
+        // more than a word that comes later in the same sentence.
+        score += Math.max(3, 5 - position);
+        continue;
+      }
+      const inBody = lineWords.some((set) => hits(set, term));
+      const inBodyBySynonym = lineWords.some((set) => others.some((other) => hits(set, other)));
+      if (inBody || inBodyBySynonym) bodyHits += 1;
     }
-    const at = lineWords.findIndex((set) => terms.some((term) => hits(set, term)));
-    if (score >= 3 && (!best || score > best.score)) {
+    score += Math.min(2, bodyHits);
+    const at = lineWords.findIndex((set) => terms.some((term) => hits(set, term)
+      || synonymsOf(term).some((other) => hits(set, other))));
+    if (score >= 2 && (!best || score > best.score)) {
       best = { index, title: section.title, lines: section.lines, at: Math.max(0, at), score };
     }
   }
