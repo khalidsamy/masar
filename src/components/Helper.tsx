@@ -3,9 +3,10 @@ import type { FormEvent } from 'react';
 import { AI, tr, ytId } from '../lib/store';
 import Robot from './Robot';
 import { isVerifiedVideo, visibleVideos } from '../lib/videos';
-import type { AiVideo, Chat, ChatMsg, ChatStore, Lang, Lesson as LessonData } from '../types';
+import type { AiVideo, Block, Chat, ChatMsg, ChatSection, ChatStore, Lang, Lesson as LessonData } from '../types';
 import { note } from '../lib/ui';
 import { bodyFor } from '../data/lessonBody';
+import { bestSection, excerpt, sectionsOf } from '../lib/sections';
 
 const HKEY = 'm_ai_chats_v1';
 const MAX_CHATS = 20;
@@ -29,8 +30,7 @@ interface TutorStep {
 }
 
 /** Turn a lesson body into one step per heading, with the text that follows it. */
-function buildSteps(lesson: LessonData | undefined, lang: Lang): TutorStep[] {
-  const blocks = (bodyFor(lesson?.id) ?? lesson?.body)?.[lang] ?? [];
+function buildSteps(blocks: Block[]): TutorStep[] {
   const steps: TutorStep[] = [];
   for (const block of blocks) {
     const [kind, value] = block;
@@ -101,7 +101,9 @@ export default function Helper({ lesson, lang }: HelperProps) {
 
   const current = chats.c.find((chat) => chat.id === chats.a) ?? null;
   const msgs = current ? current.m : [];
-  const steps = buildSteps(lesson, lang);
+  const blocks = (bodyFor(lesson?.id) ?? lesson?.body)?.[lang] ?? [];
+  const steps = buildSteps(blocks);
+  const sections = sectionsOf(blocks, lang);
   const stepIndex = Math.min(step, Math.max(0, steps.length - 1));
   const active = steps[stepIndex];
 
@@ -127,6 +129,32 @@ export default function Helper({ lesson, lang }: HelperProps) {
     ask(draft);
   }
 
+  /**
+   * The part of this lesson that covers the question, when the lesson itself says something about
+   * it. The helper is a shortcut into the lesson, never a replacement for it: an answer a student
+   * can read on the page is worth more than one they have to trust.
+   */
+  function lessonPart(question: string): ChatSection | undefined {
+    const hit = sections.length ? bestSection(sections, question) : null;
+    return hit ? { l: lid, i: hit.index, t: hit.title } : undefined;
+  }
+
+  /** The lesson's own words, for when the AI cannot answer at all. */
+  function fromLesson(question: string): string {
+    const hit = bestSection(sections, question);
+    const lines = hit ? excerpt(hit, hit.at) : '';
+    return bi(
+      `المساعد مش متاح دلوقتي، بس الجزء ده من الدرس ممكن يساعدك:\n\n${lines}`,
+      `The helper is not available right now, but this part of the lesson may help:\n\n${lines}`,
+    );
+  }
+
+  /** Send the student to that part of the page, with the helper out of the way. */
+  function openSection(part: ChatSection): void {
+    setOpen(false);
+    window.dispatchEvent(new CustomEvent('masar:show-section', { detail: part }));
+  }
+
   function ask(raw: string, isRetry = false): void {
     const text = raw.trim().slice(0, 500);
     if (!text || busy) return;
@@ -144,18 +172,25 @@ export default function Helper({ lesson, lang }: HelperProps) {
         setBusy(false);
         const data = body as { answer?: string; videos?: AiVideo[]; error?: string };
         if (status === 200 && data.answer) {
-          push(['bot', data.answer, data.videos ?? null]);
+          push(['bot', data.answer, data.videos ?? null, lessonPart(text)]);
         } else {
           if (data.error !== 'daily_limit') setFailed(text);
-          push(['bot', data.error === 'daily_limit'
-            ? bi('وصلنا للحد اليومي، جرّب بكرة.', 'Daily limit reached, try tomorrow.')
-            : bi('حصلت مشكلة، جرّب تاني.', 'Something went wrong, try again.')]);
+          const part = lessonPart(text);
+          if (part) {
+            push(['bot', fromLesson(text), null, part]);
+          } else {
+            push(['bot', data.error === 'daily_limit'
+              ? bi('وصلنا للحد اليومي، جرّب بكرة.', 'Daily limit reached, try tomorrow.')
+              : bi('حصلت مشكلة، جرّب تاني.', 'Something went wrong, try again.')]);
+          }
         }
       })
       .catch(() => {
         setBusy(false);
         setFailed(text);
-        push(['bot', bi('حصلت مشكلة، جرّب تاني.', 'Something went wrong, try again.')]);
+        const part = lessonPart(text);
+        if (part) push(['bot', fromLesson(text), null, part]);
+        else push(['bot', bi('حصلت مشكلة، جرّب تاني.', 'Something went wrong, try again.')]);
       });
   }
 
@@ -247,7 +282,18 @@ export default function Helper({ lesson, lang }: HelperProps) {
             )}
             {msgs.map((msg, index) => (msg[0] === 'me'
               ? <div key={index} className="aim me">{msg[1]}</div>
-              : <BotMsg key={index} text={msg[1]} videos={msg[2]} lang={lang} />))}
+              : (
+                <BotMsg
+                  key={index}
+                  text={msg[1]}
+                  videos={msg[2]}
+                  section={msg[3] && msg[3].l === lid
+                    ? { ...msg[3], t: sections[msg[3].i]?.title ?? msg[3].t }
+                    : undefined}
+                  onOpen={openSection}
+                  lang={lang}
+                />
+              )))}
             {busy && <div className="aim bot typing"><i /><i /><i /></div>}
             {failed && !busy && (
               <button type="button" className="airetry" onClick={() => ask(failed, true)}>{bi('جرّب السؤال تاني', 'Try the question again')}</button>
@@ -311,10 +357,12 @@ export default function Helper({ lesson, lang }: HelperProps) {
 interface BotMsgProps {
   text: string;
   videos: AiVideo[] | null | undefined;
+  section: ChatSection | undefined;
+  onOpen: (part: ChatSection) => void;
   lang: Lang;
 }
 
-function BotMsg({ text, videos, lang }: BotMsgProps) {
+function BotMsg({ text, videos, section, onOpen, lang }: BotMsgProps) {
   const clean = String(text || '')
     .replace(/https?:\/\/[^\s)]+/g, '')
     .replace(/[ \t]+\n/g, '\n')
@@ -324,6 +372,11 @@ function BotMsg({ text, videos, lang }: BotMsgProps) {
   return (
     <>
       <div className="aim bot">{parts.map((part, index) => (index % 2 ? <b key={index}>{part}</b> : part))}</div>
+      {section && (
+        <button type="button" className="aisec" onClick={() => onOpen(section)}>
+          {lang === 'ar' ? 'الجزء اللي بيشرح ده في الدرس' : 'The part of this lesson that covers this'}: <b>{section.t}</b>
+        </button>
+      )}
       {(videos ?? []).filter((video) => isVerifiedVideo(video.url)).map((video) => <VideoCard key={video.url} video={video} lang={lang} />)}
     </>
   );

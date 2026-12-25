@@ -51,6 +51,7 @@ Each live lesson has:
 
 **AI helper**
 - A chat inside each lesson that answers in Arabic and suggests the lesson's videos. Answers are grounded in lessons 1 to 4.
+- The helper points at the lesson, and never leaves a dead end. Every answer that is about something the page covers comes with the heading of the part that covers it, and one line that opens the explanation at that heading and marks it for a moment. When the AI worker fails or reaches its daily cap, the helper answers with that part of the lesson in the lesson's own words instead of asking the student to come back tomorrow; when the lesson says nothing about the question it says so plainly rather than pointing at the wrong part. `tools/check-helper.mjs` intercepts the worker, answers, fails and caps it, and fails the build when the page stops answering, stops pointing, or points at the wrong part. Matching the question to the page uses the same Arabic folding as search (`src/lib/text.ts`), so a word means the same thing in both places.
 - Suggested question chips per lesson and a retry button when an answer fails.
 - Conversations are saved in the browser. The question text is sent to the Worker to get an answer.
 

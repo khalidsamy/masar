@@ -137,7 +137,20 @@ export interface AiVideo {
   title: string;
 }
 
-export type ChatMsg = ['me', string] | ['bot', string, AiVideo[] | null] | ['bot', string];
+/**
+ * A bot answer can name the part of the lesson that covers the question, so the student can read
+ * it in place instead of taking the answer on trust. Older saved chats have no fourth item.
+ */
+export interface ChatSection {
+  /** Which lesson the part belongs to, so a chat from another lesson never points into this page. */
+  l: string;
+  /** The part's position in the body, used when the student has switched language since. */
+  i: number;
+  /** The lesson heading, exactly as the page rendered it when the answer was written. */
+  t: string;
+}
+
+export type ChatMsg = ['me', string] | ['bot', string, AiVideo[] | null, ChatSection?] | ['bot', string];
 
 export interface Chat {
   id: string;

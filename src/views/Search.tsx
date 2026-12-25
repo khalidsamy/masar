@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Lang, TFunc } from '../types';
 import { pathForLesson, withLang } from '../lib/routes';
 import { SYNONYM_GROUPS } from '../data/searchSynonyms';
+import { fold, tokensOf } from '../lib/text';
 
 /**
  * Search over the lesson text.
@@ -45,64 +46,6 @@ interface Hit {
   direct: number;
 }
 
-const FOLD: Record<string, string> = {
-  'أ': 'ا',
-  'إ': 'ا',
-  'آ': 'ا',
-  'ٱ': 'ا',
-  'ى': 'ي',
-  'ة': 'ه',
-  'ؤ': 'و',
-  'ئ': 'ي',
-  'ﻻ': 'لا',
-  'ﻷ': 'لا',
-  'ﻹ': 'لا',
-  'ﻵ': 'لا',
-  // Egyptian writing of the English names: بيڤوت, ڤيديو.
-  'ڤ': 'ف',
-};
-
-/** Arabic-Indic and Persian digits, so a student typing ٥ finds 5. */
-const DIGITS: Record<string, string> = {
-  '٠': '0',
-  '١': '1',
-  '٢': '2',
-  '٣': '3',
-  '٤': '4',
-  '٥': '5',
-  '٦': '6',
-  '٧': '7',
-  '٨': '8',
-  '٩': '9',
-  '۰': '0',
-  '۱': '1',
-  '۲': '2',
-  '۳': '3',
-  '۴': '4',
-  '۵': '5',
-  '۶': '6',
-  '۷': '7',
-  '۸': '8',
-  '۹': '9',
-};
-
-/** Fold one string for matching, and remember where each folded character came from. */
-function fold(text: string): { text: string; map: number[] } {
-  let out = '';
-  const map: number[] = [];
-  for (let i = 0; i < text.length; i += 1) {
-    const char = text[i] ?? '';
-    // Harakat, tatweel, the superscript alef, and the Quranic marks.
-    if (/[\u064B-\u0655\u0670\u0640\u06D6-\u06ED]/.test(char)) continue;
-    const folded = DIGITS[char] ?? FOLD[char] ?? char.toLowerCase();
-    for (const piece of folded) {
-      out += piece;
-      map.push(i);
-    }
-  }
-  return { text: out, map };
-}
-
 /**
  * Every word in a synonym line is another way of typing the others. Built once, folded the same
  * way the query is, so a student's spelling meets the lesson's.
@@ -119,14 +62,6 @@ const SYNONYMS: Map<string, string[]> = (() => {
   }
   return new Map(Array.from(map, ([word, set]) => [word, Array.from(set)]));
 })();
-
-/** Query tokens: folded, punctuation removed, one character allowed. */
-function tokensOf(query: string): string[] {
-  return fold(query)
-    .text.split(/\s+/)
-    .map((token) => token.replace(/[^\p{L}\p{N}]/gu, ''))
-    .filter((token) => token.length > 0);
-}
 
 const T = {
   ar: {

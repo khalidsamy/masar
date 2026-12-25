@@ -481,6 +481,41 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
     window.addEventListener('storage', onStorage);
     return () => window.removeEventListener('storage', onStorage);
   }, [lesson.id, videoId]);
+  /**
+   * The helper answers in its own window, but the part of the lesson that covers the question is
+   * written on the page. It asks for that part by its heading, so the student reads the lesson
+   * rather than taking the chat's word for it: the explanation opens, the heading scrolls into
+   * view and is marked for a moment, in whichever language the page is in.
+   */
+  useEffect(() => {
+    const show = (event: Event): void => {
+      const part = (event as CustomEvent<{ i?: number; t?: string }>).detail ?? {};
+      const title = String(part.t ?? '').trim();
+      const index = typeof part.i === 'number' ? part.i : -1;
+      setSection('learn');
+      window.setTimeout(() => {
+        const headings = Array.from(document.querySelectorAll<HTMLElement>('#sec-learn h2'));
+        // The heading by its words, or by its place in the body when the student has switched
+        // language since the answer was written and the words no longer match.
+        const byPosition = index >= 0 ? headings[index] : undefined;
+        const target = byPosition && title && (byPosition.textContent ?? '').trim() === title
+          ? byPosition
+          : headings.find((heading) => title && (heading.textContent ?? '').trim() === title) ?? byPosition;
+        if (!target) return;
+        // Two bars stay on top of the page while it scrolls: the header and the lesson tabs. The
+        // heading lands under them unless the scroll leaves room for both.
+        const bars = [document.querySelector('header'), document.querySelector('.ltabs')];
+        const offset = bars.reduce((total, bar) => total + (bar instanceof HTMLElement ? bar.offsetHeight : 0), 0) + 16;
+        target.style.scrollMarginBlockStart = offset + 'px';
+        const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        target.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' });
+        target.classList.add('h-flash');
+        window.setTimeout(() => target.classList.remove('h-flash'), 1800);
+      }, 80);
+    };
+    window.addEventListener('masar:show-section', show);
+    return () => window.removeEventListener('masar:show-section', show);
+  }, []);
   const watched = watch.id === lesson.id ? watch.fraction : 0;
   const watchedPct = Math.min(100, Math.floor((watched * 100) / 5) * 5);
   const targetPct = Math.round(WATCH_TARGET * 100);

@@ -810,6 +810,15 @@ ul.blist{list-style:disc}
 .airetry{align-self:flex-start; min-height:44px; padding:var(--space-2) var(--space-4); border-radius:var(--radius-sm);
   border:var(--border-w) solid var(--primary); background:var(--primary); color:var(--primary-contrast);
   font:inherit; font-size:var(--text-sm); font-weight:600; cursor:pointer}
+.aisec{align-self:flex-start; max-width:84%; min-height:44px; padding:var(--space-2) var(--space-3);
+  border-radius:var(--radius-sm); border:var(--border-w) solid var(--border-strong);
+  background:var(--surface-raised); color:var(--text-primary); font:inherit; font-size:var(--text-sm);
+  line-height:var(--lh-sm); text-align:start; cursor:pointer}
+.aisec b{font-weight:600}
+.aisec:hover{background:var(--surface-sunken); border-color:var(--text-muted)}
+/* The part of the lesson the helper pointed at, marked for a moment so the eye finds it. */
+#sec-learn h2{scroll-margin-block-start:88px}
+#sec-learn h2.h-flash{background:var(--accent-soft); border-radius:var(--radius-sm); transition:background 260ms ease}
 .aitutor{flex:1; overflow:auto; padding:var(--space-3) var(--space-3) var(--space-1); display:flex; flex-direction:column; gap:var(--space-2)}
 .aitbar{display:flex; align-items:center; gap:var(--space-2); font-size:var(--text-caption); color:var(--text-muted)}
 .aitprog{flex:1; height:5px; border-radius:var(--radius-full); background:var(--surface-sunken); overflow:hidden}
