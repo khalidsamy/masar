@@ -97,6 +97,7 @@ The `masar` Worker serves `./dist` (see `wrangler.toml`). Normal deploy is a pus
 The interface is built on one token block in `src/styles/design.css`: paper ground, hairline rules, one ink colour and one action colour. Gold appears only on the active step and in the mark. The palette swaps by editing the primitives at the top of that file, light and dark both.
 
 - Type: IBM Plex Sans Arabic, self-hosted, with a fixed scale (`--text-caption` to `--text-display`).
+  The eight files are cut down to the characters the site can show (`tools/subset-fonts.py`): every Arabic letter (the whole U+0600-06FF block, so a student's name on a certificate and an answer from the helper are covered), the Latin letters and the punctuation the pages write. A home page used to pull 259 KB of fonts on a phone and now pulls 146 KB, a lesson 214 KB down to 122 KB, with the rendering byte-identical: five pages photographed before and after the cut match pixel for pixel. `tools/check-fonts.mjs` runs at the end of the build and fails it when a prerendered page uses a character the fonts cannot draw, so a new lesson cannot quietly land in a fallback system font.
 - Space and shape: one spacing scale, four radii, logical properties throughout so Arabic and English share one stylesheet.
 - Components: ruled step rows, hairline panels, segmented switches, ruled tabs, callouts, and a deep teal ground for video and the profile header.
 - No colour, radius or spacing value is written outside the token block.
