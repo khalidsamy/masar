@@ -12,7 +12,8 @@ export type View =
   | 'about'
   | 'corrections'
   | 'contact'
-  | 'search';
+  | 'search'
+  | 'review';
 
 export interface RouteMeta {
   path: string;
@@ -185,6 +186,16 @@ const STATIC_ROUTES: BaseRoute[] = [
     },
     index: false,
   },
+  {
+    path: '/review',
+    view: 'review',
+    title: { ar: 'مراجعة سريعة | مسار', en: 'Quick review | Masar' },
+    desc: {
+      ar: 'عشرة أسئلة من دروس مسار بترتيب مختلف كل مرة، عشان تتأكد إن اللي اتعلمته فضل معاك، وكل غلطة بتوريك الدرس اللي تراجعه.',
+      en: 'Ten questions drawn from the Masar lessons in a different order every time, to check what stayed with you, with the lesson to review named under every miss.',
+    },
+    index: false,
+  },
 ];
 
 /** Hand-written Arabic descriptions per published lesson (120-155 chars each). */
@@ -340,7 +351,7 @@ export function hashToPath(hash: string): string | null {
     const id = seg.slice(2);
     return ready(id) ? pathForLesson('l' + id.replace(/^l/, '')) : '/course/';
   }
-  const known = ['course', 'me', 'plan', 'cert', 'privacy', 'about', 'corrections', 'contact'];
+  const known = ['course', 'me', 'plan', 'cert', 'privacy', 'about', 'corrections', 'contact', 'review'];
   const first = seg.split('/')[0] ?? '';
   return known.includes(first) ? '/' + first + '/' : null;
 }

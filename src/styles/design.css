@@ -547,6 +547,10 @@ main#app:focus{outline:none}
 .nav{display:flex; gap:var(--space-3); flex-wrap:wrap; margin-block-start:var(--space-6)}
 .lnext{display:flex; gap:var(--space-2); flex-wrap:wrap; align-items:center; margin-block-start:var(--space-8);
   padding-block-start:var(--space-6); border-block-start:var(--border-w) solid var(--border)}
+.qsrc{display:block; margin-block-end:var(--space-2); color:var(--text-muted); font-size:var(--text-caption)}
+.rsum{margin-block-start:var(--space-6)}
+.rlist{margin-block-start:var(--space-2); padding-inline-start:var(--space-6); font-size:var(--text-sm)}
+.rlist a{color:var(--primary)}
 .lscore{margin-block-start:var(--space-3)}
 .lfilm{display:block; width:100%; height:auto; border-radius:var(--radius-sm); background:#000}
 .lfilm-poster{display:block; width:100%; height:auto; border-radius:var(--radius-sm); margin-block-end:var(--space-2)}

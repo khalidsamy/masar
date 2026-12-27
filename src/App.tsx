@@ -197,6 +197,7 @@ export default function App({ ssrPath }: AppProps) {
   const Corrections = viewFor('corrections');
   const Contact = viewFor('contact');
   const Search = viewFor('search');
+  const Review = viewFor('review');
   const NotFound = viewFor('notFound');
 
   const match = base.match(/^\/lesson\/(\w+)/);
@@ -240,6 +241,7 @@ export default function App({ ssrPath }: AppProps) {
           : base === '/corrections' ? <Corrections lang={lang} t={t} />
           : base === '/contact' ? <Contact t={t} />
           : base === '/search' ? <Search lang={lang} t={t} />
+          : base === '/review' ? <Review lang={lang} prog={prog} />
           : <Home lang={lang} t={t} prog={prog} />}
         </Suspense>
       </main>

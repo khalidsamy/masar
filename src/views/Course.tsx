@@ -49,6 +49,17 @@ export default function Course({ lang, t, prog }: CourseProps) {
       </div>
       <section className="certcta">
         <div>
+          <b>{lang === 'ar' ? 'مراجعة سريعة' : 'Quick review'}</b>
+          <small>
+            {lang === 'ar'
+              ? 'عشرة أسئلة من الدروس اللي عديت عليها، بترتيب مختلف كل مرة.'
+              : 'Ten questions from the lessons you have met, in a different order every time.'}
+          </small>
+        </div>
+        <a className="btn alt" href="/review/">{lang === 'ar' ? 'ابدأ' : 'Start'}</a>
+      </section>
+      <section className="certcta">
+        <div>
           <b>{lang === 'ar' ? 'خلصت الدروس كلها؟' : 'Finished every lesson?'}</b>
           <small>{lang === 'ar' ? 'استلم شهادة إتمام باسمك وجاهزة للطباعة.' : 'Get a printable certificate in your name.'}</small>
           <em className="cdis">{t('disc')}</em>
