@@ -25,6 +25,7 @@ The lessons are written in Egyptian Arabic with English technical terms, and eve
 Every lesson page goes live together with its walkthrough video and never before it, or with `videoPending: true` when the film is still being recorded. Lesson 5's film is held: Muse failed it on 25 December 2026 for twelve spoken lines, three of which teach the wrong method, so the page shows the pending state and nothing of that cut is served (the film, its captions and its transcript are out of `public/`, the transcript in `content/lesson5/`). The block goes back only when a corrected cut exists and Muse has cleared it.
 
 Each live lesson has:
+- Its own contents list at the top of the explanation: one line per heading, linking to `#part-1`, `#part-2` and so on, so a long lesson on a phone can be navigated instead of scrolled. The headings are the same ones the helper points at, so a line in the list and a jump from the chat land in the same place. `tools/check-helper.mjs` fails the build when a heading is missing from the list or a line in it lands nowhere.
 - Step-by-step explanation in Arabic and English, based on Microsoft Support documentation (links inside each lesson).
 - Checked video recommendations. The build verifies every YouTube link and hides any video that fails.
 - A practice exercise, a short quiz and applied drills with a checkable answer.

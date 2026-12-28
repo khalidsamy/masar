@@ -822,7 +822,14 @@ ul.blist{list-style:disc}
 .aisec b{font-weight:600}
 .aisec:hover{background:var(--surface-sunken); border-color:var(--text-muted)}
 /* The part of the lesson the helper pointed at, marked for a moment so the eye finds it. */
-#sec-learn h2{scroll-margin-block-start:88px}
+#sec-learn h2{scroll-margin-block-start:124px}
+.ltoc{margin-block-end:var(--space-6); padding:var(--space-3) var(--space-4); border:var(--border-w) solid var(--border);
+  border-radius:var(--radius-md); background:var(--surface-raised)}
+.ltoc-h{margin:0 0 var(--space-2); font-size:var(--text-caption); color:var(--text-muted); font-weight:600}
+.ltoc ol{margin:0; padding-inline-start:var(--space-6); font-size:var(--text-sm); line-height:var(--lh-sm)}
+.ltoc li{margin-block:var(--space-1)}
+.ltoc a{color:var(--text-primary); text-decoration:underline; text-underline-offset:2px}
+.ltoc a:hover{color:var(--primary)}
 #sec-learn h2.h-flash{background:var(--accent-soft); border-radius:var(--radius-sm); transition:background 260ms ease}
 .aitutor{flex:1; overflow:auto; padding:var(--space-3) var(--space-3) var(--space-1); display:flex; flex-direction:column; gap:var(--space-2)}
 .aitbar{display:flex; align-items:center; gap:var(--space-2); font-size:var(--text-caption); color:var(--text-muted)}

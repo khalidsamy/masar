@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useMemo } from 'react';
 import type { ReactNode } from 'react';
 import { addTime, saveProg, tr, trList, ytId } from '../lib/store';
 import { navigate, pathForLesson, withLang } from '../lib/routes';
@@ -632,6 +632,24 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
     };
   }, [lesson.id]);
   const blocks = (bodyFor(lesson.id) ?? lesson.body)?.[lang] ?? [];
+  /**
+   * The lesson's own headings, in order. They are the lesson's table of contents and the places
+   * the helper points at, so they carry a stable id each: part-1, part-2, and so on. A lesson is a
+   * long page, and on a phone the only way back to a step was to scroll for it.
+   */
+  const headings = useMemo(() => {
+    const out: { index: number; title: string }[] = [];
+    blocks.forEach((block, index) => {
+      if (block[0] !== 'h') return;
+      const title = (textOf(block[1]) ?? '').trim();
+      if (title) out.push({ index, title });
+    });
+    return out;
+  }, [blocks]);
+  const headingId = (blockIndex: number): string | undefined => {
+    const at = headings.findIndex((heading) => heading.index === blockIndex);
+    return at < 0 ? undefined : 'part-' + (at + 1);
+  };
   const lessonUrl = typeof window === 'undefined' ? '' : window.location.origin + pathForLesson(lesson.id);
   const reportHref =
     'mailto:masarfordata@gmail.com?subject=' +
@@ -723,7 +741,7 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
     { id: 'sources', label: bi('مصادر', 'Sources'), count: sources.length },
   ];
 
-  const renderBlock = (block: Block, index: number): ReactNode => {
+  const renderBlock = (block: Block, index: number, top = true): ReactNode => {
     const [kind, value] = block;
     if (kind === 'alt') {
       const alt = value as AltBlock;
@@ -731,7 +749,7 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
         <div key={index} className="altbox">
           {alt.web.length > 0 && (
           <div className="alt" hidden={platform !== 'web'}>
-            {alt.web.map((inner, i) => renderBlock(inner, i))}
+            {alt.web.map((inner, i) => renderBlock(inner, i, false))}
           </div>
           )}
           {alt.desktop.length > 0 && (
@@ -740,7 +758,7 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
               {bi('Excel for Microsoft 365 على Windows — الخطوات من Microsoft Support، والنسخ الأقدم ممكن تختلف. ', 'Excel for Microsoft 365 on Windows — steps from Microsoft Support. Older versions may differ. ')}
               <a href="/corrections/#windows">{bi('إزاي بنكتب خطوات Windows', 'How we write the Windows steps')}</a>
             </p>
-            {alt.desktop.map((inner, i) => renderBlock(inner, i))}
+            {alt.desktop.map((inner, i) => renderBlock(inner, i, false))}
           </div>
           )}
           <p className="altsrc">
@@ -811,7 +829,9 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
       );
     }
     const plain = textOf(value);
-    if (kind === 'h') return plain ? <h2 key={index}>{plain}</h2> : null;
+    // Only a top-level heading is a part of the lesson: a heading nested inside a platform block
+    // is rendered twice and would share an id with the block at the same index.
+    if (kind === 'h') return plain ? <h2 key={index} id={top ? headingId(index) : undefined}>{plain}</h2> : null;
     if (kind === 'p') return plain ? <p key={index}>{plain}</p> : null;
     if (kind === 'note') return plain ? <p key={index} className={note}>{plain}</p> : null;
     if (kind === 'data') {
@@ -954,6 +974,16 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
 
       {section === 'learn' && (
         <section className="lsec" id="sec-learn">
+          {headings.length > 2 && (
+            <nav className="ltoc" aria-label={bi('اللي في الدرس ده', 'In this lesson')}>
+              <p className="ltoc-h">{bi('اللي في الدرس ده', 'In this lesson')}</p>
+              <ol>
+                {headings.map((heading, at) => (
+                  <li key={heading.index}><a href={'#part-' + (at + 1)}>{heading.title}</a></li>
+                ))}
+              </ol>
+            </nav>
+          )}
           {blocks.map((block, index) => renderBlock(block, index))}
           <div className="lnext">
             {locked ? (

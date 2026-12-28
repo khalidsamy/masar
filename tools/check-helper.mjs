@@ -190,6 +190,19 @@ const lastSection = `(() => {
   return all.length ? all[all.length - 1].innerText : '';
 })()`;
 
+// 0. Every lesson opens with its own contents, and every line of it lands on a heading.
+await fresh('/lesson/1/');
+const toc = await evaluate(`(() => {
+  const links = [...document.querySelectorAll('.ltoc a')];
+  const heads = [...document.querySelectorAll('#sec-learn h2')];
+  const missing = links.filter((a) => !document.querySelector(a.getAttribute('href'))).length;
+  return JSON.stringify({ links: links.length, heads: heads.length, missing });
+})()`);
+const tocData = JSON.parse(toc);
+check('the lesson has a table of contents', tocData.links > 2, true);
+check('every heading is listed', tocData.links, tocData.heads);
+check('every line of it lands somewhere', tocData.missing, 0);
+
 // 1. The daily cap: the helper answers from the lesson instead of saying try tomorrow.
 mock = { status: 429, body: '{"error":"daily_limit"}' };
 await fresh('/lesson/1/');
