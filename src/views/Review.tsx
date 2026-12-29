@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { tr, trList } from '../lib/store';
 import { pathForLesson } from '../lib/routes';
 import { REVIEW_SIZE, reviewSet, reviewSources, titleOf } from '../lib/review-set';
+import { loadReviewLog, saveReviewLog } from '../lib/review-log';
 import type { Lang, Progress } from '../types';
 
 interface ReviewProps {
@@ -25,7 +26,10 @@ export default function Review({ lang, prog }: ReviewProps) {
   // Saved progress arrives from the browser, so the first paint says the same thing for everyone
   // and the wording that depends on progress waits for the mount.
   const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  useEffect(() => {
+    setMounted(true);
+    setLast(loadReviewLog());
+  }, []);
   /** What the student has confirmed. This is what the score and the feedback are read from. */
   const [answers, setAnswers] = useState<Record<number, number>>({});
   /**
@@ -35,6 +39,8 @@ export default function Review({ lang, prog }: ReviewProps) {
    */
   const [picks, setPicks] = useState<Record<number, number>>({});
   const [seed, setSeed] = useState(0);
+  /** The last review taken on this device, read after the mount for the same reason as progress. */
+  const [last, setLast] = useState<ReturnType<typeof loadReviewLog>>(null);
 
   const started = items !== null;
   const answered = Object.keys(answers).length;
@@ -60,6 +66,16 @@ export default function Review({ lang, prog }: ReviewProps) {
     setItems(reviewSet(prog, REVIEW_SIZE));
     setSeed((value) => value + 1);
   }
+
+  // One note per finished set: the score is written when the tenth answer is confirmed, and the
+  // next set overwrites it.
+  const finished = started && items.length > 0 && answered === items.length;
+  useEffect(() => {
+    if (!finished) return;
+    const log = { ok: right, n: items.length, ts: Date.now() };
+    saveReviewLog(log);
+    setLast(log);
+  }, [finished, right, items]);
 
   const sources = reviewSources();
   // Arabic counts the plural by the number: three to ten take دروس, eleven and up take درس.
@@ -97,6 +113,14 @@ export default function Review({ lang, prog }: ReviewProps) {
             {bi('الإجابة بتتقفل أول ما تأكدها، عشان النتيجة تبقى حقيقية.',
               'Your answer locks once you confirm it, so the score means something.')}
           </p>
+          {mounted && last && (
+            <p className="exp">
+              {bi(
+                `آخر مرة: ${last.ok}/${last.n}.`,
+                `Last time: ${last.ok}/${last.n}.`,
+              )}
+            </p>
+          )}
           <div className="lnext">
             <button type="button" className="btn next" onClick={start}>
               {bi('ابدأ المراجعة', 'Start the review')}

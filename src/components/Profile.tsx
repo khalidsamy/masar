@@ -7,6 +7,7 @@ import { pathForLesson } from '../lib/routes';
 import { downloadProgress, skillsUnlocked, PASS_RATIO } from '../lib/review';
 import ProgressNotice from './ProgressNotice';
 import ReviewPlan from './ReviewPlan';
+import { loadReviewLog, type ReviewLog } from '../lib/review-log';
 import { CertReadiness, WeeklyGoal } from './GoalCert';
 import type { Lang, Progress, SetProg } from '../types';
 import { card, cardHeading, cx, pill2, pill2Fire } from '../lib/ui';
@@ -284,6 +285,8 @@ export default function Profile({ lang, prog, setProg }: ProfileProps) {
 
         <ReviewPlan lang={lang} prog={prog} setProg={setProg} />
 
+        <ReviewCard lang={lang} />
+
         <section className={cx(card)} aria-labelledby="cah">
           <h2 className={cardHeading} id="cah">{bi('أنا أعرف أعمل إيه', 'What I can do')}</h2>
         <p className="exp">
@@ -368,5 +371,32 @@ export default function Profile({ lang, prog, setProg }: ProfileProps) {
           </details>
       </div>
     </div>
+  );
+}
+
+/**
+ * The last quick review, and a way to take another. It is read after the mount because the score
+ * is kept in this browser only, so the prerendered page says the same thing for everyone.
+ */
+function ReviewCard({ lang }: { lang: Lang }) {
+  const bi = (ar: string, en: string): string => (lang === 'ar' ? ar : en);
+  const [log, setLog] = useState<ReviewLog | null>(null);
+  useEffect(() => setLog(loadReviewLog()), []);
+  return (
+    <section className={cx(card)} aria-labelledby="qrvh">
+      <h2 className={cardHeading} id="qrvh">{bi('مراجعة سريعة', 'Quick review')}</h2>
+      <p className="exp">
+        {log
+          ? bi(
+            `آخر مراجعة: ${log.ok}/${log.n}. الأسئلة بتتغيّر كل مرة، فجرّب مجموعة تانية.`,
+            `Last review: ${log.ok}/${log.n}. The questions change every time, so try another set.`,
+          )
+          : bi(
+            'عشرة أسئلة من دروس مختلفة، عشان تتأكد إن اللي اتعلمته فضل معاك.',
+            'Ten questions from different lessons, to check that what you learned stayed with you.',
+          )}
+      </p>
+      <a className="btn alt" href="/review/">{bi('ابدأ مراجعة', 'Start a review')}</a>
+    </section>
   );
 }

@@ -175,6 +175,26 @@ for (const [path, startLabel, scorePattern] of [
   check(`${path} offers a new set`, again, true);
 }
 
+// 2a. The score is remembered on this device and the profile shows it.
+await go('/review/', 1500);
+await evaluate(`[...document.querySelectorAll('#review-start button')][0]?.click()`);
+await wait(400);
+await evaluate(`(() => {
+  for (const block of document.querySelectorAll('#review-questions .q')) {
+    const first = block.querySelector('.opt input');
+    if (first) first.click();
+    const check = [...block.querySelectorAll('button')].find((b) => !b.disabled);
+    if (check) check.click();
+  }
+  return true;
+})()`);
+await wait(400);
+const stored = await evaluate(`localStorage.getItem('m_review_log')`);
+check('the score is remembered', /"ok":\d+,"n":10/.test(stored ?? ''), true);
+await go('/me/', 1500);
+const profile = await evaluate(`document.querySelector('#qrvh') !== null && /آخر مراجعة|Last review/.test(document.body.innerText)`);
+check('the profile shows the last review', profile, true);
+
 // 2b. A keyboard user arrows down the options before confirming: nothing locks on the way.
 await go('/review/', 1500);
 await evaluate(`[...document.querySelectorAll('#review-start button')][0]?.click()`);
