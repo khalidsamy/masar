@@ -482,6 +482,31 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
     return () => window.removeEventListener('storage', onStorage);
   }, [lesson.id, videoId]);
   /**
+   * A link can name a part of this lesson (#part-3). The body is its own chunk and can mount after
+   * the route, so the browser's own jump may find nothing. The lesson moves to the part when the
+   * heading appears, and watches for it rather than waiting a fixed time: a slow connection is
+   * exactly when the jump matters, so there is no deadline to miss. The watch ends when the
+   * student leaves this lesson or the page.
+   */
+  useEffect(() => {
+    const hash = window.location.hash.slice(1);
+    if (!hash) return;
+    const jump = (): boolean => {
+      const heading = document.getElementById(hash);
+      if (!heading) return false;
+      heading.scrollIntoView();
+      return true;
+    };
+    if (jump()) return;
+    const scope = document.getElementById('sec-learn') ?? document.body;
+    const observer = new MutationObserver(() => {
+      if (jump()) observer.disconnect();
+    });
+    observer.observe(scope, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [lesson.id]);
+
+  /**
    * The helper answers in its own window, but the part of the lesson that covers the question is
    * written on the page. It asks for that part by its heading, so the student reads the lesson
    * rather than taking the chat's word for it: the explanation opens, the heading scrolls into

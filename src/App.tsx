@@ -122,7 +122,9 @@ export default function App({ ssrPath }: AppProps) {
   }, [lang]);
 
   useEffect(() => {
-    window.scrollTo(0, 0);
+    // A link that names a part of the page (#part-3) is not a fresh page: the target moves itself
+    // there once its content is in the page, and scrolling to the top here would undo it.
+    if (!window.location.hash) window.scrollTo(0, 0);
     setMenuOpen(false);
   }, [path]);
 
@@ -166,9 +168,11 @@ export default function App({ ssrPath }: AppProps) {
       event.preventDefault();
       const clean = href.split('?')[0] ?? '';
       const [to, hash] = clean.split('#');
-      navigate(withLang(to || '/', lang));
+      navigate(withLang(to || '/', lang) + (hash ? '#' + hash : ''));
       if (hash) {
-        // Keep an in-page jump working: the route renders first, then we move to the section.
+        // A page that renders its content with the route is moved here. A lesson body is its own
+        // chunk and mounts after this, so it moves itself once its own text is in the page
+        // (Lesson.tsx), and this attempt simply finds nothing yet.
         window.setTimeout(() => document.getElementById(hash)?.scrollIntoView(), 0);
       }
     };

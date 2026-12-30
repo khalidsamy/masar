@@ -361,10 +361,18 @@ export const NAV_EVENT = 'masar:navigate';
 
 export function navigate(path: string): void {
   if (typeof window === 'undefined') return;
-  if (norm(window.location.pathname) === norm(path)) {
+  const [to = '/', hash = ''] = path.split('#');
+  if (norm(window.location.pathname) === norm(to)) {
+    // Same page, another part of it: nothing has to load, so move straight away and keep the
+    // part in the address bar.
+    if (hash) {
+      document.getElementById(hash)?.scrollIntoView();
+      window.history.replaceState(null, '', '#' + hash);
+    }
     window.dispatchEvent(new Event(NAV_EVENT));
     return;
   }
-  window.history.pushState(null, '', path);
+  // The part travels in the URL, so a reload or a copied link opens the same place.
+  window.history.pushState(null, '', to + (hash ? '#' + hash : ''));
   window.dispatchEvent(new Event(NAV_EVENT));
 }

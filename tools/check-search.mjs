@@ -142,6 +142,35 @@ check('pivot finds a result', pivot.length > 0, true);
 check('pivot finds lesson 4', /\/lesson\/4\//.test(pivot), true);
 check('results link into the Arabic tree', /href/.test('href') && !/\/en\/lesson/.test(pivot.split(' ')[0] ?? ''), true);
 
+// 1b. A result opens the lesson at the part that matched, not at the top of the page.
+const firstHref = await evaluate(`document.querySelector('.srow')?.getAttribute('href') ?? ''`);
+check('a result names the part it found', /#part-\d+$/.test(firstHref), true);
+await evaluate(`document.querySelector('.srow')?.click()`);
+await wait(1500);
+const landed = await evaluate(`(() => {
+  const hash = location.hash;
+  if (!hash) return 'no hash';
+  const heading = document.querySelector(hash);
+  if (!heading) return 'no heading';
+  const box = heading.getBoundingClientRect();
+  return box.top >= -4 && box.top < window.innerHeight ? 'in view' : 'off screen: ' + Math.round(box.top);
+})()`);
+check('the lesson opens at that part', landed, 'in view');
+
+// 1c. A cold load of a link that names a part lands on that part, and the part does not follow
+// the student to another lesson.
+await go('/lesson/4/#part-3', 2200);
+const cold = await evaluate(`(() => {
+  const heading = document.getElementById('part-3');
+  if (!heading) return 'no heading';
+  const box = heading.getBoundingClientRect();
+  return box.top >= -4 && box.top < window.innerHeight ? 'in view' : 'off screen: ' + Math.round(box.top);
+})()`);
+check('a shared link opens at its part', cold, 'in view');
+await go('/lesson/5/', 1600);
+check('the part does not follow to another lesson', await evaluate(`location.hash`), '');
+check('the other lesson starts at the top', await evaluate(`window.scrollY < 80`), true);
+
 // 2. Arabic word, with the letters a student actually types.
 await go('/search/', 900);
 await type('معادلات');

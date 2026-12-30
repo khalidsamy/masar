@@ -20,6 +20,8 @@ import { fold, tokensOf } from '../lib/text';
 interface Section {
   h: string;
   x: string;
+  /** The id the heading carries on the lesson page, so a result can open at that part. */
+  a?: string;
 }
 interface Doc {
   l: string;
@@ -162,7 +164,7 @@ function search(index: Index, query: string, lang: Lang, limit = 20): { hits: Hi
         snippet: snippetFor(section, tokens),
         // A hit in the other language opens the lesson in that language: the words the student
         // is looking at are in the page the link names.
-        href: withLang(pathForLesson(doc.l), doc.lang),
+        href: withLang(pathForLesson(doc.l), doc.lang) + (section.a ? '#' + section.a : ''),
         score,
         direct,
       });

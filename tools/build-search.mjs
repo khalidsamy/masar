@@ -58,23 +58,29 @@ const strip = (html) =>
     .replace(/\s+/g, ' ')
     .trim();
 
-/** Every section of one lesson page: the h2 heading and the text under it, cut into a snippet. */
+/**
+ * Every section of one lesson page: the h2 heading, the id that heading carries on the page, and
+ * the text under it. The id is what lets a result open the lesson at the part that matched instead
+ * of at the top of a long page.
+ */
 function sectionsOf(html) {
   const main = html.match(/<main[^>]*id="app"[^>]*>([\s\S]*)<\/main>/)?.[1];
   if (!main) return [];
   const sections = [];
-  const parts = main.split(/<h2\b[^>]*>/);
+  const parts = main.split(/<h2\b([^>]*)>/);
   const intro = strip(parts[0] ?? '');
   // The top of a lesson page is the back link, the title and the player chrome, not teaching
   // text: it would only ever match "lesson" and push a real section down the list.
   const chrome = /^(←\s*(كل الدروس|All lessons))/.test(intro);
   if (!chrome && intro.length > 40) sections.push({ h: '', x: intro });
-  for (const part of parts.slice(1)) {
-    const heading = strip(part.split('</h2>')[0] ?? '');
-    const body = strip(part.split('</h2>').slice(1).join(' '));
+  for (let i = 1; i < parts.length; i += 2) {
+    const anchor = /id="([^"]+)"/.exec(parts[i] ?? '')?.[1] ?? '';
+    const content = parts[i + 1] ?? '';
+    const heading = strip(content.split('</h2>')[0] ?? '');
+    const body = strip(content.split('</h2>').slice(1).join(' '));
     if (!body && !heading) continue;
     // The whole section is searchable; only the snippet shown to the student is capped.
-    sections.push({ h: heading.slice(0, 160), x: body });
+    sections.push({ h: heading.slice(0, 160), a: anchor, x: body });
   }
   return sections;
 }
