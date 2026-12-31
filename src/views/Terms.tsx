@@ -72,6 +72,33 @@ const MENTION_MIN = 4;
  * The list of terms is static, so the page reads without JavaScript; only the lesson names are
  * fetched.
  */
+/**
+ * Headings that close a lesson. They summarise or point at the next one, so they teach nothing
+ * themselves and a term must never be sent there.
+ */
+/**
+ * A heading reduced to the spelling the tests below are written in: no harakat, tatweel or bidi
+ * marks, alef and hamza folded, ta marbuta as ha, curly apostrophes straight. A heading is edited
+ * by hand, so the tests must not depend on which of those spellings the writer picked.
+ */
+const plain = (heading: string): string =>
+  heading
+    .normalize('NFC')
+    .replace(/[\u064B-\u065F\u0670\u0640\u061C\u200E\u200F]/g, '')
+    .replace(/[أإآ]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .replace(/ة/g, 'ه')
+    .replace(/[\u2019\u2018]/g, "'")
+    .trim();
+
+const CLOSING = /^(?:الخلاصه|اللي جاي|quick recap|quick summary|summary|recap|what'?s next|what is next|next)(?=\s|$|[؟?.,:])/i;
+
+/** A heading that asks what the term is: that part defines it, which is the best landing of all. */
+const DEFINES = /^(?:يعني ايه|ايه هو|ايه هي|what is|what'?s|what are)(?=\s|$|[؟?.,:])/i;
+
+/** A heading that closes a lesson: it summarises or points onward, so it teaches nothing itself. */
+const closing = (heading: string): boolean => CLOSING.test(plain(heading));
+
 function findWhere(docs: IndexDoc[], lang: Lang, entry: Entry): Where | null {
   const patterns = patternsFor(entry);
   const mentionPatterns = patternsFor(entry, MENTION_MIN);
@@ -82,15 +109,43 @@ function findWhere(docs: IndexDoc[], lang: Lang, entry: Entry): Where | null {
     return list.some((pattern) => pattern.test(folded));
   };
   const ordered = docs.filter((doc) => doc.lang === lang).sort((a, b) => a.n - b.n);
+  const teaching = (doc: IndexDoc): IndexSection | undefined =>
+    doc.s.find((section) => Boolean(section.h) && !closing(section.h) && hits(patterns, section.h));
 
+  /**
+   * The heading asks what the term is, with the term as the thing asked about: "what is a pivot
+   * table" defines the pivot table, not the table, and "what is dirty data" is not the definition
+   * of data. So the term has to start the heading once the opener and any article are gone.
+   */
+  const asks = (heading: string): boolean => {
+    const text = plain(heading);
+    const opener = DEFINES.exec(text);
+    if (!opener) return false;
+    const rest = fold(text.slice(opener[0].length).trim().replace(/^(?:an?|the)\s+|^ال/, '')).text;
+    return patterns.some((pattern) => pattern.exec(rest)?.index === 0);
+  };
+
+  // A part that asks what the term is defines it, so it comes first wherever it sits.
   for (const doc of ordered) {
-    for (const section of doc.s) {
-      if (!hits(patterns, section.h)) continue;
-      return { lesson: doc.l, lessonTitle: doc.t, part: section.a ?? '', kind: 'teaches' };
-    }
+    const section = doc.s.find((s) => Boolean(s.h) && !closing(s.h) && asks(s.h));
+    if (section) return { lesson: doc.l, lessonTitle: doc.t, part: section.a ?? '', kind: 'teaches' };
   }
+  // A lesson whose own title carries the term is the lesson about it, so it wins over a step that
+  // merely happens to use the word; inside it, the step whose heading names the term if there is one.
+  for (const doc of ordered) {
+    if (!hits(patterns, doc.t)) continue;
+    const section = teaching(doc);
+    return { lesson: doc.l, lessonTitle: doc.t, part: section?.a ?? '', kind: 'teaches' };
+  }
+  // Otherwise the earliest step whose heading is named after the term.
+  for (const doc of ordered) {
+    const section = teaching(doc);
+    if (section) return { lesson: doc.l, lessonTitle: doc.t, part: section.a ?? '', kind: 'teaches' };
+  }
+  // Otherwise the earliest place it comes up in a lesson's text, never in a closing block.
   for (const doc of ordered) {
     for (const section of doc.s) {
+      if (section.h && closing(section.h)) continue;
       if (!hits(mentionPatterns, section.x)) continue;
       return { lesson: doc.l, lessonTitle: doc.t, part: section.a ?? '', kind: 'mentions' };
     }
