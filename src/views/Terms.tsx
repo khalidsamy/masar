@@ -15,6 +15,8 @@ interface Where {
   lesson: string;
   lessonTitle: string;
   part: string;
+  /** 'teaches': a section heading is named after the term. 'mentions': the term only comes up in a body. */
+  kind: 'teaches' | 'mentions';
 }
 
 const ARABIC = /[\u0600-\u06FF]/;
@@ -31,37 +33,66 @@ interface IndexDoc { l: string; n: number; lang: Lang; t: string; s: IndexSectio
 const escape = (word: string): string => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /**
- * A whole word, allowing the Arabic article in front of it, so "الفلتر" still counts as "فلتر".
+ * One term as a whole-word pattern, in the forms Arabic actually writes it.
  *
- * Only the heading is searched: a section that merely mentions a tool on its way to something
- * else ("we will cover pivot tables later") is not the part that teaches it, and a row that sent
- * a student there would be the page claiming something the lesson does not do.
+ * A heading says "الفلتر", "بالفلتر" or "للجداول المحورية" where the list says "فلتر" or "جداول
+ * محورية", so a single joined letter (و ف ب ك) and the article (ال، لل) are allowed in front of the
+ * term, and the article in front of each following word. The boundaries are letter boundaries, not
+ * \b: Arabic letters are not word characters to JavaScript, so \b would never match them.
  */
-function patternsFor(entry: Entry): RegExp[] {
-  return [...entry.en, ...entry.ar]
-    .map((word) => fold(word).text.trim())
-    .filter((word) => word.length > 1)
-    .map((word) => new RegExp(`(?<![\\p{L}\\p{N}])(?:[وفب]?ال)?${escape(word)}(?![\\p{L}\\p{N}])`, 'u'));
+function patternFor(word: string): RegExp | null {
+  const folded = fold(word).text.trim();
+  if (folded.length < 2) return null;
+  const body = folded.split(/\s+/).map(escape).join('\\s+(?:ال)?');
+  return new RegExp(`(?<![\\p{L}\\p{N}])(?:[وفبك]?(?:ال|لل)?)?${body}(?![\\p{L}\\p{N}])`, 'u');
 }
 
 /**
- * Where the lessons actually teach each term.
+ * The forms a term is matched by. `shortest` raises the bar for the second pass: a body is prose,
+ * so a two-letter word is everywhere and "if" would put the IF function in every lesson.
+ */
+function patternsFor(entry: Entry, shortest = 2): RegExp[] {
+  return [...entry.en, ...entry.ar]
+    .filter((word) => fold(word).text.trim().length >= shortest)
+    .map(patternFor)
+    .filter((pattern): pattern is RegExp => pattern !== null);
+}
+
+/** A mention needs a form long enough to be the tool's own name, not a word prose uses anyway. */
+const MENTION_MIN = 4;
+
+/**
+ * Where a term comes up in the lessons, and how honestly.
  *
- * The list of terms is static, so the page reads without JavaScript. Which lesson teaches a term
- * is read from the search index the site already builds, so this page can never claim a lesson
- * says something it does not: the row either names the part whose heading teaches the term, or
- * says there is no such part and sends the student to search.
+ * Two passes over the search index the site already builds, in lesson order. A section whose
+ * heading is named after the term is the part that teaches it. Failing that, a section whose body
+ * uses the term gets 'mentions': the row says the term comes up there, never that the part teaches
+ * it. A term in no lesson at all gets null, and the row sends the student to search instead.
+ *
+ * The list of terms is static, so the page reads without JavaScript; only the lesson names are
+ * fetched.
  */
 function findWhere(docs: IndexDoc[], lang: Lang, entry: Entry): Where | null {
   const patterns = patternsFor(entry);
+  const mentionPatterns = patternsFor(entry, MENTION_MIN);
   if (!patterns.length) return null;
+  const hits = (list: RegExp[], text: string): boolean => {
+    if (!text) return false;
+    const folded = fold(text).text;
+    return list.some((pattern) => pattern.test(folded));
+  };
   const ordered = docs.filter((doc) => doc.lang === lang).sort((a, b) => a.n - b.n);
+
   for (const doc of ordered) {
     for (const section of doc.s) {
-      if (!section.h) continue;
-      const heading = fold(section.h).text;
-      if (!patterns.some((pattern) => pattern.test(heading))) continue;
-      return { lesson: doc.l, lessonTitle: doc.t, part: section.a ?? '' };
+      if (!hits(patterns, section.h)) continue;
+      return { lesson: doc.l, lessonTitle: doc.t, part: section.a ?? '', kind: 'teaches' };
+    }
+  }
+  for (const doc of ordered) {
+    for (const section of doc.s) {
+      if (!hits(mentionPatterns, section.x)) continue;
+      return { lesson: doc.l, lessonTitle: doc.t, part: section.a ?? '', kind: 'mentions' };
     }
   }
   return null;
@@ -82,7 +113,7 @@ export default function Terms({ lang }: { lang: Lang }) {
       .then((response) => (response.ok ? response.json() : null))
       .then((data: { docs?: IndexDoc[] } | null) => {
         if (!live) return;
-        if (!data?.docs) {
+        if (!data?.docs?.some((doc) => doc.lang === lang)) {
           setStatus('failed');
           return;
         }
@@ -102,14 +133,25 @@ export default function Terms({ lang }: { lang: Lang }) {
     };
   }, [lang]);
 
+  /** What the row says under the term: which part teaches it, where it comes up, or neither. */
+  const caption = (found: Where | null | undefined): string => {
+    if (status === 'idle') return '';
+    if (status === 'failed') return bi('مش عارفين نحمّل روابط الدروس، استخدم البحث', 'we could not load the lesson links, use search');
+    if (!found) return bi('مش لاقيينله درس بيشرحه', 'we found no lesson for it');
+    const lesson = found.lesson.replace('l', '');
+    return found.kind === 'teaches'
+      ? bi(`الدرس ${lesson}: ${found.lessonTitle}`, `Lesson ${lesson}: ${found.lessonTitle}`)
+      : bi(`اتذكر في الدرس ${lesson}`, `mentioned in lesson ${lesson}`);
+  };
+
   return (
     <>
       <section className="chead">
         <h1>{bi('دليل المصطلحات', 'Terms')}</h1>
         <p>
           {bi(
-            'كل أداة في الدورة باسمها اللي بتشوفه في Excel وبالاسم اللي بنقوله بالعربي. لو لقينا الجزء اللي عنوانه بيشرح المصطلح، اللينك بيوديك عليه؛ ولو ملقيناهوش، بيوديك للبحث.',
-            'Every tool in the course by the name you see in Excel and the name we say in Arabic. Where a lesson part is titled after the term, the link goes straight to it; where we find no such part, it opens search.',
+            'كل أداة في الدورة باسمها اللي بتشوفه في Excel وبالاسم اللي بنقوله بالعربي. لو فيه جزء عنوانه بيشرح المصطلح، اللينك بيوديك عليه. لو المصطلح بيتجاب في الدرس من غير جزء مخصص، بنقولك كده ونوديك لمكانه. ولو مش موجود خالص، بيوديك للبحث.',
+            'Every tool in the course by the name you see in Excel and the name we say in Arabic. Where a lesson part is titled after the term, the link goes straight to it. Where the term only comes up inside a lesson, the row says so and opens that spot. Where it appears nowhere, it opens search.',
           )}
         </p>
       </section>
@@ -128,15 +170,7 @@ export default function Terms({ lang }: { lang: Lang }) {
                   <span className="termen" lang="en" dir="ltr">{entry.en.slice(0, 2).join(' / ')}</span>
                   <span className="termar" lang="ar" dir="rtl">{entry.ar.slice(0, 3).join(' / ')}</span>
                 </a>
-                <small className="termwhere" id={noteId}>
-                  {status === 'idle'
-                    ? ''
-                    : status === 'failed'
-                      ? bi('مش عارفين نحمّل روابط الدروس، استخدم البحث', 'we could not load the lesson links, use search')
-                      : found === null
-                        ? bi('مش لاقيينلها جزء في الدروس المتاحة', 'no part for it in the available lessons')
-                        : bi(`الدرس ${found!.lesson.replace('l', '')}: ${found!.lessonTitle}`, `Lesson ${found!.lesson.replace('l', '')}: ${found!.lessonTitle}`)}
-                </small>
+                <small className="termwhere" id={noteId}>{caption(found)}</small>
               </li>
             );
           })}

@@ -192,8 +192,8 @@ const STATIC_ROUTES: BaseRoute[] = [
     view: 'terms',
     title: { ar: 'دليل المصطلحات | مسار', en: 'Terms | Masar' },
     desc: {
-      ar: 'كل أداة في دورة مسار باسمها الإنجليزي وبالاسم العربي اللي بنقوله: لينك للجزء اللي عنوانه بيشرح المصطلح، وللبحث لو مفيش جزء بالاسم ده.',
-      en: 'Every tool in the Masar course by its English name and the Arabic name we say: a link to the lesson part titled after the term, or to search when there is no such part.',
+      ar: 'كل أداة في دورة مسار باسمها الإنجليزي وبالاسم العربي اللي بنقوله، مع لينك للجزء اللي عنوانه بيشرح المصطلح، أو لمكان ما بيتجاب فيه، أو للبحث لو مش موجود.',
+      en: 'Every tool in the Masar course by its English name and the Arabic name we say, with a link to the lesson part titled after it, to where it comes up, or to search when it appears nowhere.',
     },
     index: true,
   },

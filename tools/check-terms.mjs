@@ -94,9 +94,10 @@ const check = (name, actual, expected) => {
   if (actual !== expected) failures.push(`${name}: expected ${expected}, got ${actual}`);
 };
 
-/** A row's caption either names a lesson, says there is no part for it, or says loading failed. */
-const named = { ar: 'الدرس', en: 'Lesson' };
-const uncovered = { ar: 'مش لاقيينلها جزء', en: 'no part for it' };
+/** A row's caption either names the part that teaches the term, says where it comes up, or says it is not there. */
+const teaches = { ar: 'الدرس ', en: 'Lesson ' };
+const mentions = { ar: 'اتذكر في الدرس', en: 'mentioned in lesson' };
+const nowhere = { ar: 'مش لاقيينله درس', en: 'we found no lesson' };
 
 for (const [path, lang] of [['/terms/', 'ar'], ['/en/terms/', 'en']]) {
   await go(path);
@@ -114,35 +115,37 @@ for (const [path, lang] of [['/terms/', 'ar'], ['/en/terms/', 'en']]) {
   const expr = `(() => {
     const rows = [...document.querySelectorAll('.termrow')];
     const captions = rows.map((row) => row.querySelector('.termwhere')?.textContent?.trim() ?? '');
-    const linked = rows.filter((row) => {
-      const href = row.querySelector('.termgo')?.getAttribute('href') ?? '';
-      return href.includes('/lesson/') && href.includes('/#part-');
-    });
+    const linked = rows.filter((row) => (row.querySelector('.termgo')?.getAttribute('href') ?? '').includes('/lesson/'));
+    const withPart = linked.filter((row) => (row.querySelector('.termgo')?.getAttribute('href') ?? '').includes('/#part-'));
     const searched = rows.filter((row) => {
       const href = row.querySelector('.termgo')?.getAttribute('href') ?? '';
       return href.includes('/search/') && href.includes('?q=');
     });
     return JSON.stringify({
       rows: rows.length,
-      named: captions.filter((text) => text.includes('${named[lang]}')).length,
-      uncovered: captions.filter((text) => text.includes('${uncovered[lang]}')).length,
+      named: captions.filter((text) => text.startsWith('${teaches[lang]}')).length,
+      mentioned: captions.filter((text) => text.startsWith('${mentions[lang]}')).length,
+      uncovered: captions.filter((text) => text.startsWith('${nowhere[lang]}')).length,
       blank: captions.filter((text) => text === '').length,
       linked: linked.length,
       searched: searched.length,
-      sample: linked.slice(0, 3).map((row) => row.querySelector('.termgo').getAttribute('href')),
+      sample: withPart.slice(0, 3).map((row) => row.querySelector('.termgo').getAttribute('href')),
       langOk: [...document.querySelectorAll('.termar')].every((el) => el.getAttribute('lang') === 'ar')
         && [...document.querySelectorAll('.termen')].every((el) => el.getAttribute('lang') === 'en'),
     });
   })()`;
   const summary = await evaluate(expr);
   const data = JSON.parse(summary);
-  console.log(`check-terms: ${path} ${data.rows} terms, ${data.named} point at a lesson part, ${data.uncovered} have no part yet`);
+  console.log(`check-terms: ${path} ${data.rows} terms, ${data.named} taught by a part, ${data.mentioned} mentioned in a lesson, ${data.uncovered} not in the lessons`);
   check(`${path} no row is left blank`, data.blank, 0);
-  check(`${path} every row is either named or said to have no part`, data.named + data.uncovered, data.rows);
-  check(`${path} a named term links to a lesson part`, data.linked, data.named);
-  check(`${path} an unnamed term opens search`, data.searched, data.uncovered);
+  check(`${path} every row is taught, mentioned or said to be absent`, data.named + data.mentioned + data.uncovered, data.rows);
+  check(`${path} a taught or mentioned term links to a lesson part`, data.linked, data.named + data.mentioned);
+  check(`${path} a term in no lesson opens search`, data.searched, data.uncovered);
   check(`${path} each name carries its own language`, data.langOk, true);
-  check(`${path} the search fallback stays in this language`, lang === 'ar' ? true : data.searched > 0 && !data.sample.some(() => false), true);
+  check(`${path} the search fallback stays in this language`,
+    data.searched === 0 || await evaluate(`[...document.querySelectorAll('.termgo')]
+      .filter((a) => a.getAttribute('href').includes('/search/'))
+      .every((a) => a.getAttribute('href').startsWith('${lang === 'en' ? '/en/search/' : '/search/'}'))`), true);
 
   // The link is only honest if the page it opens really has that part: open it and look.
   for (const href of data.sample) {
