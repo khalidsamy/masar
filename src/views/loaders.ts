@@ -20,6 +20,7 @@ export const viewLoaders = {
   contact: () => import('./Contact'),
   search: () => import('./Search'),
   review: () => import('./Review'),
+  terms: () => import('./Terms'),
   notFound: () => import('./NotFound'),
   profile: () => import('../components/Profile'),
   lesson: () => import('../components/Lesson'),
@@ -78,6 +79,8 @@ export function viewNameForPath(path: string): keyof typeof viewLoaders {
       return 'search';
     case '/review':
       return 'review';
+    case '/terms':
+      return 'terms';
     case '/me':
       return 'profile';
     default:

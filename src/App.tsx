@@ -202,6 +202,7 @@ export default function App({ ssrPath }: AppProps) {
   const Contact = viewFor('contact');
   const Search = viewFor('search');
   const Review = viewFor('review');
+  const Terms = viewFor('terms');
   const NotFound = viewFor('notFound');
 
   const match = base.match(/^\/lesson\/(\w+)/);
@@ -246,6 +247,7 @@ export default function App({ ssrPath }: AppProps) {
           : base === '/contact' ? <Contact t={t} />
           : base === '/search' ? <Search lang={lang} t={t} />
           : base === '/review' ? <Review lang={lang} prog={prog} />
+          : base === '/terms' ? <Terms lang={lang} />
           : <Home lang={lang} t={t} prog={prog} />}
         </Suspense>
       </main>
@@ -256,6 +258,7 @@ export default function App({ ssrPath }: AppProps) {
         <div>{t('copyr')}</div>
         <div className="fl">
           <a href="/about/">{lang === 'ar' ? 'عن مسار' : 'About'}</a> · <a href="/corrections/">{lang === 'ar' ? 'التصحيحات' : 'Corrections'}</a> ·{' '}
+          <a href="/terms/">{lang === 'ar' ? 'المصطلحات' : 'Glossary'}</a> ·{' '}
           <a href="/contact/">{t('nav_contact')}</a> ·{' '}
           <a href="/privacy/">{t('nav_priv')}</a> ·{' '}
           <a className="yt" href="https://www.youtube.com/@MasarforData" target="_blank" rel="noopener">{t('nav_yt')}</a>

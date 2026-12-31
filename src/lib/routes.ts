@@ -13,7 +13,8 @@ export type View =
   | 'corrections'
   | 'contact'
   | 'search'
-  | 'review';
+  | 'review'
+  | 'terms';
 
 export interface RouteMeta {
   path: string;
@@ -187,6 +188,16 @@ const STATIC_ROUTES: BaseRoute[] = [
     index: false,
   },
   {
+    path: '/terms',
+    view: 'terms',
+    title: { ar: 'دليل المصطلحات | مسار', en: 'Terms | Masar' },
+    desc: {
+      ar: 'كل أداة في دورة مسار باسمها الإنجليزي وبالاسم العربي اللي بنقوله: لينك للجزء اللي عنوانه بيشرح المصطلح، وللبحث لو مفيش جزء بالاسم ده.',
+      en: 'Every tool in the Masar course by its English name and the Arabic name we say: a link to the lesson part titled after the term, or to search when there is no such part.',
+    },
+    index: true,
+  },
+  {
     path: '/review',
     view: 'review',
     title: { ar: 'مراجعة سريعة | مسار', en: 'Quick review | Masar' },
@@ -351,7 +362,7 @@ export function hashToPath(hash: string): string | null {
     const id = seg.slice(2);
     return ready(id) ? pathForLesson('l' + id.replace(/^l/, '')) : '/course/';
   }
-  const known = ['course', 'me', 'plan', 'cert', 'privacy', 'about', 'corrections', 'contact', 'review'];
+  const known = ['course', 'me', 'plan', 'cert', 'privacy', 'about', 'corrections', 'contact', 'review', 'terms'];
   const first = seg.split('/')[0] ?? '';
   return known.includes(first) ? '/' + first + '/' : null;
 }
