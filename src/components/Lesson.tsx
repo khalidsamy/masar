@@ -6,6 +6,7 @@ import { WATCH_TARGET, addPlayed, loadLegacyDeclared, loadTries, loadWatch, isPr
 import { emptyRecord, loadPractice, summarize, type PracticeRecord } from '../lib/practice';
 import { PRACTICE } from '../data/practice';
 import { bodyFor, loadLessonBody } from '../data/lessonBody';
+import { COURSE } from '../data/content';
 import Practice from './Practice';
 import Drills from './Drills';
 import { visibleVideos } from '../lib/videos';
@@ -752,6 +753,15 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
   const savedQuiz = prog.q?.[lesson.id];
   const quizDone = quiz.length > 0 && (allAnswered || Boolean(savedQuiz && savedQuiz.n === quiz.length));
   const lessonReady = !locked && practiceDone && quizDone;
+  /**
+   * The next lesson a student can actually open. Finishing a lesson used to drop them back on the
+   * course list and leave the next step as a decision; the end of a lesson now offers the next one
+   * directly, and marking the lesson done takes them there.
+   */
+  const nextLesson = useMemo(() => {
+    const at = COURSE.lessons.findIndex((item) => item.id === lesson.id);
+    return at < 0 ? undefined : COURSE.lessons.slice(at + 1).find((item) => item.ready);
+  }, [lesson.id]);
   const missingSteps: string[] = [
     ...(locked ? [bi(`الفيديو (${watchedPct}% من ${targetPct}%)`, `the video (${watchedPct}% of ${targetPct}%)`)] : []),
     ...(practiceDone ? [] : [bi('التدريب', 'the practice')]),
@@ -1170,7 +1180,9 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
           </ul>
           <div className="lnext">
             <p className="lwatch" id="lwatch-note" aria-live="polite">
-              {lessonReady
+              {prog.done[lesson.id]
+                ? bi('الدرس ده متعلّم إنه خلص.', 'This lesson is marked done.')
+                : lessonReady
                 ? bi(
                     'خلصت الشرح والتدريب والاختبار، تقدر تعلّم الدرس خلص.',
                     'You finished the explanation, the practice and the quiz, so you can mark the lesson done.',
@@ -1180,23 +1192,37 @@ export default function Lesson({ lesson, lang, prog, setProg }: LessonProps) {
                     `Marking the lesson done opens once you finish the explanation, the practice and the quiz. Still missing: ${missingSteps.join(', ')}.${locked ? storeNote : ''}`,
                   )}
             </p>
-            <a className="btn alt" href="/course/">{bi('كل الدروس', 'All lessons')}</a>
-            <button
-              className="btn"
-              disabled={!lessonReady}
-              aria-describedby="lwatch-note"
-              onClick={() => {
-                if (!lessonReady) return;
-                setProg((prev) => {
-                  const next: Progress = { ...prev, done: { ...prev.done, [lesson.id]: true } };
+            <a className="btn alt" href={withLang('/course/', lang)}>{bi('كل الدروس', 'All lessons')}</a>
+            {prog.done[lesson.id] && nextLesson ? (
+              <button
+                type="button"
+                className="btn"
+                onClick={() => navigate(withLang(pathForLesson(nextLesson.id), lang))}
+              >
+                {bi('الدرس الجاي: ', 'Next lesson: ')}{tr(nextLesson.title, lang)}
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="btn"
+                aria-disabled={lessonReady ? undefined : true}
+                aria-describedby="lwatch-note"
+                onClick={() => {
+                  if (!lessonReady) return;
+                  // Saved before the page changes: the lesson unmounts on the way to the next one,
+                  // and a save left inside the state updater may never run.
+                  const next: Progress = { ...prog, done: { ...prog.done, [lesson.id]: true } };
                   saveProg(next);
-                  return next;
-                });
-                navigate(withLang('/course/', lang));
-              }}
-            >
-              {prog.done[lesson.id] ? '✓ ' : ''}{bi('خلصت الدرس', 'Mark as done')}
-            </button>
+                  setProg(next);
+                  navigate(withLang(nextLesson ? pathForLesson(nextLesson.id) : '/course/', lang));
+                }}
+              >
+                {prog.done[lesson.id] ? <span aria-hidden="true">✓ </span> : ''}
+                {nextLesson
+                  ? bi('علّمه خلص وروح للدرس الجاي', 'Mark done and go to the next lesson')
+                  : bi('خلصت الدرس', 'Mark as done')}
+              </button>
+            )}
           </div>
         </section>
       )}

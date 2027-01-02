@@ -138,7 +138,9 @@ export default function App({ ssrPath }: AppProps) {
     }
     const meta = metaForPath(path);
     setAnnouncement(meta ? meta.title[lang] : lang === 'ar' ? 'الصفحة مش موجودة' : 'Page not found');
-    mainRef.current?.focus();
+    // The scroll effect above has already put the page at its top; focusing without preventScroll
+    // would scroll the new page down to wherever main starts and undo that.
+    mainRef.current?.focus({ preventScroll: true });
   }, [path, lang]);
 
   // Client-side navigation for internal links: real paths stay shareable,
@@ -235,7 +237,7 @@ export default function App({ ssrPath }: AppProps) {
       <p className="sr" role="status" aria-live="polite" aria-atomic="true">{announcement}</p>
       <main id="app" ref={mainRef} tabIndex={-1}>
         <Suspense fallback={null}>
-        {lesson ? <Lesson lesson={lesson} lang={lang} prog={prog} setProg={setProg} />
+        {lesson ? <Lesson key={lesson.id} lesson={lesson} lang={lang} prog={prog} setProg={setProg} />
           : !known ? <NotFound lang={lang} t={t} path={base} />
           : base === '/course' ? <Course lang={lang} t={t} prog={prog} />
           : base === '/me' ? <Profile lang={lang} t={t} prog={prog} setProg={setProg} />

@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node tools/check-videos.mjs --soft && node tools/check-bidi.mjs && node tools/check-releases.mjs && tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node tools/prerender.mjs && node tools/build-search.mjs && node tools/check-widths.mjs && node tools/check-lang.mjs && node tools/check-offline.mjs && node tools/check-a11y.mjs && node tools/check-search.mjs && node tools/check-player.mjs && node tools/check-helper.mjs && node tools/check-fonts.mjs && node tools/check-review.mjs && node tools/check-terms.mjs",
+    "build": "node tools/check-videos.mjs --soft && node tools/check-bidi.mjs && node tools/check-releases.mjs && tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node tools/prerender.mjs && node tools/build-search.mjs && node tools/check-widths.mjs && node tools/check-lang.mjs && node tools/check-offline.mjs && node tools/check-a11y.mjs && node tools/check-search.mjs && node tools/check-player.mjs && node tools/check-helper.mjs && node tools/check-fonts.mjs && node tools/check-review.mjs && node tools/check-terms.mjs && node tools/check-next.mjs",
     "preview": "vite preview",
     "lint": "eslint .",
     "check:videos": "node tools/check-videos.mjs",
